@@ -16,3 +16,27 @@ worldbearer-copia*.json
 atlas-viajes*.json
 /data/
 /private/
+
+# Modelos 3D de partida: pesan mucho y no son nuestros. La app usa los ya preparados de src/assets/
+/*.stl
+*.blend
+*.blend1
+/assets/
+
+# Claves y ajustes de cada equipo
+.env
+.env.*
+!.env.example
+*.pem
+*.key
+*.jks
+*.keystore
+.claude/settings.local.json
+*.local
+*.tsbuildinfo
+Thumbs.db
+desktop.ini
+
+# Python
+__pycache__/
+*.pyc
