@@ -524,7 +524,8 @@ test('la cabeza de Atlas tapa el globo, el globo tapa la espalda y todo vuelve s
     c.addEventListener('webglcontextlost', () => setTimeout(() => x.restoreContext(), 50), { once: true });
     x.loseContext(); await back;
   });
-  await page.waitForTimeout(500);
+  // vuelve en cuanto se rehacen los programas y las texturas
+  await expect.poll(async () => (await alpha())[1]).toBe(255);
   await check();
 });
 
@@ -542,7 +543,7 @@ test('todos los temas ponen el globo en el mismo sitio y del mismo tamaño', asy
 
 // el viaje ha acabado y no ha dejado nada puesto
 const landed = async (page: Page) => {
-  await expect(page.locator('html')).not.toHaveClass(/voyaging/, { timeout: 30_000 });
+  await expect(page.locator('html')).not.toHaveClass(/voyaging/, { timeout: process.env.CI ? 90_000 : 30_000 });
   await expect(page.locator('#sky')).toHaveCount(0);
   expect(await page.evaluate(() => { const c = (window as any).map.getCanvas().style; return [c.transform, c.opacity, c.mask].join(''); })).toBe('');
 };

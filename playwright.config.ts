@@ -6,8 +6,9 @@ export default defineConfig({
   forbidOnly: !!process.env.CI,
   // muchos navegadores a la vez se quitan recursos entre sí
   workers: process.env.CI ? 2 : 4,
-  expect: { timeout: 15_000 },
-  timeout: 60_000,
+  // en CI se dibuja sin gráfica: todo tarda varias veces más
+  expect: { timeout: process.env.CI ? 60_000 : 15_000 },
+  timeout: process.env.CI ? 240_000 : 60_000,
   retries: process.env.CI ? 1 : 0,
   reporter: process.env.CI ? 'github' : 'list',
   use: {
