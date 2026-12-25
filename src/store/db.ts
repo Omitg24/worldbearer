@@ -6,10 +6,13 @@
  *  - meta     clave libre     → índice de la cronología, ajustes…
  *  - trips    clave id        → Trip (viajes apuntados o detectados, ver trips/model.ts)
  *  - osm      clave celda     → caché de calles de Overpass para la reconstrucción (ver osm/overpass.ts)
+ *  - routes   clave "AAAA-MM" → recorridos de un mes sobre las calles (ver osm/match.ts)
  */
 const DB_NAME = 'worldbearer';
-const VERSION = 1;
-export const STORES = ['months', 'meta', 'trips', 'osm'] as const;
+const VERSION = 2;
+export const STORES = ['months', 'meta', 'trips', 'osm', 'routes'] as const;
+/** Se vuelven a sacar de lo demás: no van en la copia */
+const DERIVED: readonly string[] = ['osm', 'routes'];
 export type StoreName = (typeof STORES)[number];
 
 let dbp: Promise<IDBDatabase> | null = null;
@@ -21,7 +24,8 @@ function open(): Promise<IDBDatabase> {
       r.onupgradeneeded = () => {
         for (const s of STORES) if (!r.result.objectStoreNames.contains(s)) r.result.createObjectStore(s);
       };
-      r.onsuccess = () => ok(r.result);
+      // si otra pestaña trae una versión nueva, se le deja sitio
+      r.onsuccess = () => { r.result.onversionchange = () => { r.result.close(); dbp = null; }; ok(r.result); };
       r.onerror = () => ko(r.error);
     });
   }
@@ -55,6 +59,14 @@ export async function putMany(store: StoreName, entries: [string, unknown][]): P
   await done(tx);
 }
 
+/** Guarda y borra en la misma transacción: o todo o nada */
+export async function change(store: StoreName, puts: [string, unknown][], dels: string[]): Promise<void> {
+  const tx = (await open()).transaction(store, 'readwrite'), os = tx.objectStore(store);
+  for (const k of dels) os.delete(k);
+  for (const [k, v] of puts) os.put(v, k);
+  await done(tx);
+}
+
 export async function del(store: StoreName, key: string): Promise<void> {
   const db = await open();
   await req(db.transaction(store, 'readwrite').objectStore(store).delete(key));
@@ -72,10 +84,14 @@ export async function clear(store: StoreName): Promise<void> {
   await req(db.transaction(store, 'readwrite').objectStore(store).clear());
 }
 
-/** Copia de seguridad de todo menos la caché de calles (se vuelve a descargar sola). */
+export async function keysOf(store: StoreName): Promise<Set<string>> {
+  return new Set((await req((await open()).transaction(store).objectStore(store).getAllKeys())).map(String));
+}
+
+/** Copia de seguridad de todo menos las calles y los recorridos sobre ellas (se vuelven a sacar). */
 export async function exportAll(): Promise<Blob> {
   const out: Record<string, [string, unknown][]> = {};
-  for (const s of STORES) if (s !== 'osm') out[s] = await all(s);
+  for (const s of STORES) if (!DERIVED.includes(s)) out[s] = await all(s);
   return new Blob([JSON.stringify({ app: 'worldbearer', version: 1, exported: new Date().toISOString(), data: out })], { type: 'application/json' });
 }
 
@@ -87,7 +103,7 @@ export async function importAll(file: File): Promise<void> {
   let j: any;
   try { j = JSON.parse(await file.text()); } catch { throw new Error('El archivo no es un JSON válido o está incompleto'); }
   if (j?.app !== 'worldbearer' || !j.data || typeof j.data !== 'object') throw new Error('No es una copia de Worldbearer');
-  const stores = STORES.filter(s => s !== 'osm' && j.data[s] !== undefined);
+  const stores = STORES.filter(s => !DERIVED.includes(s) && j.data[s] !== undefined);
   const okEntry = (s: StoreName, e: unknown) => Array.isArray(e) && typeof e[0] === 'string' && !!e[1] && typeof e[1] === 'object'
     && (s !== 'months' || (/^\d{4}-\d{2}$/.test(e[0]) && ['v', 'a', 'p'].every(f => Array.isArray(e[1][f]))));
   if (!stores.length || stores.some(s => !Array.isArray(j.data[s]) || !j.data[s].every((e: unknown) => okEntry(s, e)))) throw new Error('La copia está dañada');

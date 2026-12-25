@@ -1,6 +1,6 @@
 import 'fake-indexeddb/auto';
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
-import { cellsFor, cellWays } from '../../src/osm/overpass';
+import { BACKWARD, batches, CAR, fetchCells, flagsOf, FORWARD, needed, RAIL, WALK, waysIn } from '../../src/osm/overpass';
 import * as db from '../../src/store/db';
 import { loadIndex, saveImport, segments } from '../../src/timeline/data';
 import { parseTimeline } from '../../src/timeline/parse';
@@ -68,18 +68,30 @@ describe('copia de seguridad', () => {
 
 describe('Overpass', () => {
   afterEach(() => { vi.unstubAllGlobals(); vi.useRealTimers(); });
-  it('celdas con una de margen', () => { expect(cellsFor([[0.01, 0.01]])).toHaveLength(9); });
+  it('junta las celdas vecinas y separa las de carreteras', () => {
+    expect(batches(['0_0', '1_1', '2_2', '3_0', '0_0|m', '4_4|m'])).toEqual([['0_0', '1_1', '2_2'], ['3_0'], ['0_0|m', '4_4|m']]);
+    expect(needed(new Set(['1_1']), new Set(['1_1', '1_2']))).toEqual(['1_1', '1_2|m']);
+  });
+  it('entiende los sentidos y para quién es cada vía', () => {
+    expect(flagsOf({ highway: 'residential' })).toBe(WALK | CAR);
+    expect(flagsOf({ highway: 'motorway' })).toBe(CAR | FORWARD);
+    expect(flagsOf({ highway: 'primary', oneway: '-1' })).toBe(WALK | CAR | BACKWARD);
+    expect(flagsOf({ highway: 'footway', oneway: 'yes' })).toBe(WALK);
+    expect([flagsOf({ railway: 'tram' }), flagsOf({ highway: 'construction' })]).toEqual([RAIL, 0]);
+  });
   it('no guarda respuestas a medias, reintenta y luego usa la caché', async () => {
     vi.useFakeTimers({ toFake: ['setTimeout'] });
-    const way = { type: 'way', id: 7, tags: { highway: 'residential' }, geometry: [{ lat: 1, lon: 2 }] };
+    const way = { type: 'way', id: 7, tags: { highway: 'residential' }, nodes: [1, 2], geometry: [{ lat: 1.005, lon: 2.005 }, { lat: 1.006, lon: 2.03 }] };
     const fetch = vi.fn()
       .mockResolvedValueOnce(Response.json({ remark: 'runtime error: Query timed out', elements: [] }))
       .mockResolvedValueOnce(Response.json({ elements: [way] }));
     vi.stubGlobal('fetch', fetch);
-    const p = cellWays('50_100');
+    const p = fetchCells(['50_100', '50_101']);
     await vi.waitFor(async () => { await vi.advanceTimersByTimeAsync(2000); expect(fetch).toHaveBeenCalledTimes(2); });
-    expect(await p).toEqual([{ id: 7, hw: 'residential', rail: false, oneway: false, geom: [[2, 1]] }]);
-    await cellWays('50_100');
+    await p;
+    const L = await waysIn(['50_100', '50_101', '50_101|m']); // toca las dos celdas, pero sale una vez
+    expect(L.map(w => [w.id, w.flags, [...w.nodes], [...w.geom]])).toEqual([[7, WALK | CAR, [1, 2], [20050000, 10050000, 20300000, 10060000]]]);
+    await fetchCells(['50_100', '50_101|m']);
     expect(fetch).toHaveBeenCalledTimes(2);
   });
 });
