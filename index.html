@@ -4,41 +4,67 @@
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width,initial-scale=1">
   <meta name="description" content="Tus viajes y tu cronología de Google Maps en un globo, sin que salgan de tu equipo.">
-  <meta name="theme-color" content="#01080c">
+  <meta name="theme-color" content="#0b0705">
   <title>Worldbearer · Atlas</title>
-  <link rel="icon" href="/icon.svg" type="image/svg+xml">
+  <link rel="icon" href="/icon/icon-titan-small.svg" type="image/svg+xml">
 </head>
-<body data-theme="hologram">
-  <!-- El escenario (pedestal holográfico, titán…) va detrás del mapa; el mapa tiene el fondo transparente fuera del globo -->
+<body data-theme="titan">
+  <!-- Lo que se ve a lo lejos en cada tema (map/backdrop.ts) -->
+  <div id="backdrop" aria-hidden="true"></div>
+  <!-- El escenario (proyector, titán…) va detrás del mapa; el mapa es transparente fuera del globo -->
   <div id="scenery" aria-hidden="true"></div>
   <div id="map"></div>
+  <div id="scenery-front" aria-hidden="true"></div>
+  <div id="veil" aria-hidden="true"></div>
 
-  <header id="hud">
-    <h1>Atlas</h1>
-    <p id="hud-stats">Arrastra tu Cronología.json aquí o pulsa <b>Importar</b></p>
-  </header>
+  <header id="hud"><h1>Atlas</h1><div id="hud-stats"></div></header>
 
-  <nav id="dock" aria-label="Herramientas">
-    <button data-panel="trips" title="Viajes (V)"><span>☰</span>Viajes</button>
-    <button data-panel="cronos" title="Cronos (C)"><span>⧗</span>Cronos</button>
-    <button data-panel="import" title="Importar (I)"><span>⇪</span>Importar</button>
-    <button data-panel="settings" title="Ajustes (A)"><span>⚙</span>Ajustes</button>
-  </nav>
-
-  <aside id="panel" class="drawer" hidden>
-    <header><b id="panel-title"></b><button id="panel-close" aria-label="Cerrar">✕</button></header>
+  <aside id="panel" aria-labelledby="panel-title" hidden>
+    <header><h2 id="panel-title"></h2><button id="panel-close" class="icon" aria-label="Cerrar" data-icon="close"></button></header>
     <div id="panel-body"></div>
   </aside>
 
-  <div id="player" hidden>
-    <button id="pl-play" aria-label="Reproducir">▶</button>
-    <div class="pl-mid"><b id="pl-date"></b><input id="pl-seek" type="range" min="0" max="1000" value="0" aria-label="Posición"></div>
-    <select id="pl-speed" aria-label="Velocidad"><option value="1">×1</option><option value="4" selected>×4</option><option value="16">×16</option><option value="64">×64</option></select>
-    <button id="pl-follow" aria-pressed="true">Seguir</button>
-    <button id="pl-close" aria-label="Cerrar">✕</button>
+  <div id="rail">
+    <nav id="dock" aria-label="Secciones">
+      <button data-panel="trips" title="Viajes (V)" data-icon="trips">Viajes</button>
+      <button data-panel="cronos" title="Cronos (C)" data-icon="cronos">Cronos</button>
+      <button data-panel="import" title="Añadir (N)" data-icon="add">Añadir</button>
+      <button id="b-theme" data-panel="theme" title="Tema (T)" data-icon="theme">Tema</button>
+      <button data-panel="settings" title="Ajustes (A)" data-icon="settings">Ajustes</button>
+    </nav>
   </div>
 
-  <div id="drop" hidden><p>Suelta tu <b>Cronología.json</b></p></div>
+  <div id="mapc" role="group" aria-label="Controles del mapa">
+    <button id="b-in" title="Acercar" aria-label="Acercar" data-icon="plus"></button>
+    <button id="b-out" title="Alejar" aria-label="Alejar" data-icon="minus"></button>
+    <button id="b-me" title="Dónde estoy (U)" aria-label="Dónde estoy" aria-pressed="false" data-icon="me"></button>
+    <button id="b-home" title="Ver el globo entero (G)" aria-label="Ver el globo entero" data-icon="globe"></button>
+    <button id="b-flat" title="Mapa plano (M)" aria-label="Mapa plano" aria-pressed="false" data-icon="flat"></button>
+  </div>
+
+  <!-- en los viajes, Cronos dice dónde estás y qué día es -->
+  <div id="caption" hidden><b></b><span></span></div>
+
+  <section id="player" aria-label="Reproductor de Cronos" hidden>
+    <button id="pl-play" aria-label="Reproducir"></button>
+    <div class="pl-mid">
+      <div class="pl-top"><b id="pl-date"></b><span id="pl-mode"></span></div>
+      <!-- la cinta: tus trayectos en orden, cada uno del color de su medio de transporte -->
+      <div class="ribbon"><canvas id="pl-ribbon"></canvas><input id="pl-seek" type="range" min="0" max="1000" value="0" aria-label="Posición"></div>
+    </div>
+    <select id="pl-speed" aria-label="Velocidad" title="Automático: los días en casa pasan volando y los viajes, con calma">
+      <optgroup label="Automático"><option value="auto-0.5">Auto, lento</option><option value="auto-1" selected>Auto</option><option value="auto-3">Auto, rápido</option></optgroup>
+      <optgroup label="Constante"><option value="1">×1</option><option value="4">×4</option><option value="16">×16</option><option value="64">×64</option></optgroup>
+    </select>
+    <button id="pl-streets" class="icon" aria-pressed="false" title="Por las calles" aria-label="Por las calles" data-icon="streets"></button>
+    <button id="pl-follow" class="icon" aria-pressed="true" title="Seguir el recorrido" aria-label="Seguir el recorrido" data-icon="follow"></button>
+    <button id="pl-close" class="icon" aria-label="Quitar del mapa" title="Quitar del mapa" data-icon="close"></button>
+  </section>
+
+  <!-- «Por las calles»: el permiso, el progreso y los fallos -->
+  <div id="streets" role="status" hidden></div>
+
+  <div id="drop" hidden><p>Suelta aquí tu cronología o tus viajes</p></div>
   <div id="toast" role="status" aria-live="polite"></div>
   <script type="module" src="/src/main.ts"></script>
 </body>
