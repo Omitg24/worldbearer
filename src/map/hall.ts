@@ -84,19 +84,25 @@ ${TO_LIGHT}${SHADOW_AT}${NOISE}
 // greca: un dibujo de 8 por 7 casillas que se repite
 const int KEY[7]=int[7](255,1,125,69,93,65,127);
 float greca(vec2 p){if(p.y<0.||p.y>=1.)return 0.;int x=int(mod(p.x*7.,8.)),y=6-int(p.y*7.);return float((KEY[y]>>x)&1);}
+// la letra griega, dibujada para esta sala: < 0, dentro; la y va hacia abajo. Un aro más grueso a los lados, como en una
+// capital romana, abierto por abajo en cuña, y dos pies que acaban en punta hacia arriba
+float omega(vec2 p){
+  p.x=abs(p.x);float y=p.y+.16,r=length(vec2(p.x,y)),side=p.x/max(r,1e-3);
+  float gap=.2-p.x+.4*(p.y-.55),ring=abs(r-.72)-mix(.07,.19,side*side),foot=max(max(.62-.32*smoothstep(.62,.98,p.x)-p.y,p.y-.84),max(gap,p.x-.98));
+  return min(y>.25?max(ring,gap):ring,foot);
+}
 float line(float d,float w){float f=fwidth(d);return 1.-smoothstep(w,w+f,d);}
 void main(){
   vec3 n=normalize(vNor),eye=normalize(-uGlobe-vPos),base;float gloss=.12,tight=18.,h=0.;
   if(vMat==${CLOTH}){
-    // tela roja con ribete, greca y un globo bordado en oro; acaba en punta
+    // tela roja con ribete, greca y una omega bordada en oro; acaba en punta
     float w=abs(vUv.x-.5)*2.;if(vUv.y>.88+.12*(1.-w))discard;
     n=normalize(cross(dFdx(vPos),dFdy(vPos)));if(dot(n,eye)<0.)n=-n;
     float edge=max(smoothstep(.86,.875,w)*(1.-smoothstep(.93,.945,w)),step(.86+.12*(1.-w),vUv.y));
     float key=greca(vec2(vUv.x*8.3,(vUv.y-.7)/.06))*step(w,.82);
     float rows=max(line(abs(vUv.y-.685),.003),line(abs(vUv.y-.775),.003))*step(w,.86);
-    vec2 g=vec2((vUv.x-.5)*1.56,(vUv.y-.33)*6.7)/.5;float r=length(g),disc=step(r,1.);
-    float orb=max(line(abs(r-1.),.05),disc*max(max(line(abs(g.y),.03),line(abs(abs(g.y)-.5),.03)),max(line(abs(g.x),.03),line(abs(abs(g.x)-.62*sqrt(max(0.,1.-g.y*g.y))),.03))));
-    float gold=max(max(edge,key),max(rows,orb));
+    float o=omega(vec2((vUv.x-.5)*1.56,(vUv.y-.35)*6.7)/.58),mark=1.-smoothstep(0.,fwidth(o),o);
+    float gold=max(max(edge,key),max(rows,mark));
     base=mix(vec3(.36,.018,.014),vec3(.72,.46,.14),gold)*(.85+.3*noise(vPos*vec3(90.,30.,1.)));gloss=.1+.5*gold;
   }else if(vMat==${BRONZE}){
     // dos columnas de cuarterones por hoja, con remaches
