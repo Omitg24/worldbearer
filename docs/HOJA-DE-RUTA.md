@@ -11,7 +11,7 @@ Estado a 25 de diciembre de 2026 (primera versión del repo).
 - [x] Lista de viajes agrupada por año, con "Ver en el mapa" y "Ver cronología".
 - [x] Importar los viajes del prototipo; copia de seguridad (exportar y restaurar); borrar datos.
 - [x] Descarga de calles por celdas desde Overpass, con caché.
-- [x] App de escritorio con Tauri 2: compila y funciona en Windows (sin instalador todavía).
+- [x] App de escritorio con Tauri 2: funciona en Windows, con instaladores (sin firmar).
 - [x] Rediseño: columna de herramientas, panel que empuja el mapa, lugares visitados sobre el globo, calendario y cinta de Cronos, mapa plano, atajos y versión móvil.
 - [x] Viajes completos: añadir, editar y borrar con buscador de lugares sin conexión; lugares por país; dónde he vivido (globo, calendario y vida diaria); exportar en el mismo formato que se importa.
 - [x] El globo se desenrolla en mapamundi y vuelve.
@@ -26,20 +26,26 @@ Estado a 25 de diciembre de 2026 (primera versión del repo).
 - [x] Resumen del año, con imagen para guardar o compartir.
 - [x] «Por las calles»: los recorridos de Cronos siguen las calles en vez de ir en línea recta, a petición y con permiso (`docs/MAPA.md`).
 - [x] Ajustes de accesibilidad: tamaño del texto, animaciones, contraste y colores para daltonismo.
+- [x] Resumen, Buscar y Contemplar en la columna; el tema y de qué va, bajo el título.
+- [x] La web se instala como app y arranca sin conexión (el mapa de calles sí necesita red).
+- [x] Flujos de GitHub preparados para publicar la web y los instaladores (sin estrenar).
 - [x] Pruebas: Vitest (lógica) y Playwright (interfaz), con integración continua en GitHub Actions.
 
 ## Siguiente (por orden)
 
 1. **Visto bueno de Omar al rediseño** (`docs/TEMAS.md`, apartado Interfaz).
 2. **Cronos fino**: filtros por modo y tooltip de visitas.
-3. **Tauri**: generar los instaladores (`tauri build`); firma.
-4. **GPU**: en equipos con dos gráficas, comprobar cuál usa la app (web y Tauri) y, si en el escritorio sale la integrada, ver cómo forzar la dedicada en WebView2; avisar en la interfaz si el navegador dibuja por software (aceleración desactivada).
-5. **Publicar**: GitHub Pages para la versión web (`npm run build` → `dist/`) y releases con los instaladores.
-
+3. **Instaladores**: probar los de macOS y Linux, y decidir si se firman (el certificado cuesta dinero; sin él, el sistema avisa al instalar).
+4. **GPU**: en el equipo de Omar, la app de escritorio usa la dedicada. Falta probar en un portátil con dos gráficas y avisar en la interfaz si el navegador dibuja por software (aceleración desactivada).
+5. **Publicar**, sin dominio propio ni coste:
+   1. Hacer público el repo (GitHub Pages gratis lo exige) y elegir «GitHub Actions» en Settings > Pages > Source.
+   2. Subir `main`: la web queda en `https://omitg24.github.io/worldbearer/`.
+   3. Subir la etiqueta `v0.1.0` y publicar el borrador de release con los instaladores.
+   - Con el repo privado, la alternativa es Cloudflare Pages o Netlify, con `npm run build` y la carpeta `dist`.
 6. **Donaciones**: decidir dónde (GitHub Sponsors, Ko-fi, Liberapay…). Voluntarias y sin dar nada a cambio. Antes, resolver lo de los dos modelos de Dunas (`CREDITOS.md`).
 
 ## Ideas sueltas
 - Polo sur: en Titán se ve un disco oscuro y en Holograma una cuña (solo mirando desde abajo).
-- Más estadísticas: comparar años, mapa de calor.
+- Más botones: comparar dos años, mapa de calor de dónde pasas el tiempo, foto del globo para compartir, «un día como hoy», lista de sitios pendientes.
 - Modo sin conexión con `.pmtiles`.
 - Vídeo de un viaje reproducido.

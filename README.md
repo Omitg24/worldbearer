@@ -21,6 +21,7 @@ Inside the app the globe is called **Atlas**, after the titan who holds up the w
 - **Trips, places and homes.** Add and edit trips with an offline place search, browse every place by country, and record where you have lived, so daily life does not count as travel. Export it all to a single JSON file.
 - **Streets everywhere, automatically.** Vector tiles from [OpenFreeMap](https://openfreemap.org/) cover the whole planet. Travel to Zürich, import your new timeline, and Zürich's streets are just there.
 - **Cronos**: pick a month or a year and replay it. The camera follows you and adapts its zoom to how you moved: on foot, by car, train or plane. Idle time is compressed, so a night at the hotel does not take forever.
+- **Search and look back.** Find any place, country or trip you have been to, and get a recap of each year with an image to share. One button hides everything but the globe.
 - **Accessibility settings**: larger text, reduced motion, higher contrast and colour-blind-friendly transport colours.
 - **Themes**, one click away in the toolbar:
   - **Hologram**: a cyan holographic globe on a glowing base.
@@ -28,7 +29,7 @@ Inside the app the globe is called **Atlas**, after the titan who holds up the w
   - **Space**: the real Earth seen from a satellite, a black hole in the distance, and a plain dark map up close.
   - **Navigator, Forge, Ukiyo-e, Aurora and Dunes**: a ship's cabin, a basalt cave, a woodblock print, a polar night and an endless desert.
 - **Private by design.** Your timeline is processed **on your own computer** (Web Worker + IndexedDB). Nothing is uploaded anywhere. There is no account and no server.
-- **Desktop app** with [Tauri](https://tauri.app/) (small installer, low memory), or run it in any browser.
+- **Install it or just open it.** Run it in any browser, install it from there as an app that also opens offline (street maps still need a connection), or build the desktop app with [Tauri](https://tauri.app/).
 
 ## Quick start
 
@@ -59,6 +60,12 @@ Requires [Rust](https://rustup.rs/) and the [Tauri prerequisites](https://v2.tau
 npm run tauri dev     # desktop window with hot reload
 npm run tauri build   # installer in src-tauri/target/release/bundle/
 ```
+
+Installers are not signed, so your system will warn you the first time. Pushing a `v*` tag builds them for Windows, macOS and Linux and leaves them in a draft release.
+
+### Web version
+
+`npm run build` creates a static site in `dist/` that works on any host, even in a subfolder. On a public repository with Pages set to "GitHub Actions", every push to `main` publishes it.
 
 ## Project layout
 

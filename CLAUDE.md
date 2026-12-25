@@ -23,6 +23,7 @@ npm test             # Vitest: lógica (tests/unit)
 npm run test:e2e     # Playwright: interfaz (tests/e2e); la primera vez, npx playwright install chromium
 npm run build        # comprueba tipos y genera dist/
 npm run tauri dev    # app de escritorio (requiere Rust y los requisitos de Tauri)
+npm run tauri build  # instaladores, en src-tauri/target/release/bundle/
 ```
 
 Las pruebas de interfaz arrancan solas el servidor y no usan la red (teselas simuladas). GitHub Actions lo pasa todo en cada push (`.github/workflows/ci.yml`).
@@ -30,13 +31,14 @@ Las pruebas de interfaz arrancan solas el servidor y no usan la red (teselas sim
 ## Dónde está cada cosa
 
 - `src/main.ts`: arranque, eventos, atajos, arrastrar y soltar, cabecera.
-- `src/ui/`: `panels.ts` (HTML de los paneles), `prefs.ts` (ajustes y accesibilidad; toda animación nueva mira `reducedMotion()`), `year.ts` (resumen del año y su imagen), `icons.ts`.
+- `src/ui/`: `panels.ts` (HTML de los paneles), `prefs.ts` (ajustes y accesibilidad; toda animación nueva mira `reducedMotion()`), `year.ts` (resumen del año, su imagen y el total), `install.ts` (instalar como app), `icons.ts`.
 - `src/map/`: `style.ts` (estilo MapLibre por tema), `themes.ts` (colores), `scenery.ts` (lo que rodea al globo), `backdrop.ts` (el fondo de cada tema), `scenes.ts` (los que son un paisaje) y `bake.ts` (guarda su parte quieta), `props.ts` (los modelos 3D de cada tema, con `mesh.ts` y `hole.ts`; se preparan con `scripts/props.mjs` y sus autores van en `src/ui/credits.ts`), `decor.ts` (adornos del globo), `statue.ts` (el Atlas en 3D del tema Titán), `spin.ts` (giro del globo), `locate.ts` (dónde estoy), `ground.ts` (mar de base bajo las teselas que faltan), `retry.ts` (vuelve a pedir las que fallan), `camera.ts` (encuadre en el hueco libre y radio del globo).
 - `src/timeline/`: `parse.ts` (parser de los formatos de Google) e `import.worker.ts` (lo ejecuta en un worker), `data.ts` (guardar y leer meses), `segments.ts` (tramos, posición y tiempo de reproducción), `pace.ts` (ritmo automático: casa, rutina o viaje), `layers.ts` (capas GPU), `cronos.ts` (reproductor y cámara), `caption.ts` (rótulo de ciudad y día).
 - `src/trips/model.ts`: viajes (agrupación por `trip`, importación desde el prototipo); `layer.ts`: lugares y casas sobre el globo; `homes.ts`: dónde has vivido; `form.ts`: añadir y editar; `places.ts`: buscador sin conexión; `visited.ts`: países y provincias coloreados; `detect.ts`: encuentra viajes en la cronología (en `detect.worker.ts`) y `found.ts` los propone.
 - `src/map/morph.ts`: animación globo ⇄ mapamundi; `voyage.ts`: el viaje al cambiar de tema, con `sky.ts` (estrellas y proyector) y `hall.ts` (la sala de Titán); `gl.ts`: lo común de los WebGL propios. `src/store/autoload.ts`: en desarrollo, carga sola `private/`.
 - `src/osm/`: `overpass.ts` (calles por celdas con caché), `match.ts` (coloca los recorridos sobre las calles) y `streets.worker.ts` (lo ejecuta por meses). El interruptor «Por las calles» y el permiso, en `src/timeline/streets.ts`.
 - `src/store/db.ts`: IndexedDB y copia de seguridad.
+- `scripts/sw.js`: plantilla del service worker (sin conexión), que `vite.config.ts` completa al compilar. `.github/workflows/`: `ci.yml` (pruebas), `pages.yml` (web) y `release.yml` (instaladores, al subir una etiqueta `v*`).
 - `legacy/artifact/index.html`: el prototipo completo. **Referencia para portar funciones**: está todo ahí (mira `docs/LEGADO.md` para el mapa del archivo).
 - `legacy/pipeline/`: scripts de Python del prototipo (compactar cronología, descargar calles, reconstruir recorridos).
 

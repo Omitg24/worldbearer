@@ -1,11 +1,12 @@
 # Temas
 
-Se cambian con el botón **Tema** de la columna (o la tecla T), que abre un panel con una tarjeta por tema: una captura fija (`src/assets/themes/`, se rehacen con `node scripts/previews.mjs` y la web en marcha) y su nombre. Cada tema es una entrada en `src/map/themes.ts` (colores del mapa, atmósfera, colores de la cronología y escenario), más sus variables CSS en `src/styles.css` (`[data-theme="…"]`).
+Se cambian con el botón **Tema** de la columna (o la tecla T), que abre un panel con una tarjeta por tema: una captura fija (`src/assets/themes/`, se rehacen con `node scripts/previews.mjs` y la web en marcha) su nombre y de qué va. Nombre y descripción salen también en el globo, bajo el título Atlas. Cada tema es una entrada en `src/map/themes.ts` (colores del mapa, atmósfera, colores de la cronología y escenario), más sus variables CSS en `src/styles.css` (`[data-theme="…"]`).
 
 ## Interfaz (común a todos)
 - **Espacio y tiempo**: `--hot` (el color del tema) es para el mapa y la navegación; `--time` (siempre cálido) para Cronos y su acción principal.
 - **Cronos es el instrumento**: la cinta del reproductor son tus trayectos en orden, cada uno del color de su medio de transporte; el calendario enciende cada mes según los datos que tiene.
-- **Cada cosa en su sitio**: la columna es solo para secciones (Viajes, Cronos y Añadir arriba; Tema y Ajustes abajo). Tema se cambia con el globo a la vista, sin cerrar el panel. Ajustes es para cómo se usa la app: accesibilidad, globo, Cronos, teclado y datos. Los controles del mapa flotan sobre el mapa. Añadir reúne apuntar viajes y casas, importar y las copias.
+- **Cada cosa en su sitio**: la columna es solo para secciones (Viajes, Cronos, Resumen, Buscar y Añadir arriba; Contemplar, Tema y Ajustes abajo; en el móvil no está Contemplar). Tema se cambia con el globo a la vista, sin cerrar el panel. Ajustes es para cómo se usa la app: accesibilidad, globo, Cronos, teclado y datos. Los controles del mapa van abajo a la izquierda, lejos de la columna para que no parezcan más secciones, en dos grupos: zoom y dónde mirar. Con el reproductor abierto se ponen a su lado o, si no caben, encima; en el móvil quedan al alcance del pulgar. Añadir reúne apuntar viajes y casas, importar y las copias.
+- **Resumen** (R): el año con su imagen y, debajo, todos los años juntos. **Buscar** (B): tus lugares, países y viajes. **Contemplar** (F): solo el globo, sin nada encima; se sale con Esc o con la cruz.
 - **El panel empuja, no tapa**: `map/camera.ts` centra el mapa en el hueco libre. Sus medidas van a juego con `--rail` y `--drawer`. Por debajo de 760 px la columna pasa abajo y el panel sube desde ahí.
 - **Letra**: Cinzel (capitales romanas, por la sala de Titán) solo en títulos; Exo 2 en lo demás. Van dentro de la app, sin pedir nada a internet.
 - **Forma**: cada tema tiene su esquina (`--r`): por ejemplo, 3 px holograma, 0 titán, 10 px espacio.
@@ -28,7 +29,7 @@ Gira solo (`spin.ts`) hasta que lo coges y vuelve a arrancar a los 5 segundos de
 
 ## El fondo
 Lo que se ve a lo lejos (`backdrop.ts`), en un lienzo WebGL propio detrás de todo. **Manda el globo**: el fondo va siempre más oscuro, y se apaga al acercarse.
-- **Titán**: la sala por la que se llega (`hall.ts`), a oscuras y desenfocada, con los estandartes ondeando. Usa la misma cámara que la figura, así que el viaje acaba fundiéndose con ella.
+- **Titán**: la sala por la que se llega (`hall.ts`), a oscuras y desenfocada, con los estandartes ondeando. La omega que llevan bordada está dibujada en el propio sombreador (`omega` en `hall.ts`): es la letra griega, no el logotipo de ningún juego. Usa la misma cámara que la figura, así que el viaje acaba fundiéndose con ella.
 - **Holograma**: aros de medida que giran, motas que suben y paneles de datos.
 - **Espacio**: estrellas, la Vía Láctea, la Luna y una galaxia.
 - **Los demás**: un paisaje cada uno (`scenes.ts`), en dos partes:
@@ -120,7 +121,7 @@ La sala es diseño propio: no copiar la de ningún videojuego. El pedestal (`PLI
 ## Añadir un tema
 
 Añade también su forma de llegar en `voyage.ts` (sin hacer nada, llega entre estrellas: `toStars`).
-1. Entrada en `THEMES` (`themes.ts`).
+1. Entrada en `THEMES` (`themes.ts`), con `about`: de qué va, en una frase corta.
 2. Variables CSS en `styles.css`.
 3. Si lleva escenario propio, añádelo en `scenery.ts` (`setScenery`).
 4. Su fondo: un paisaje en `scenes.ts`, o algo más complejo en `backdrop.ts`; se apunta en `PAINTERS`. Sus modelos, si le hacen falta, en `SCENES` de `props.ts`.

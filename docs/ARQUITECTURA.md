@@ -57,7 +57,7 @@ Modelo igual al del prototipo (entradas que comparten `trip`). `model.ts` agrupa
 
 **Países y provincias** (`visited.ts`): contornos en `public/paises.json` e intensidad por `feature-state`. De cerca van bajo el agua del mapa, que recorta la costa; de lejos, sobre el globo de satélite o de piedra. Cronos los apaga mientras enseña un periodo.
 
-**Resumen del año** (`ui/year.ts`): cuentas de los viajes y de la cronología, e imagen de 1080 × 1350 dibujada una vez en un lienzo 2D. No lleva dónde vives ni recorridos.
+**Resumen del año** (`ui/year.ts`): cuentas de los viajes y de la cronología, e imagen de 1080 × 1350 dibujada una vez en un lienzo 2D. No lleva dónde vives ni recorridos. `lifeStats` cuenta todos los años juntos.
 
 ### Calles para la reconstrucción (`src/osm/`)
 `overpass.ts` pide a Overpass las vías de celdas de 0,02° y las guarda en IndexedDB. Cola de una petición a la vez, reintentos y varios servidores. `match.ts` coloca los recorridos sobre ellas y `streets.worker.ts` lo ejecuta por meses, a petición de `timeline/streets.ts` (`MAPA.md`). `data.ts` cambia los tramos al leerlos: mismos tramos y horas, así que el ritmo y los rótulos no se enteran.
@@ -66,7 +66,14 @@ Modelo igual al del prototipo (entradas que comparten `trip`). `model.ts` agrupa
 IndexedDB con almacenes `months`, `meta`, `trips`, `osm`, `routes`. Copia de seguridad = JSON con todo menos los dos últimos, que se vuelven a sacar.
 
 ## Escritorio (`src-tauri/`)
-Tauri 2 abre `dist/` en una ventana nativa. La CSP de `tauri.conf.json` solo deja salir a OpenFreeMap y a los servidores de Overpass. Probado en Windows con `tauri build --debug --no-bundle` (mapa, importación y Cronos); faltan los instaladores y la firma.
+Tauri 2 abre `dist/` en una ventana nativa. La CSP de `tauri.conf.json` solo deja salir a OpenFreeMap y a los servidores de Overpass. Los enlaces se abren en el navegador del sistema (`tauri-plugin-opener`). `npm run tauri build` deja los instaladores en `src-tauri/target/release/bundle/`; en Windows, `.exe` (NSIS, español e inglés) y `.msi`. No están firmados, así que Windows avisa al abrirlos.
+
+`.github/workflows/release.yml` los compila para Windows, macOS y Linux al subir una etiqueta `v*` y los deja en un borrador de release. La versión se cambia en `package.json`, `src-tauri/Cargo.toml` y `tauri.conf.json`.
+
+## Web e instalación
+- **Publicar**: `.github/workflows/pages.yml` sube `dist/` a GitHub Pages en cada push a `main`, solo si el repo es público. Las rutas son relativas: la web funciona en una subcarpeta o en cualquier otro alojamiento de archivos estáticos.
+- **Instalar**: `public/manifest.webmanifest` y el botón de Ajustes (`ui/install.ts`). El navegador solo lo ofrece en https o en localhost.
+- **Sin conexión**: `vite.config.ts` genera `dist/sw.js` desde la plantilla `scripts/sw.js`, con la lista de archivos y una versión según su contenido. Guarda la app y el tema Titán al instalarse, y los demás temas al usarlos. El mapa de calles necesita red. Una versión nueva entra al cerrar las ventanas abiertas. No se activa en desarrollo ni en Tauri.
 
 ## Pruebas (`tests/`)
 - `unit/` (Vitest): parser, tramos, reproducción, viajes, copia de seguridad, Overpass y recorridos sobre las calles. IndexedDB simulada con `fake-indexeddb`.
