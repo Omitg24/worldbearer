@@ -1,0 +1,18 @@
+# En todos los cambios, también en los de documentación: que no se cuele ningún dato personal
+name: Privacidad
+
+on:
+  push:
+    branches: [main]
+  pull_request:
+
+permissions:
+  contents: read
+
+jobs:
+  personal-data:
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    steps:
+      - uses: actions/checkout@v7
+      - run: node scripts/privacy.mjs

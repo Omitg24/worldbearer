@@ -1,5 +1,6 @@
-# Instaladores de escritorio. Al subir una etiqueta (git tag v0.1.0 && git push --tags) los compila para Windows, macOS y
-# Linux y los deja en un borrador de release, para revisarlo antes de publicarlo.
+# Instaladores de escritorio. Al subir una etiqueta v* los compila para Windows, macOS y Linux y los deja en un borrador de
+# release, con la lista de cambios, para revisarlo antes de publicarlo. Para sacar versión:
+#   npm version minor && git push --follow-tags
 name: Release
 
 on:
@@ -10,7 +11,20 @@ permissions:
   contents: write
 
 jobs:
+  check:
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@v7
+      - uses: actions/setup-node@v7
+        with: { node-version: 24, cache: npm }
+      - name: La etiqueta es la versión de package.json
+        run: test "$GITHUB_REF_NAME" = "v$(node -p "require('./package.json').version")"
+      - run: npm ci
+      - run: npm run check
+
   build:
+    needs: check
     strategy:
       fail-fast: false
       matrix:
@@ -40,4 +54,5 @@ jobs:
           releaseBody: |
             Descarga el instalador de tu sistema. No están firmados: Windows avisará («Más información» > «Ejecutar de todas formas») y en macOS hay que permitirlo en Ajustes > Privacidad y seguridad.
           releaseDraft: true
+          generateReleaseNotes: true
           args: ${{ matrix.args }}

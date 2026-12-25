@@ -9,7 +9,10 @@
     "typecheck": "tsc --noEmit && tsc -p tests",
     "tauri": "tauri",
     "test": "node scripts/test.mjs",
-    "test:e2e": "playwright test"
+    "test:e2e": "playwright test",
+    "privacy": "node scripts/privacy.mjs",
+    "check": "npm run privacy && npm run typecheck && npm test",
+    "preversion": "npm run check"
   },
   "author": "Omar Teixeira",
   "license": "MIT",

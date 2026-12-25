@@ -1,0 +1,18 @@
+# Una vez al mes, un solo cambio por familia con las dependencias al día. CI lo prueba; tú decides si entra
+version: 2
+updates:
+  - package-ecosystem: npm
+    directory: /
+    schedule: { interval: monthly }
+    groups: { npm: { patterns: ['*'], update-types: [minor, patch] } }
+    commit-message: { prefix: 'chore(deps)' }
+  - package-ecosystem: cargo
+    directory: /src-tauri
+    schedule: { interval: monthly }
+    groups: { cargo: { patterns: ['*'], update-types: [minor, patch] } }
+    commit-message: { prefix: 'chore(deps)' }
+  - package-ecosystem: github-actions
+    directory: /
+    schedule: { interval: monthly }
+    groups: { actions: { patterns: ['*'] } }
+    commit-message: { prefix: 'ci(deps)' }

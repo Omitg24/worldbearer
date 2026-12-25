@@ -1,9 +1,13 @@
+# En cada cambio: datos personales, tipos, pruebas de lógica, compilación y pruebas de interfaz.
+# Si solo cambia la documentación no hace falta nada de esto, salvo mirar los datos personales (privacy.yml).
 name: CI
 
 on:
   push:
     branches: [main]
+    paths-ignore: ['**.md', 'docs/**', 'legacy/**']
   pull_request:
+    paths-ignore: ['**.md', 'docs/**', 'legacy/**']
 
 permissions:
   contents: read
@@ -13,7 +17,7 @@ concurrency:
   cancel-in-progress: true
 
 jobs:
-  unit:
+  check:
     runs-on: ubuntu-latest
     timeout-minutes: 10
     steps:
@@ -21,12 +25,12 @@ jobs:
       - uses: actions/setup-node@v7
         with: { node-version: 24, cache: npm }
       - run: npm ci
-      - run: npm run typecheck
-      - run: npm test
+      - run: npm run check
       - run: npm run build
 
-  # sin gráfica cada prueba tarda más: se reparten entre cuatro máquinas
+  # sin gráfica cada prueba tarda más: se reparten entre cuatro máquinas, y solo si lo rápido ha ido bien
   e2e:
+    needs: check
     runs-on: ubuntu-latest
     timeout-minutes: 20
     strategy:
@@ -37,5 +41,12 @@ jobs:
       - uses: actions/setup-node@v7
         with: { node-version: 24, cache: npm }
       - run: npm ci
+      - uses: actions/cache@v6
+        with:
+          path: ~/.cache/ms-playwright
+          key: playwright-${{ runner.os }}-${{ hashFiles('package-lock.json') }}
       - run: npx playwright install --with-deps chromium
       - run: npm run test:e2e -- --shard=${{ matrix.shard }}/4
+      - if: failure()
+        uses: actions/upload-artifact@v7
+        with: { name: e2e-${{ matrix.shard }}, path: test-results, retention-days: 7 }
