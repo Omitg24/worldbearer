@@ -1,0 +1,43 @@
+<!doctype html>
+<html lang="es">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width,initial-scale=1">
+  <title>Worldbearer · Atlas</title>
+  <link rel="icon" href="/icon.svg" type="image/svg+xml">
+</head>
+<body data-theme="hologram">
+  <!-- El escenario (pedestal holográfico, titán…) va detrás del mapa; el mapa tiene el fondo transparente fuera del globo -->
+  <div id="scenery" aria-hidden="true"></div>
+  <div id="map"></div>
+
+  <header id="hud">
+    <h1>Atlas</h1>
+    <p id="hud-stats">Arrastra tu Cronología.json aquí o pulsa <b>Importar</b></p>
+  </header>
+
+  <nav id="dock" aria-label="Herramientas">
+    <button data-panel="trips" title="Viajes (V)"><span>☰</span>Viajes</button>
+    <button data-panel="cronos" title="Cronos (C)"><span>⧗</span>Cronos</button>
+    <button data-panel="import" title="Importar (I)"><span>⇪</span>Importar</button>
+    <button data-panel="settings" title="Ajustes (A)"><span>⚙</span>Ajustes</button>
+  </nav>
+
+  <aside id="panel" class="drawer" hidden>
+    <header><b id="panel-title"></b><button id="panel-close" aria-label="Cerrar">✕</button></header>
+    <div id="panel-body"></div>
+  </aside>
+
+  <div id="player" hidden>
+    <button id="pl-play" aria-label="Reproducir">▶</button>
+    <div class="pl-mid"><b id="pl-date"></b><input id="pl-seek" type="range" min="0" max="1000" value="0" aria-label="Posición"></div>
+    <select id="pl-speed" aria-label="Velocidad"><option value="1">×1</option><option value="4" selected>×4</option><option value="16">×16</option><option value="64">×64</option></select>
+    <button id="pl-follow" aria-pressed="true">Seguir</button>
+    <button id="pl-close" aria-label="Cerrar">✕</button>
+  </div>
+
+  <div id="drop" hidden><p>Suelta tu <b>Cronología.json</b></p></div>
+  <div id="toast" role="status" aria-live="polite"></div>
+  <script type="module" src="/src/main.ts"></script>
+</body>
+</html>

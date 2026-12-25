@@ -1,0 +1,25 @@
+{
+  "name": "worldbearer",
+  "version": "0.1.0",
+  "description": "Your travels and your Google Maps timeline on a globe that runs smoothly, entirely on your own computer.",
+  "scripts": {
+    "dev": "vite",
+    "build": "tsc --noEmit && vite build",
+    "preview": "vite preview",
+    "typecheck": "tsc --noEmit",
+    "tauri": "tauri"
+  },
+  "author": "Omar Teixeira",
+  "license": "MIT",
+  "dependencies": {
+    "maplibre-gl": "^5.24.2"
+  },
+  "devDependencies": {
+    "@tauri-apps/cli": "^2.13.1",
+    "@types/geojson": "^7946.0.16",
+    "typescript": "^7.1.2",
+    "vite": "^8.4.6"
+  },
+  "private": true,
+  "type": "module"
+}

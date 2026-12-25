@@ -1,0 +1,71 @@
+/* Variables por tema: el resto del CSS solo usa variables */
+:root{--bg:#01080c;--panel:rgba(2,16,22,.86);--line:rgba(41,231,255,.28);--fg:#d8fbff;--dim:#7fb6c0;--hot:#29e7ff;--warn:#ff6b8b;
+  --font:"Exo 2",system-ui,sans-serif;--title:"Cinzel","Exo 2",serif}
+[data-theme="titan"]{--bg:#0b0806;--panel:rgba(24,18,12,.88);--line:rgba(236,214,170,.3);--fg:#f4e6c8;--dim:#b39d7c;--hot:#f0b860}
+[data-theme="clean"]{--bg:#0e1116;--panel:rgba(20,24,30,.92);--line:rgba(255,255,255,.14);--fg:#e8edf2;--dim:#9aa5b1;--hot:#8ab4ff}
+
+*{box-sizing:border-box}
+html,body{margin:0;height:100%;overflow:hidden;background:var(--bg);color:var(--fg);font:15px/1.4 var(--font)}
+#map{position:fixed;inset:0}
+#map canvas{outline:none}
+.maplibregl-map{background:transparent}
+.maplibregl-ctrl-attrib{background:rgba(0,0,0,.4)!important;color:var(--dim)}
+.maplibregl-ctrl-attrib a{color:var(--dim)}
+
+button{font:inherit;color:var(--fg);background:rgba(255,255,255,.04);border:1px solid var(--line);border-radius:8px;padding:8px 12px;cursor:pointer;min-height:38px}
+button:hover{background:rgba(255,255,255,.1)}
+button[aria-pressed="true"]{border-color:var(--hot);box-shadow:0 0 12px color-mix(in srgb,var(--hot) 35%,transparent) inset}
+button:disabled{opacity:.3;cursor:default}
+button.danger{border-color:var(--warn);color:var(--warn)}
+
+/* cabecera */
+#hud{position:fixed;left:16px;top:16px;padding:14px 18px;background:var(--panel);border:1px solid var(--line);border-radius:12px;backdrop-filter:blur(6px)}
+#hud h1{margin:0;font:600 28px var(--title);letter-spacing:.12em;text-transform:uppercase;color:var(--hot)}
+#hud p{margin:4px 0 0;color:var(--dim);display:flex;gap:14px;flex-wrap:wrap}
+#hud p b{color:var(--fg)}
+
+/* barra de herramientas (la disposición final de iconos queda pendiente, ver docs/HOJA-DE-RUTA.md) */
+#dock{position:fixed;right:16px;top:16px;display:grid;gap:8px}
+#dock button{width:74px;display:grid;justify-items:center;gap:2px;font-size:12px;background:var(--panel)}
+#dock span{font-size:20px;line-height:1}
+
+/* panel lateral: desplaza, no tapa (como en el atlas) */
+.drawer{position:fixed;right:100px;top:16px;bottom:16px;width:min(380px,calc(100vw - 120px));display:flex;flex-direction:column;background:var(--panel);border:1px solid var(--line);border-radius:12px;backdrop-filter:blur(8px)}
+.drawer[hidden]{display:none}
+.drawer>header{display:flex;justify-content:space-between;align-items:center;padding:12px 14px;border-bottom:1px solid var(--line)}
+#panel-body{overflow:auto;padding:10px 14px 18px}
+#panel-body h3{margin:16px 0 6px;font-size:13px;letter-spacing:.08em;text-transform:uppercase;color:var(--dim)}
+.it{padding:10px;border:1px solid transparent;border-radius:8px}
+.it:hover{border-color:var(--line);background:rgba(255,255,255,.03)}
+.it small{display:block;color:var(--dim)}
+.acts{display:flex;gap:6px;margin-top:6px}.acts button{font-size:12px;padding:4px 8px;min-height:28px}
+.meta,.empty{color:var(--dim)}
+.months{display:grid;grid-template-columns:repeat(6,1fr);gap:4px}.months button{padding:4px;font-size:12px;min-height:30px}
+.wide{width:100%;margin-top:6px}
+.seg{display:flex;gap:6px}.seg button{flex:1}
+.chk{display:flex;gap:8px;align-items:center;margin:14px 0}
+.file{display:grid;gap:6px;padding:12px;border:1px dashed var(--line);border-radius:8px;cursor:pointer;margin:8px 0}
+.file.inline{display:inline-grid;margin:0}
+.row{display:flex;gap:8px;align-items:center}
+.prog{position:relative;height:26px;border:1px solid var(--line);border-radius:6px;overflow:hidden;margin:8px 0}
+.prog div{position:absolute;inset:0 auto 0 0;background:color-mix(in srgb,var(--hot) 35%,transparent);transition:width .2s}
+.prog span{position:relative;padding:0 8px;font-size:12px;line-height:24px}
+
+/* reproductor de Cronos */
+#player{position:fixed;left:50%;bottom:22px;transform:translateX(-50%);width:min(760px,calc(100vw - 40px));display:flex;gap:8px;align-items:center;padding:10px;background:var(--panel);border:1px solid var(--line);border-radius:12px}
+#player[hidden]{display:none}
+.pl-mid{flex:1;display:grid}.pl-mid input{width:100%;accent-color:var(--hot)}
+#drop{position:fixed;inset:0;display:grid;place-items:center;background:rgba(0,0,0,.55);border:3px dashed var(--hot);font-size:22px;z-index:9}
+#drop[hidden]{display:none}
+#toast{position:fixed;left:50%;bottom:96px;transform:translate(-50%,20px);opacity:0;padding:10px 16px;background:var(--panel);border:1px solid var(--line);border-radius:8px;transition:.25s;pointer-events:none}
+#toast.on{opacity:1;transform:translate(-50%,0)}
+
+/* ---------- escenario ---------- */
+#scenery{position:fixed;inset:0;pointer-events:none;transition:opacity .3s}
+/* holograma: base de anillos bajo el globo y un haz que sube */
+.sc-hologram{color:var(--hot)}
+.holo-base{position:absolute;left:var(--cx);top:calc(var(--cy) + var(--r) * 1.18);width:calc(var(--r) * 2.3);transform:translate(-50%,-50%);filter:drop-shadow(0 0 8px currentColor)}
+.holo-beam{position:absolute;left:var(--cx);top:var(--cy);width:calc(var(--r) * 1.6);height:calc(var(--r) * 1.2);transform:translateX(-50%);
+  background:radial-gradient(ellipse at 50% 100%,color-mix(in srgb,var(--hot) 22%,transparent),transparent 70%)}
+/* titán (provisional): coloso bajo el globo */
+.sc-titan .titan{position:absolute;left:var(--cx);top:calc(var(--cy) + var(--r) * .55);width:calc(var(--r) * 2.6);transform:translateX(-50%);filter:drop-shadow(0 -10px 40px rgba(255,160,60,.25))}

@@ -1,0 +1,16 @@
+node_modules/
+dist/
+*.log
+.DS_Store
+.vite/
+
+# Datos personales: NUNCA al repo
+Cronología.json
+Cronologia.json
+Timeline.json
+Records.json
+Semantic Location History/
+worldbearer-copia*.json
+atlas-viajes*.json
+/data/
+/private/
