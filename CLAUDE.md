@@ -8,7 +8,7 @@ App para ver tus viajes y tu cronología de Google Maps en un globo. Dentro de l
 2. **Todo en el equipo del usuario.** Sin servidor, sin cuentas. Lo único que sale a internet: teselas del mapa (OpenFreeMap) y calles para la reconstrucción (Overpass), ambas sin datos del usuario más allá de la zona pedida.
 3. **Rendimiento ante todo.** Fue el motivo de salir del prototipo (el zoom iba a tirones):
    - Lo que se dibuja en el mapa va a la GPU como capas de MapLibre. Nada de canvas 2D fotograma a fotograma para cosas grandes.
-   - Durante una animación no se rehacen datos: se filtra en la GPU (`setFilter`) o se actualiza una fuente pequeña.
+   - Durante una animación no se rehacen datos: se actualiza una fuente pequeña, y `setFilter` solo cuando el filtro cambia de verdad (rehace teselas).
    - Trabajo pesado (importar, reconstruir recorridos) en Web Workers.
    - Nada de tocar el DOM en cada fotograma salvo lo imprescindible (reproductor).
 4. **Español** en la interfaz, los comentarios y la documentación. Nombres de código en inglés.
@@ -17,18 +17,20 @@ App para ver tus viajes y tu cronología de Google Maps en un globo. Dentro de l
 
 ```bash
 npm run dev          # web en http://localhost:1420
-npm run typecheck    # tsc --noEmit
+npm run typecheck    # tipos de la app y de las pruebas
+npm test             # Vitest: lógica (tests/unit)
+npm run test:e2e     # Playwright: interfaz (tests/e2e); la primera vez, npx playwright install chromium
 npm run build        # comprueba tipos y genera dist/
 npm run tauri dev    # app de escritorio (requiere Rust y los requisitos de Tauri)
 ```
 
-No hay tests todavía; al añadirlos, Vitest para la lógica (parser, agrupación de viajes, reconstrucción) y Playwright para la interfaz.
+Las pruebas de interfaz arrancan solas el servidor y no usan la red (teselas simuladas). GitHub Actions lo pasa todo en cada push (`.github/workflows/ci.yml`).
 
 ## Dónde está cada cosa
 
 - `src/main.ts`: arranque, paneles (Viajes, Cronos, Importar, Ajustes), arrastrar y soltar, cabecera.
 - `src/map/`: `style.ts` (estilo MapLibre por tema), `themes.ts` (colores), `scenery.ts` (lo que rodea al globo).
-- `src/timeline/`: `import.worker.ts` (parser de los formatos de Google), `data.ts` (tramos y visitas de un periodo), `layers.ts` (capas GPU), `cronos.ts` (reproductor y cámara).
+- `src/timeline/`: `parse.ts` (parser de los formatos de Google) e `import.worker.ts` (lo ejecuta en un worker), `data.ts` (guardar y leer meses), `segments.ts` (tramos, posición y tiempo de reproducción), `layers.ts` (capas GPU), `cronos.ts` (reproductor y cámara).
 - `src/trips/model.ts`: viajes (agrupación por `trip`, importación desde el prototipo).
 - `src/osm/overpass.ts`: calles por celdas con caché, para la reconstrucción (pendiente el algoritmo, ver `docs/MAPA.md`).
 - `src/store/db.ts`: IndexedDB y copia de seguridad.

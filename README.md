@@ -32,6 +32,14 @@ Then drag your `Timeline.json` / `Cronología.json` onto the window, or use **Im
 
 **How to get your timeline:** on your phone, open Google Maps → your profile → Your Timeline → ⋮ → Location & privacy settings → **Export Timeline data**. The iOS export and the old Google Takeout `Records.json` are supported too.
 
+### Tests
+
+```bash
+npm test                          # unit tests (Vitest)
+npx playwright install chromium   # once
+npm run test:e2e                  # browser tests (Playwright), no network needed
+```
+
 ### Desktop app
 
 Requires [Rust](https://rustup.rs/) and the [Tauri prerequisites](https://v2.tauri.app/start/prerequisites/) for your OS.
@@ -52,6 +60,7 @@ src/
   osm/                 on-demand street graph from Overpass, for snapping routes to roads
   store/               IndexedDB storage, backup export/import
 src-tauri/             desktop wrapper
+tests/                 unit tests (Vitest) and browser tests (Playwright)
 legacy/                the original single-file prototype and its data pipeline (reference)
 docs/                  architecture, data formats, map, themes, roadmap (Spanish)
 ```

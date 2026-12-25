@@ -11,7 +11,8 @@ Estado a 25 de diciembre de 2026 (primera versión del repo).
 - [x] Lista de viajes agrupada por año, con "Ver en el mapa" y "Ver cronología".
 - [x] Importar los viajes del prototipo; copia de seguridad (exportar y restaurar); borrar datos.
 - [x] Descarga de calles por celdas desde Overpass, con caché (falta usarla: ver reconstrucción).
-- [x] Esqueleto de Tauri 2 (sin probar).
+- [x] App de escritorio con Tauri 2: compila y funciona en Windows (sin instalador todavía).
+- [x] Pruebas: Vitest (lógica) y Playwright (interfaz), con integración continua en GitHub Actions.
 
 ## Siguiente (por orden)
 
@@ -21,9 +22,8 @@ Estado a 25 de diciembre de 2026 (primera versión del repo).
 4. **Reconstrucción por calles** (`docs/MAPA.md`): worker de map matching, almacén `routes`, interruptor en Cronos.
 5. **Cronos fino**: cámara del prototipo (vuelos con arco, alejar rápido y acercar despacio, mantener el punto en pantalla con el panel abierto), velocidades, filtros por modo, tooltip de visitas, vuelos como arcos geodésicos (`drawFlight`, `tlCam`).
 6. **Tema Holograma fiel** al prototipo y **Titán 3D** (`docs/TEMAS.md`).
-7. **Tauri**: probar `tauri dev` y `tauri build` en Windows; icono definitivo; firma.
-8. **Tests**: Vitest para el parser, la agrupación de viajes y la reconstrucción; Playwright para importar y reproducir.
-9. **Publicar**: GitHub Pages para la versión web (`npm run build` → `dist/`) y releases con los instaladores.
+7. **Tauri**: generar los instaladores (`tauri build`); icono definitivo; firma.
+8. **Publicar**: GitHub Pages para la versión web (`npm run build` → `dist/`) y releases con los instaladores.
 
 ## Ideas sueltas
 - Mapa plano además del globo (MapLibre cambia de proyección con `map.setProjection`), con la animación de desplegar el globo del prototipo.
