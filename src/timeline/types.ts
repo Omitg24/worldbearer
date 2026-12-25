@@ -28,6 +28,8 @@ export const ACTS = [
 
 /** Grupo de color de cada actividad (los colores los pone el tema) */
 export type Mode = 'walk' | 'car' | 'train' | 'flight' | 'other';
+/** Nombres para la interfaz, en el orden en que se enseñan */
+export const MODES: Record<Mode, string> = { walk: 'A pie o en bici', car: 'Coche o bus', train: 'Tren o metro', flight: 'Avión', other: 'Sin identificar' };
 export function modeOf(act: number): Mode {
   switch (ACTS[act]) {
     case 'WALKING': case 'RUNNING': case 'CYCLING': return 'walk';

@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest';
-import { buildSegments, buildWarp, IDLE, positionAt, realAt, type Segment } from '../../src/timeline/segments';
+import { arcs, buildSegments, buildWarp, IDLE, positionAt, realAt, summarize, type Segment } from '../../src/timeline/segments';
 import { ACTS, type MonthDoc } from '../../src/timeline/types';
 
 type Act = [t0: number, t1: number, from: [number, number], to: [number, number], type: (typeof ACTS)[number]];
@@ -64,5 +64,31 @@ describe('reproducción', () => {
     expect(realAt(W, 10 + IDLE + 5)).toBe(705);
     expect(realAt(W, 1e9)).toBe(720);
     expect(realAt([], 3)).toBe(0);
+  });
+  it('resume kilómetros por medio y días', () => {
+    const { km, days } = summarize([seg([0, 10], [[0, 0], [0, 1]]), { ...seg([1500, 1600], [[0, 0], [1, 0]]), mode: 'train' }]);
+    expect(km.walk).toBeCloseTo(111.2, 0); expect(km.train).toBeCloseTo(111.2, 0); expect(km.car).toBe(0);
+    expect(days).toBe(2);
+  });
+});
+
+describe('vuelos en arco', () => {
+  const fly = (a: [number, number], b: [number, number]) => arcs([{ mode: 'flight', t0: 0, t1: 100, coords: [a, b], times: [0, 100] }])[0];
+  it('se comba hacia el norte, acaba donde acababa y conserva las horas', () => {
+    const s = fly([-4, 40], [12, 42]), mid = s.coords[24];
+    expect(s.coords[0]).toEqual([-4, 40]); expect(s.coords.at(-1)).toEqual([12, 42]);
+    expect(mid[1]).toBeGreaterThan(42); expect(s.times[24]).toBeCloseTo(50);
+    expect(fly([12, 42], [-4, 40]).coords[24][1]).toBeGreaterThan(42); // a la vuelta, también
+    expect(fly([18, -34], [28, -26]).coords[24][1]).toBeLessThan(-30); // en el sur, hacia el sur
+  });
+  it('cruza el antimeridiano sin dar la vuelta al mundo', () => {
+    const s = fly([140, 35], [-120, 37]);
+    for (let i = 1; i < s.coords.length; i++) expect(Math.abs(s.coords[i][0] - s.coords[i - 1][0])).toBeLessThan(20);
+  });
+  it('no toca lo demás ni un vuelo con todos sus puntos', () => {
+    const car = { mode: 'car' as const, t0: 0, t1: 1, coords: [[0, 0], [9, 9]] as [number, number][], times: [0, 1] };
+    expect(arcs([car])[0]).toBe(car);
+    const pts = Array.from({ length: 5 }, (_, i): [number, number] => [i * 0.5, 40]);
+    expect(arcs([{ mode: 'flight', t0: 0, t1: 4, coords: pts, times: [0, 1, 2, 3, 4] }])[0].coords).toHaveLength(5);
   });
 });
