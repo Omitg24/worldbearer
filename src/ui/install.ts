@@ -1,3 +1,5 @@
+import { T } from './i18n';
+
 /**
  * Instalar la app desde el navegador (manifest.webmanifest y sw.js, que genera vite.config.ts), sin tienda ni
  * instalador. El programa de escritorio (Tauri) es la misma app en su propia ventana: allí no hay nada que instalar.
@@ -16,7 +18,7 @@ export function initInstall(changed: () => void) {
 }
 export async function install() { const e = ask; ask = null; await e?.prompt(); return (await e?.userChoice)?.outcome === 'accepted'; }
 
-export const installHtml = () => installed() ? '' : `<h3>Aplicación</h3>
-  ${ask ? '<button class="wide pri" id="b-install">Instalar en este equipo</button><p class="gap">Se abre en su propia ventana y arranca también sin conexión.</p>'
-    : '<p>Para tenerla como una app: en Chrome o Edge, menú del navegador e «Instalar»; en Safari, «Añadir al Dock» o «Añadir a pantalla de inicio».</p>'}
-  <p class="gap">También hay <a href="${RELEASES}" target="_blank" rel="noopener noreferrer">programa para Windows, macOS y Linux</a>.</p>`;
+export const installHtml = () => installed() ? '' : `<h3>${T.install.title}</h3>
+  ${ask ? `<button class="wide pri" id="b-install">${T.install.button}</button><p class="gap">${T.install.note}</p>`
+    : `<p>${T.install.how}</p>`}
+  <p class="gap">${T.install.also(text => `<a href="${RELEASES}" target="_blank" rel="noopener noreferrer">${text}</a>`)}</p>`;

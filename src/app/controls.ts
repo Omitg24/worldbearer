@@ -7,6 +7,7 @@ import { dimScenery } from '../map/scenery';
 import { hold } from '../map/spin';
 import { pausePlayer } from '../timeline/cronos';
 import { $, toast } from '../ui/dom';
+import { T } from '../ui/i18n';
 
 /** Los botones del mapa: zoom, dónde estoy, el globo entero y el mapa plano */
 export function createControls(map: MLMap) {
@@ -26,7 +27,7 @@ export function createControls(map: MLMap) {
 
   /** El botón dice si la señal de dónde estás está puesta */
   function showMe() {
-    const on = located(), name = on ? 'Quitar mi posición' : 'Dónde estoy';
+    const on = located(), name = on ? T.page.meOff : T.page.me;
     me.setAttribute('aria-pressed', String(on)); me.title = `${name} (U)`; me.setAttribute('aria-label', name);
   }
   function dropMe() { forgetMe(); showMe(); }

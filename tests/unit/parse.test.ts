@@ -61,9 +61,9 @@ describe('parseTimeline', () => {
   });
 
   it.each([[null], [{}], [42], [{ semanticSegments: 'x' }]])('rechaza lo que no es una cronología: %j', raw => {
-    expect(() => parseTimeline(raw)).toThrow('No reconozco');
+    expect(() => parseTimeline(raw)).toThrow('unknown');
   });
-  it('avisa si está vacía', () => { expect(() => parseTimeline([])).toThrow('no contiene'); });
+  it('avisa si está vacía', () => { expect(() => parseTimeline([])).toThrow('empty'); });
 });
 
 describe('mergeMonth', () => {

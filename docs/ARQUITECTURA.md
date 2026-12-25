@@ -82,6 +82,16 @@ Modelo igual al del prototipo (entradas que comparten `trip`). `model.ts` agrupa
 ### Almacenamiento (`src/store/db.ts`)
 IndexedDB con almacenes `months`, `meta`, `trips`, `osm`, `routes`. Copia de seguridad = JSON con todo menos los dos últimos, que se vuelven a sacar.
 
+### Idiomas (`src/ui/i18n.ts` y `src/ui/locales/`)
+
+- `T` son los textos del idioma puesto. `es.ts` es el de partida y va siempre con la app; los demás se cargan solo si se usan. Todos cumplen el mismo tipo, así que si falta una frase no compila.
+- Cambiar de idioma recarga la página y vuelve al panel. Así nadie tiene que saber rehacerse, y los datos no se tocan.
+- La primera vez se usa el del navegador, si está; si no, español. Quien ya usaba la app antes de haber idiomas sigue en español.
+- Fechas, números, meses, listas y países los escribe el navegador (`ui/text.ts`). Los nombres del mapa vienen de las teselas (`name:xx`).
+- Un fallo que se enseña viaja como código (`fail('json')`), también desde un worker, y se traduce al mostrarlo (`errorText`).
+- Las ciudades salen en español o con su nombre internacional, y se encuentran por cualquiera de los dos. Lo que apuntas se guarda con el nombre que tenía y no cambia; para saber si dos ciudades son la misma se comparan sus coordenadas.
+- Para añadir uno: su archivo en `locales/` y una línea en `LANGS`, `MORE` y `REGION`.
+
 ## Escritorio (`src-tauri/`)
 Tauri 2 abre `dist/` en una ventana nativa. La CSP de `tauri.conf.json` solo deja salir a OpenFreeMap y a los servidores de Overpass. Los enlaces se abren en el navegador del sistema (`tauri-plugin-opener`). `npm run tauri build` deja los instaladores en `src-tauri/target/release/bundle/`; en Windows, `.exe` (NSIS, español e inglés) y `.msi`. No están firmados, así que Windows avisa al abrirlos.
 

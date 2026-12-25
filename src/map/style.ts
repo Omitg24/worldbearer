@@ -1,4 +1,5 @@
 import type { StyleSpecification } from 'maplibre-gl';
+import { LANG } from '../ui/i18n';
 import type { Theme } from './themes';
 
 /**
@@ -97,7 +98,7 @@ export function buildStyle(t: Theme, flat = false): StyleSpecification {
         id: 'countries', type: 'symbol', source: 'omt', 'source-layer': 'place', maxzoom: 8,
         filter: ['==', ['get', 'class'], 'country'],
         layout: {
-          'text-field': ['coalesce', ['get', 'name:es'], ['get', 'name']],
+          'text-field': ['coalesce', ['get', `name:${LANG}`], ['get', 'name']],
           'text-font': FONT, 'text-size': ['interpolate', ['linear'], ['zoom'], 1, 11 * k, 6, 15 * k], 'text-max-width': 7, 'text-letter-spacing': 0.04,
           'symbol-sort-key': ['get', 'rank'], 'text-padding': ['interpolate', ['linear'], ['zoom'], 1, 26, 4, 4],
         },
@@ -107,7 +108,7 @@ export function buildStyle(t: Theme, flat = false): StyleSpecification {
         id: 'places', type: 'symbol', source: 'omt', 'source-layer': 'place', minzoom: 4,
         filter: ['in', ['get', 'class'], ['literal', ['city', 'town']]],
         layout: {
-          'text-field': ['coalesce', ['get', 'name:es'], ['get', 'name']],
+          'text-field': ['coalesce', ['get', `name:${LANG}`], ['get', 'name']],
           'text-font': FONT,
           'text-size': ['match', ['get', 'class'], 'city', 13 * k, 11 * k],
         },

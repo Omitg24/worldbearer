@@ -2,16 +2,13 @@
  * Temas visuales. Un tema decide los colores del mapa (estilo de MapLibre), la atmósfera del globo,
  * los colores de la cronología y el "escenario" que rodea al globo (ver scenery.ts).
  *
- * Para añadir un tema: añade una entrada aquí, su CSS en styles.css ([data-theme="…"]) y, si lleva
+ * Para añadir un tema: añade una entrada aquí, su nombre en ui/locales/, su CSS en styles.css ([data-theme="…"]) y, si lleva
  * escenario propio, su función en scenery.ts. El fondo de detrás va en backdrop.ts.
  */
 export type ThemeId = 'titan' | 'hologram' | 'clean' | 'navigator' | 'forge' | 'ukiyo' | 'aurora' | 'dunes';
 
 export interface Theme {
   id: ThemeId;
-  name: string;
-  /** De qué va, en una línea: sale bajo el título y en su tarjeta */
-  about: string;
   /** Colores del mapa base */
   map: {
     space: string;      // fondo fuera del globo (se pinta en CSS, el lienzo del mapa es transparente)
@@ -54,8 +51,6 @@ export const DEFAULT_THEME: ThemeId = 'titan';
 export const THEMES: Record<ThemeId, Theme> = {
   titan: {
     id: 'titan',
-    name: 'Titán',
-    about: 'Un coloso de bronce carga con tu mundo',
     map: {
       space: '#0b0806',
       water: '#523f28',
@@ -78,8 +73,6 @@ export const THEMES: Record<ThemeId, Theme> = {
   },
   hologram: {
     id: 'hologram',
-    name: 'Holograma',
-    about: 'El mundo, proyectado en luz',
     map: {
       space: '#01080c',
       water: '#02131b',
@@ -103,8 +96,6 @@ export const THEMES: Record<ThemeId, Theme> = {
   },
   clean: {
     id: 'clean',
-    name: 'Espacio',
-    about: 'La Tierra real, vista desde un satélite',
     map: {
       space: '#03050a',
       water: '#121a24',
@@ -126,8 +117,6 @@ export const THEMES: Record<ThemeId, Theme> = {
   },
   navigator: {
     id: 'navigator',
-    name: 'Navegante',
-    about: 'Un globo antiguo en el camarote de un barco',
     map: {
       space: '#0d0906',
       water: '#c59a50',
@@ -154,8 +143,6 @@ export const THEMES: Record<ThemeId, Theme> = {
   },
   forge: {
     id: 'forge',
-    name: 'Forja',
-    about: 'El mundo al rojo vivo sobre un yunque',
     map: {
       space: '#080303',
       water: '#5a1204',
@@ -180,8 +167,6 @@ export const THEMES: Record<ThemeId, Theme> = {
   },
   ukiyo: {
     id: 'ukiyo',
-    name: 'Ukiyo-e',
-    about: 'Una estampa japonesa entre las olas',
     map: {
       space: '#e6d7b6',
       water: '#3d6a8f',
@@ -208,8 +193,6 @@ export const THEMES: Record<ThemeId, Theme> = {
   },
   aurora: {
     id: 'aurora',
-    name: 'Aurora',
-    about: 'Noche polar bajo las auroras',
     map: {
       space: '#03080f',
       water: '#0d3550',
@@ -235,8 +218,6 @@ export const THEMES: Record<ThemeId, Theme> = {
   },
   dunes: {
     id: 'dunes',
-    name: 'Dunas',
-    about: 'Un planeta de arena con dos lunas',
     map: {
       space: '#120905',
       water: '#6b3215',

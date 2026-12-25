@@ -2,7 +2,7 @@ import * as db from '../store/db';
 import { onStreets, signature, type Routes } from '../osm/match';
 import { countsOf, mergeMonth } from './parse';
 import { buildSegments, type Segment, type Visit } from './segments';
-import type { ImportMsg, MonthDoc, TimelineIndex } from './types';
+import type { ImportMsg, MonthDoc, Stage, TimelineIndex } from './types';
 
 export const loadIndex = () => db.get<TimelineIndex>('meta', 'timeline');
 
@@ -27,7 +27,7 @@ export async function saveImport(index: TimelineIndex, months: MonthDoc[]): Prom
 }
 
 /** Importa un archivo de Google Maps en un worker y lo guarda por meses en IndexedDB. */
-export function importTimeline(file: File, onProgress: (stage: string, pct: number) => void): Promise<TimelineIndex> {
+export function importTimeline(file: File, onProgress: (stage: Stage, pct: number) => void): Promise<TimelineIndex> {
   return new Promise((ok, ko) => {
     const w = new Worker(new URL('./import.worker.ts', import.meta.url), { type: 'module' });
     w.onmessage = (e: MessageEvent<ImportMsg>) => {
@@ -35,10 +35,10 @@ export function importTimeline(file: File, onProgress: (stage: string, pct: numb
       if (m.type === 'progress') return onProgress(m.stage, m.pct);
       w.terminate();
       if (m.type === 'error') return ko(new Error(m.message));
-      onProgress('Guardando en tu equipo', 0.95);
+      onProgress('save', 0.95);
       saveImport(m.index, m.months).then(ok, ko);
     };
-    w.onerror = e => { w.terminate(); ko(new Error(e.message || 'falló el proceso de importación')); };
+    w.onerror = e => { w.terminate(); ko(new Error(e.message || 'worker')); };
     w.postMessage(file);
   });
 }

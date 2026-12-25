@@ -1,4 +1,5 @@
 import * as db from '../store/db';
+import { LANG } from '../ui/i18n';
 import { entriesOf, propose, type Detected, type Proposal } from './detect';
 import { saveEntries, trips } from './model';
 
@@ -9,8 +10,8 @@ export const forgetFound = () => { search = null; };
 const run = () => new Promise<Detected>((ok, ko) => {
   const w = new Worker(new URL('./detect.worker.ts', import.meta.url), { type: 'module' });
   w.onmessage = e => { w.terminate(); if (e.data.error) ko(new Error(e.data.error)); else ok(e.data); };
-  w.onerror = e => { w.terminate(); ko(new Error(e.message || 'falló la búsqueda de viajes')); };
-  w.postMessage(new URL('ciudades.tsv', document.baseURI).href);
+  w.onerror = e => { w.terminate(); ko(new Error(e.message || 'worker')); };
+  w.postMessage({ places: new URL('ciudades.tsv', document.baseURI).href, lang: LANG });
 });
 
 const DISMISSED = 'dismissed';

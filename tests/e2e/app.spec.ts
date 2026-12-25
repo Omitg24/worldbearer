@@ -354,7 +354,7 @@ test('dónde he vivido: se apunta, se ve en el globo y sale en Cronos', async ({
   expect((await drawn(page, 'homes')).length).toBe(1);
   await expect(page.locator('#hud-stats')).not.toContainText('viaje1'); // una casa no es un viaje
   await importTimeline(page);
-  await expect(page.locator('[data-month="2025-05"]')).toHaveAttribute('title', 'mayo 2025, vivías en Soria');
+  await expect(page.locator('[data-month="2025-05"]')).toHaveAttribute('title', 'mayo 2025. Vivías en Soria');
 });
 
 test('marcar un sitio en el mapa le pone la localidad más cercana', async ({ page }) => {
@@ -1087,4 +1087,49 @@ test('el interruptor de las calles está también en Ajustes', async ({ page }) 
   await expect.poll(() => corner(page)).toBe(true);
   await page.click('#pl-streets');
   await expect(page.locator('#p-streets')).not.toBeChecked();
+});
+
+test('el idioma se cambia en Ajustes: todo cambia, los datos siguen ahí y se recuerda', async ({ page }) => {
+  await importTimeline(page);
+  await page.click('[data-panel=settings]');
+  await page.click('[data-open=language]');
+  await expect(page.locator('#langs button')).toHaveCount(6);
+  await expect(page.locator('[data-lang=es]')).toHaveAttribute('aria-pressed', 'true');
+  await page.click('[data-lang=en]');
+  // tras recargar se vuelve al mismo panel, ya en inglés
+  await expect(page.locator('#panel-title')).toHaveText('Language');
+  await expect(page.locator('html')).toHaveAttribute('lang', 'en');
+  await expect(page.locator('#hud-stats')).toContainText('1 month of timeline');
+  await expect(page.locator('#hud-theme')).toContainText('Titan');
+  await expect(page.locator('#dock [data-panel=trips]')).toHaveText('Trips');
+  await expect(page.locator('#b-me')).toHaveAttribute('title', 'Where am I (U)');
+  expect(await page.evaluate(() => JSON.stringify((window as any).map.getStyle().layers))).toContain('name:en');
+  await page.click('[data-panel=cronos]');
+  await page.click('[data-month="2025-05"]');
+  await expect(page.locator('#cr-sum')).toContainText('May 2025');
+  await expect(page.locator('#cr-sum')).toContainText('1 day with routes');
+  await page.click('[data-panel=find]');
+  await page.fill('#find', 'florence');
+  await expect(page.locator('#find-res b').first()).toHaveText('Florence');
+  await page.fill('#find', 'spain');
+  await expect(page.locator('#find-res b').first()).toHaveText('Spain');
+  await page.click('[data-panel=import]');
+  await page.setInputFiles('#f-tl', json('{'));
+  await expect(toast(page)).toContainText('not valid JSON'); // el fallo llega del worker como código
+  await page.reload();
+  await expect(page.locator('#dock [data-panel=trips]')).toHaveText('Trips');
+  await expect(page.locator('#panel')).toBeHidden(); // el panel solo vuelve al cambiar de idioma
+});
+
+test('la primera vez sale el idioma del navegador; quien ya la usaba sigue en español', async ({ browser }) => {
+  for (const [prefs, lang, trips] of [[false, 'de', 'Reisen'], [true, 'es', 'Viajes']] as const) {
+    const context = await browser.newContext({ locale: 'de-DE' }), page = await context.newPage();
+    await page.route(u => u.hostname !== 'localhost', r => r.abort());
+    await page.route('**/private/**', r => r.fulfill({ contentType: 'text/html', body: '' }));
+    if (prefs) await page.addInitScript(() => localStorage.setItem('worldbearer-prefs', '{}'));
+    await page.goto('/');
+    await expect(page.locator('html')).toHaveAttribute('lang', lang);
+    await expect(page.locator('#dock [data-panel=trips]')).toHaveText(trips);
+    await context.close();
+  }
 });

@@ -16,6 +16,7 @@ import { editPanel } from './panels/edit';
 import { findPanel } from './panels/find';
 import { foundPanel } from './panels/found';
 import { importPanel } from './panels/import';
+import { languagePanel } from './panels/language';
 import { settingsPanel } from './panels/settings';
 import { themePanel } from './panels/theme';
 import { tripsPanel } from './panels/trips';
@@ -28,10 +29,12 @@ import { forgetFound } from './trips/found';
 import { initPlaceTooltip } from './trips/layer';
 import { initVisited, showVisited } from './trips/visited';
 import { $, toast } from './ui/dom';
+import { langChanged, T, translatePage } from './ui/i18n';
 import { ICONS } from './ui/icons';
 import { applyPrefs, prefs, reducedMotion } from './ui/prefs';
 
 /** El arranque: crea cada pieza y le da a cada una lo que necesita de las demás. Aquí no se decide nada más */
+translatePage();
 for (const b of document.querySelectorAll<HTMLElement>('[data-icon]')) b.insertAdjacentHTML('afterbegin', ICONS[b.dataset.icon as keyof typeof ICONS]);
 applyPrefs();
 
@@ -56,7 +59,7 @@ initSpin(map, () => prefs.rotate && !reducedMotion() && !voyaging() && $('#playe
 async function wipe() {
   for (const s of db.STORES) await db.clear(s);
   stopAutoload(); clearCache(); forgetFound(); controls.dropMe(); closePlayer(map);
-  void refresh(); toast('Datos borrados'); void shell.show(null);
+  void refresh(); toast(T.settings.wiped); void shell.show(null);
 }
 
 shell.register({
@@ -68,6 +71,7 @@ shell.register({
   find: findPanel(map),
   import: importPanel(importer),
   theme: themePanel(look),
+  language: languagePanel(),
   settings: settingsPanel(map, shell, look, wipe),
 });
 
@@ -79,3 +83,4 @@ bindShortcuts({
 
 $('#hud').addEventListener('click', e => { if ((e.target as Element).closest('#b-start')) void shell.show('import'); });
 void refresh();
+if (langChanged()) void shell.show('language'); // se vuelve a donde se estaba

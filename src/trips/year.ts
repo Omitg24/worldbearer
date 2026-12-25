@@ -1,3 +1,4 @@
+import type { Noun } from '../ui/text';
 import { segments } from '../timeline/data';
 import { summarize } from '../timeline/segments';
 import { streetsOn } from '../timeline/streets';
@@ -34,8 +35,8 @@ export async function withKm(s: YearStats): Promise<YearStats> {
   return { ...s, km, out: days, total: Object.values(km).reduce((a, b) => a + b, 0) };
 }
 
-/** Lo principal: cantidad y su nombre, en singular y plural */
-export const facts = (s: YearStats) => ([[s.trips, 'viaje', 'viajes'], [s.countries.length, 'país', 'países'], [s.places.length, 'lugar', 'lugares'], [s.days, 'día fuera', 'días fuera']] as [number, string, string][]).filter(([n]) => n);
+/** Lo principal: cuántos y de qué */
+export const facts = (s: YearStats) => ([[s.trips, 'trip'], [s.countries.length, 'country'], [s.places.length, 'place'], [s.days, 'away']] as [number, Noun][]).filter(([n]) => n);
 
 /** Todos los años juntos */
 export function lifeStats(L: Trip[]) {

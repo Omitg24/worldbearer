@@ -30,6 +30,7 @@ Estado a 25 de diciembre de 2026 (primera versión del repo).
 - [x] La web se instala como app y arranca sin conexión (el mapa de calles sí necesita red).
 - [x] Flujos de GitHub preparados para publicar la web y los instaladores (sin estrenar).
 - [x] Pruebas: Vitest (lógica) y Playwright (interfaz), con integración continua en GitHub Actions.
+- [x] En español, inglés, francés, alemán, italiano y portugués de Brasil (`docs/ARQUITECTURA.md`, apartado Idiomas).
 - [x] Código por capas, con una sección por archivo y una prueba que lo vigila (`docs/ARQUITECTURA.md`).
 - [x] Automatizado: búsqueda de datos personales en cada push, dependencias al día y la versión en un solo sitio.
 
@@ -47,6 +48,8 @@ Estado a 25 de diciembre de 2026 (primera versión del repo).
 6. **Donaciones**: decidir dónde (GitHub Sponsors, Ko-fi, Liberapay…). Voluntarias y sin dar nada a cambio. Antes, resolver lo de los dos modelos de Dunas (`CREDITOS.md`).
 
 ## Ideas sueltas
+- Ciudades con su nombre en francés, alemán, italiano y portugués: ahora salen con el internacional (`public/ciudades.tsv` solo trae además el español).
+- Que alguien nativo repase las traducciones.
 - Polo sur: en Titán se ve un disco oscuro y en Holograma una cuña (solo mirando desde abajo).
 - Más botones: comparar dos años, mapa de calor de dónde pasas el tiempo, foto del globo para compartir, «un día como hoy», lista de sitios pendientes.
 - Modo sin conexión con `.pmtiles`.

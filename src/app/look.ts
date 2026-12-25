@@ -5,6 +5,7 @@ import { buildStyle } from '../map/style';
 import { THEMES, type ThemeId } from '../map/themes';
 import { finishVoyage, voyage, voyaging } from '../map/voyage';
 import { $ } from '../ui/dom';
+import { T } from '../ui/i18n';
 import { applyPrefs, highContrast, onSystemChange, prefs, reducedMotion, savePrefs, themed } from '../ui/prefs';
 
 /** El aspecto: qué tema está puesto, cómo se cambia y los ajustes que obligan a rehacer el estilo del mapa */
@@ -16,7 +17,7 @@ const WARM: ThemeId[] = ['titan', 'navigator', 'forge', 'dunes'];
 function dress(id: ThemeId) {
   document.body.dataset.theme = id;
   $<HTMLLinkElement>('link[rel=icon]').href = `${import.meta.env.BASE_URL}icon/icon-${WARM.includes(id) ? 'titan' : 'holo'}-small.svg`;
-  $('#hud-theme').innerHTML = `<b>${THEMES[id].name}</b> ${THEMES[id].about}`;
+  $('#hud-theme').innerHTML = `<b>${T.themes[id][0]}</b> ${T.themes[id][1]}`;
 }
 
 /** `leaving` se llama antes de salir hacia otro tema */

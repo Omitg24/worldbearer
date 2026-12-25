@@ -17,7 +17,7 @@ Your travels and your Google Maps Timeline on a living globe, entirely on your o
 
 </div>
 
-Inside the app the globe is called **Atlas**, after the titan who holds up the world, and the timeline player **Cronos**, after the titan of time. The interface is in Spanish.
+Inside the app the globe is called **Atlas**, after the titan who holds up the world, and the timeline player **Cronos**, after the titan of time. The interface speaks English, Spanish, French, German, Italian and Brazilian Portuguese.
 
 ## Features
 
@@ -36,6 +36,7 @@ Inside the app the globe is called **Atlas**, after the titan who holds up the w
 **Make it yours**
 
 - Eight themes with their own scenery, from a Greek hall to a black hole, a ship's cabin or a woodblock print.
+- Six languages: it starts in your browser's, and you can change it in Settings.
 - Larger text, higher contrast, reduced motion and colour-blind-friendly colours.
 
 <table>
@@ -87,7 +88,7 @@ There is no server and no account. Your timeline is read, stored and drawn on yo
 | What | Where | What they can see |
 |---|---|---|
 | Map tiles | [OpenFreeMap](https://openfreemap.org/) | The area of the map you are looking at |
-| Streets, only if you turn on "Por las calles" | [Overpass](https://overpass-api.de/) and mirrors | Squares of about 2 km along your routes, never the routes or their dates |
+| Streets, only if you turn on "Follow the streets" | [Overpass](https://overpass-api.de/) and mirrors | Squares of about 2 km along your routes, never the routes or their dates |
 
 ## Development
 
@@ -118,6 +119,8 @@ GitHub Actions checks every code change, scans for personal data, publishes the 
 | [Map](docs/MAPA.md) | Tiles, Overpass and route matching |
 | [Themes](docs/TEMAS.md) | Interface and how to add a theme |
 | [Roadmap](docs/HOJA-DE-RUTA.md) | What is done and what comes next |
+
+To add a language, copy `src/ui/locales/en.ts`, translate it and list it in `src/ui/i18n.ts`: the build fails if a sentence is missing.
 
 Never commit a real timeline, not even in a test: use made-up data.
 

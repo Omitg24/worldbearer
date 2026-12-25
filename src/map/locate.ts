@@ -1,4 +1,5 @@
 import maplibregl, { type Map as MLMap } from 'maplibre-gl';
+import { T } from '../ui/i18n';
 import { descendTo } from './camera';
 
 /**
@@ -8,14 +9,14 @@ import { descendTo } from './camera';
 let marker: maplibregl.Marker | null = null, turn = 0;
 
 const WHY: Record<number, string> = {
-  1: 'No tengo permiso para ver tu ubicación. Puedes darlo en los ajustes del navegador o del sistema',
-  2: 'No se ha podido saber dónde estás. Comprueba que la ubicación está activada',
-  3: 'Tu ubicación está tardando demasiado. Prueba otra vez',
+  1: T.locate.denied,
+  2: T.locate.unknown,
+  3: T.locate.slow,
 };
 
 /** Devuelve el mensaje de error, o nada si ha ido bien */
 export async function locate(map: MLMap): Promise<string | undefined> {
-  if (!navigator.geolocation) return 'Este equipo no permite saber la ubicación';
+  if (!navigator.geolocation) return T.locate.unsupported;
   const mine = ++turn;
   let c: GeolocationCoordinates;
   try {
@@ -24,7 +25,7 @@ export async function locate(map: MLMap): Promise<string | undefined> {
   if (mine !== turn) return; // mientras se averiguaba, se ha quitado
   const at: [number, number] = [c.longitude, c.latitude];
   marker?.remove();
-  const el = document.createElement('div'); el.className = 'me'; el.title = 'Estás aquí';
+  const el = document.createElement('div'); el.className = 'me'; el.title = T.locate.here;
   marker = new maplibregl.Marker({ element: el, opacityWhenCovered: '0' }).setLngLat(at).addTo(map);
   // sin GPS la posición puede fallar por kilómetros: cuanto menos segura, desde más arriba
   descendTo(map, at, c.accuracy > 20_000 ? 8 : c.accuracy > 2_000 ? 11 : 14);

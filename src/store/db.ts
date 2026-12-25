@@ -1,3 +1,5 @@
+import { fail } from '../ui/errors';
+
 /**
  * Almacenamiento local (IndexedDB). Todo lo del usuario se queda en su equipo: nada sale a ningún servidor.
  *
@@ -37,7 +39,7 @@ function req<T>(r: IDBRequest<T>): Promise<T> {
 }
 
 function done(tx: IDBTransaction): Promise<void> {
-  return new Promise((ok, ko) => { tx.oncomplete = () => ok(); tx.onerror = tx.onabort = () => ko(tx.error ?? new Error('No se pudo guardar')); });
+  return new Promise((ok, ko) => { tx.oncomplete = () => ok(); tx.onerror = tx.onabort = () => ko(tx.error ?? fail('save')); });
 }
 
 export async function get<T>(store: StoreName, key: string): Promise<T | undefined> {
@@ -101,12 +103,12 @@ export async function exportAll(): Promise<Blob> {
  */
 export async function importAll(file: File): Promise<void> {
   let j: any;
-  try { j = JSON.parse(await file.text()); } catch { throw new Error('El archivo no es un JSON válido o está incompleto'); }
-  if (j?.app !== 'worldbearer' || !j.data || typeof j.data !== 'object') throw new Error('No es una copia de Worldbearer');
+  try { j = JSON.parse(await file.text()); } catch { throw fail('json'); }
+  if (j?.app !== 'worldbearer' || !j.data || typeof j.data !== 'object') throw fail('copy');
   const stores = STORES.filter(s => !DERIVED.includes(s) && j.data[s] !== undefined);
   const okEntry = (s: StoreName, e: unknown) => Array.isArray(e) && typeof e[0] === 'string' && !!e[1] && typeof e[1] === 'object'
     && (s !== 'months' || (/^\d{4}-\d{2}$/.test(e[0]) && ['v', 'a', 'p'].every(f => Array.isArray(e[1][f]))));
-  if (!stores.length || stores.some(s => !Array.isArray(j.data[s]) || !j.data[s].every((e: unknown) => okEntry(s, e)))) throw new Error('La copia está dañada');
+  if (!stores.length || stores.some(s => !Array.isArray(j.data[s]) || !j.data[s].every((e: unknown) => okEntry(s, e)))) throw fail('damaged');
   const tx = (await open()).transaction(stores, 'readwrite');
   for (const s of stores) { const os = tx.objectStore(s); os.clear(); for (const [k, v] of j.data[s]) os.put(v, k); }
   await done(tx);

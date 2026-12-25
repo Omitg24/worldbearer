@@ -1,4 +1,6 @@
 import * as db from '../store/db';
+import { fail } from '../ui/errors';
+import { LOCALE } from '../ui/i18n';
 import { isDailyLife, sortHomes, type Home } from './homes';
 
 /**
@@ -57,7 +59,7 @@ export function placesOf(L: Trip[]) {
     if (e.k === 'country') continue;
     const p = c.places.get(e.name) ?? { name: e.name, lat: e.lat, lng: e.lng, years: [] }; c.places.set(e.name, p); p.years.push(e.y);
   }
-  return [...at.values()].map(c => ({ cc: c.cc, trips: c.trips.size, places: [...c.places.values()].sort((a, b) => b.years.length - a.years.length || a.name.localeCompare(b.name, 'es')) }))
+  return [...at.values()].map(c => ({ cc: c.cc, trips: c.trips.size, places: [...c.places.values()].sort((a, b) => b.years.length - a.years.length || a.name.localeCompare(b.name, LOCALE)) }))
     .sort((a, b) => b.trips - a.trips);
 }
 
@@ -78,12 +80,12 @@ export async function importLegacy(file: File) {
   const txt = await file.text();
   let rows: any[];
   try { const j = JSON.parse(txt); rows = Array.isArray(j) ? j : [j]; } catch {
-    try { rows = txt.split('\n').filter(l => l.trim()).map(l => JSON.parse(l)); } catch { throw new Error('El archivo no es un JSON válido'); }
+    try { rows = txt.split('\n').filter(l => l.trim()).map(l => JSON.parse(l)); } catch { throw fail('json'); }
   }
   // el id va también dentro de la entrada, como en el archivo
   const list = rows.map(r => r?.data ? [r.id ?? crypto.randomUUID(), r.data] : [r?.id ?? crypto.randomUUID(), r]) as [string, Entry][];
   // home no lleva año; el resto lo necesita para ordenarse en la lista
-  if (!list.length || !list.every(([, e]) => typeof e?.k === 'string' && typeof e.cc === 'string' && (e.k === 'home' || Number.isFinite(e.y)))) throw new Error('No es un archivo de viajes del atlas');
+  if (!list.length || !list.every(([, e]) => typeof e?.k === 'string' && typeof e.cc === 'string' && (e.k === 'home' || Number.isFinite(e.y)))) throw fail('trips');
   await db.putMany('trips', list);
   return list.length;
 }

@@ -1,5 +1,7 @@
 import maplibregl, { type GeoJSONSource, type Map as MLMap } from 'maplibre-gl';
 import type { Theme } from '../map/themes';
+import { T } from '../ui/i18n';
+import { listOf } from '../ui/text';
 import { homePoint, homeWhen, type Home } from './homes';
 import type { Trip } from './model';
 import { showVisited } from './visited';
@@ -18,7 +20,7 @@ export function addPlaceLayers(map: MLMap, t: Theme) {
   if (!map.getSource('homes')) map.addSource('homes', { type: 'geojson', data: homesShown.data });
   map.addLayer({ id: 'homes-ring', type: 'circle', source: 'homes', paint: { 'circle-radius': ['interpolate', ['linear'], ['zoom'], 1, 6, 8, 15], 'circle-color': 'rgba(0,0,0,0)', 'circle-stroke-color': t.map.label, 'circle-stroke-width': 2 } });
   map.addLayer({ id: 'homes-label', type: 'symbol', source: 'homes', minzoom: 3,
-    layout: { 'text-field': ['concat', 'Casa: ', ['get', 'name'], '\n', ['get', 'when']], 'text-font': ['Noto Sans Regular'], 'text-size': 13 * (t.text ?? 1), 'text-anchor': 'bottom', 'text-offset': [0, -1.3], 'text-max-width': 16 },
+    layout: { 'text-field': ['concat', T.homes.label, ['get', 'name'], '\n', ['get', 'when']], 'text-font': ['Noto Sans Regular'], 'text-size': 13 * (t.text ?? 1), 'text-anchor': 'bottom', 'text-offset': [0, -1.3], 'text-max-width': 16 },
     paint: { 'text-color': t.map.label, 'text-halo-color': t.map.labelHalo, 'text-halo-width': 1.6 } });
   showPlaces(map, shown.visible);
 }
@@ -30,7 +32,7 @@ export function setHomes(map: MLMap, homes: Home[]) {
     const p = homePoint(h); if (!p) continue;
     const o = at.get(h.name) ?? { name: h.name, ...p, when: [] }; o.when.push(homeWhen(h)); at.set(h.name, o);
   }
-  homesShown.data = { type: 'FeatureCollection', features: [...at.values()].map(o => ({ type: 'Feature', properties: { name: o.name, when: o.when.join(' y ') }, geometry: { type: 'Point', coordinates: [o.lng, o.lat] } })) };
+  homesShown.data = { type: 'FeatureCollection', features: [...at.values()].map(o => ({ type: 'Feature', properties: { name: o.name, when: listOf(o.when) }, geometry: { type: 'Point', coordinates: [o.lng, o.lat] } })) };
   map.getSource<GeoJSONSource>('homes')?.setData(homesShown.data);
 }
 

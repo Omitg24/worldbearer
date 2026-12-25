@@ -121,7 +121,7 @@ La sala es diseño propio: no copiar la de ningún videojuego. El pedestal (`PLI
 ## Añadir un tema
 
 Añade también su forma de llegar en `voyage.ts` (sin hacer nada, llega entre estrellas: `toStars`).
-1. Entrada en `THEMES` (`themes.ts`), con `about`: de qué va, en una frase corta.
+1. Entrada en `THEMES` (`themes.ts`), y su nombre y de qué va, en una frase corta, en `themes` de cada idioma (`src/ui/locales/`).
 2. Variables CSS en `styles.css`.
 3. Si lleva escenario propio, añádelo en `scenery.ts` (`setScenery`).
 4. Su fondo: un paisaje en `scenes.ts`, o algo más complejo en `backdrop.ts`; se apunta en `PAINTERS`. Sus modelos, si le hacen falta, en `SCENES` de `props.ts`.

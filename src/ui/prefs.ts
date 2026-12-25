@@ -2,7 +2,7 @@ import { DEFAULT_THEME, THEMES, type Theme, type ThemeId } from '../map/themes';
 
 /** Ajustes de quien usa la app. Se guardan en localStorage y se aplican al arrancar y al cambiarlos */
 const KEY = 'worldbearer-prefs';
-export const TEXT_SIZES = [[1, 'Normal'], [1.15, 'Grande'], [1.3, 'Muy grande']] as const;
+export const TEXT_SIZES = [1, 1.15, 1.3];
 export interface Prefs {
   theme: ThemeId; rotate: boolean; visited: boolean;
   text: number;                         // escala de la interfaz y de los nombres del mapa
@@ -17,7 +17,7 @@ function load(): Prefs {
   return {
     theme: Object.hasOwn(THEMES, p?.theme) ? p.theme : DEFAULT_THEME,
     rotate: p?.rotate !== false, visited: p?.visited !== false,
-    text: TEXT_SIZES.some(([v]) => v === p?.text) ? p.text : 1,
+    text: TEXT_SIZES.includes(p?.text) ? p.text : 1,
     calm: maybe(p?.calm), contrast: maybe(p?.contrast), safe: p?.safe === true,
   };
 }

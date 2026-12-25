@@ -1,4 +1,5 @@
-import { ACTS, type MonthDoc, type TimelineIndex } from './types';
+import { fail } from '../ui/errors';
+import { ACTS, type MonthDoc, type Stage, type TimelineIndex } from './types';
 
 /**
  * Convierte una exportación de Google Maps Timeline al formato compacto por meses.
@@ -29,7 +30,7 @@ const monthOf = (minutes: number) => new Date(minutes * 60000).toISOString().sli
 const norm = (s: unknown) => (typeof s === 'string' ? s.trim().toUpperCase().replace(/\s+/g, '_') : '');
 const actIdx = (t: unknown) => Math.max(0, (ACTS as readonly string[]).indexOf(norm(t)));
 
-export function parseTimeline(raw: any, onProgress: (stage: string, pct: number) => void = () => {}): { index: TimelineIndex; months: MonthDoc[] } {
+export function parseTimeline(raw: any, onProgress: (stage: Stage, pct: number) => void = () => {}): { index: TimelineIndex; months: MonthDoc[] } {
   const M = new Map<string, MonthDoc>();
   const doc = (k: string) => {
     let d = M.get(k);
@@ -41,7 +42,7 @@ export function parseTimeline(raw: any, onProgress: (stage: string, pct: number)
   if (Array.isArray(segs)) {
     const n = segs.length;
     segs.forEach((s: any, i: number) => {
-      if (i % 20000 === 0) onProgress('Leyendo la cronología', 0.3 + 0.6 * (i / n));
+      if (i % 20000 === 0) onProgress('timeline', 0.3 + 0.6 * (i / n));
       const t0 = em(s?.startTime);
       if (!Number.isFinite(t0)) return; // una fecha rota no debe tirar la importación entera
       const end = em(s.endTime), t1 = Number.isFinite(end) ? Math.max(t0, end) : t0;
@@ -67,15 +68,15 @@ export function parseTimeline(raw: any, onProgress: (stage: string, pct: number)
   } else if (Array.isArray(raw?.locations)) {
     const L = raw.locations, n = L.length;
     L.forEach((q: any, i: number) => {
-      if (i % 100000 === 0) onProgress('Leyendo puntos GPS', 0.3 + 0.6 * (i / n));
+      if (i % 100000 === 0) onProgress('points', 0.3 + 0.6 * (i / n));
       const t = q.timestamp ? em(q.timestamp) : Math.floor(+q.timestampMs / 60000);
       if (!Number.isFinite(t) || !Number.isFinite(q.latitudeE7) || !Number.isFinite(q.longitudeE7)) return;
       doc(monthOf(t)).p.push(t, Math.round(q.latitudeE7 / 100), Math.round(q.longitudeE7 / 100));
     });
   } else {
-    throw new Error('No reconozco este archivo. Exporta la cronología desde Google Maps en el móvil (Ajustes → Cronología → Exportar).');
+    throw fail('unknown');
   }
-  if (!M.size) throw new Error('El archivo no contiene ningún dato de cronología.');
+  if (!M.size) throw fail('empty');
 
   // los puntos de un mes pueden llegar desordenados: se ordenan por tiempo
   for (const d of M.values()) {

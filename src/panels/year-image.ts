@@ -1,7 +1,9 @@
 import { THEMES, type ThemeId } from '../map/themes';
 import { loadWorld } from '../trips/visited';
 import { facts, type YearStats } from '../trips/year';
-import { countryName, num } from '../ui/text';
+import { fail } from '../ui/errors';
+import { T } from '../ui/i18n';
+import { countryName, noun, num } from '../ui/text';
 
 /** La imagen del año para guardar o compartir. Se dibuja en el equipo. */
 /** Una sola vez, no por fotograma: por eso vale un lienzo 2D */
@@ -56,7 +58,7 @@ export async function drawYear(c: HTMLCanvasElement, s: YearStats, theme: ThemeI
   g.restore();
 
   g.textAlign = 'center'; g.fillStyle = hot; g.font = `500 130px ${title}`; g.fillText(String(s.y), X, 145);
-  const F: [string, string][] = [...facts(s).map(([n, a, b]): [string, string] => [num(n), n === 1 ? a : b]), ...s.km ? [[num(s.total), 'km'] as [string, string]] : []];
+  const F: [string, string][] = [...facts(s).map(([n, what]): [string, string] => [num(n), noun(n, what)]), ...s.km ? [[num(s.total), 'km'] as [string, string]] : []];
   F.forEach(([n, label], i) => {
     const x = w * (i + 0.5) / F.length;
     g.fillStyle = fg; g.font = `650 ${F.length > 4 ? 58 : 70}px ${body}`; g.fillText(n, x, 1055); g.fillStyle = dim; g.font = `400 30px ${body}`; g.fillText(label, x, 1100);
@@ -66,14 +68,14 @@ export async function drawYear(c: HTMLCanvasElement, s: YearStats, theme: ThemeI
   const names = s.countries.map(countryName), lines = [''];
   names.forEach((n, i) => {
     const more = names.length - i, add = (lines.at(-1) ? ' · ' : '') + n;
-    if (g.measureText(lines.at(-1) + add + (lines.length > 1 && more > 1 ? ` y ${more} más` : '')).width < w - 120) lines[lines.length - 1] += add;
+    if (g.measureText(lines.at(-1) + add + (lines.length > 1 && more > 1 ? T.common.more(more) : '')).width < w - 120) lines[lines.length - 1] += add;
     else if (lines.length < 2) lines.push(n);
-    else if (lines.length === 2) { lines[1] += ` y ${more} más`; lines.push(''); }
+    else if (lines.length === 2) { lines[1] += T.common.more(more); lines.push(''); }
   });
   lines.slice(0, 2).forEach((l, i) => g.fillText(l, X, 1185 + i * 46));
   g.fillStyle = dim; g.font = `500 28px ${title}`; g.fillText('Worldbearer', X, 1312);
 }
 
-const file = (c: HTMLCanvasElement, y: number) => new Promise<File>((ok, ko) => c.toBlob(b => b ? ok(new File([b], `worldbearer-${y}.png`, { type: 'image/png' })) : ko(new Error('no se pudo crear la imagen')), 'image/png'));
+const file = (c: HTMLCanvasElement, y: number) => new Promise<File>((ok, ko) => c.toBlob(b => b ? ok(new File([b], `worldbearer-${y}.png`, { type: 'image/png' })) : ko(fail('image')), 'image/png'));
 export const recapFile = file;
 export const canShare = () => { try { return !!navigator.canShare?.({ files: [new File([], 'a.png', { type: 'image/png' })] }); } catch { return false; } };

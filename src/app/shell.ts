@@ -6,7 +6,7 @@ import { $ } from '../ui/dom';
  * El panel lateral y su columna de botones. No sabe qué hay en cada sección: cada una es un `Panel` de src/panels que se
  * registra en main.ts. Para añadir otra basta con escribirla, registrarla y ponerle un botón en index.html.
  */
-export type PanelId = 'edit' | 'found' | 'year' | 'find' | 'trips' | 'cronos' | 'import' | 'theme' | 'settings';
+export type PanelId = 'edit' | 'found' | 'year' | 'find' | 'trips' | 'cronos' | 'import' | 'theme' | 'settings' | 'language';
 type Handler = (i: HTMLInputElement) => unknown;
 export interface Panel {
   title: string | (() => string);

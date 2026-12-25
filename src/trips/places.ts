@@ -1,3 +1,4 @@
+import { LANG, T, type Lang } from '../ui/i18n';
 import { countryName } from '../ui/text';
 import { PROVINCES } from './provinces';
 
@@ -11,19 +12,19 @@ export interface Row { place: Place; keys: string; alt?: string }
 /** Sin tildes ni mayúsculas */
 export const norm = (s: string) => s.normalize('NFD').replace(/[\u0300-\u036f]/g, '').toLowerCase().trim();
 
-/** Una línea: nombre, país, lat, lng, provincia INE, otros nombres y, si es distinto, el español. Vienen ordenadas de más a menos habitantes. */
-export function parsePlaces(tsv: string): Row[] {
+/** Una línea: nombre, país, lat, lng, provincia INE, otros nombres y, si es distinto, el español. Vienen ordenadas de más a menos habitantes. En los demás idiomas se usa el primero, y el español también vale para buscar. */
+export function parsePlaces(tsv: string, lang: Lang = LANG): Row[] {
   const cities: Row[] = [], cc = new Set<string>();
   for (const l of tsv.split('\n')) {
     const [own, c, lat, lng, prov, others, es] = l.split('\t'); if (!c) continue;
-    const name = es || own, alt = es ? [own, others].filter(Boolean).join(',') : others;
+    const spanish = lang === 'es' && es, name = spanish || own, alt = spanish ? [own, others].filter(Boolean).join(',') : [others, es].filter(Boolean).join(',');
     cc.add(c);
-    const hint = c === 'ES' ? PROVINCES[+prov - 1]?.name ?? 'España' : countryName(c);
+    const hint = c === 'ES' ? PROVINCES[+prov - 1]?.name ?? countryName(c) : countryName(c);
     cities.push({ place: { k: 'city', name, cc: c, lat: +lat, lng: +lng, ...(prov && { prov }), hint }, keys: '|' + norm(name + (alt ? '|' + alt.replaceAll(',', '|') : '')) + '|', ...(alt && { alt }) });
   }
   const wide: Row[] = [
-    ...[...cc].map(c => ({ place: { k: 'country' as const, name: countryName(c), cc: c, hint: 'País' }, keys: '|' + norm(countryName(c)) + '|' })),
-    ...PROVINCES.map(p => ({ place: { k: 'region' as const, name: p.name, cc: 'ES', prov: p.code, lat: p.lat, lng: p.lng, hint: 'Provincia' }, keys: '|' + norm(p.name) + '|' })),
+    ...[...cc].map(c => ({ place: { k: 'country' as const, name: countryName(c), cc: c, hint: T.find.country }, keys: '|' + norm(countryName(c)) + '|' })),
+    ...PROVINCES.map(p => ({ place: { k: 'region' as const, name: p.name, cc: 'ES', prov: p.code, lat: p.lat, lng: p.lng, hint: T.find.region }, keys: '|' + norm(p.name) + '|' })),
   ];
   return [...wide, ...cities];
 }
@@ -70,5 +71,5 @@ export function cityAt(rows: Row[], lat: number, lng: number): Place | undefined
 
 let rows: Promise<Row[]> | null = null;
 /** En un worker hay que darle la dirección: allí las relativas no parten de la página */
-export const loadPlaces = (url = import.meta.env.BASE_URL + 'ciudades.tsv') => rows ??= fetch(url).then(r => { if (!r.ok) throw new Error(String(r.status)); return r.text(); }).then(parsePlaces)
+export const loadPlaces = (url = import.meta.env.BASE_URL + 'ciudades.tsv', lang: Lang = LANG) => rows ??= fetch(url).then(r => { if (!r.ok) throw new Error(String(r.status)); return r.text(); }).then(tsv => parsePlaces(tsv, lang))
   .catch(e => { rows = null; throw e; }); // la próxima vez se vuelve a intentar

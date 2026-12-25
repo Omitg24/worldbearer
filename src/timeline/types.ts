@@ -28,8 +28,8 @@ export const ACTS = [
 
 /** Grupo de color de cada actividad (los colores los pone el tema) */
 export type Mode = 'walk' | 'car' | 'train' | 'flight' | 'other';
-/** Nombres para la interfaz, en el orden en que se enseñan */
-export const MODES: Record<Mode, string> = { walk: 'A pie o en bici', car: 'Coche o bus', train: 'Tren o metro', flight: 'Avión', other: 'Sin identificar' };
+/** En el orden en que se enseñan; sus nombres, en ui/locales/ */
+export const MODES: Mode[] = ['walk', 'car', 'train', 'flight', 'other'];
 export function modeOf(act: number): Mode {
   switch (ACTS[act]) {
     case 'WALKING': case 'RUNNING': case 'CYCLING': return 'walk';
@@ -40,8 +40,10 @@ export function modeOf(act: number): Mode {
   }
 }
 
+/** Por dónde va la importación */
+export type Stage = 'read' | 'sort' | 'timeline' | 'points' | 'save';
 /** Mensajes entre la app y el worker de importación */
 export type ImportMsg =
-  | { type: 'progress'; stage: string; pct: number }
+  | { type: 'progress'; stage: Stage; pct: number }
   | { type: 'done'; index: TimelineIndex; months: MonthDoc[] }
   | { type: 'error'; message: string };

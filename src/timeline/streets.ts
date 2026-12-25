@@ -21,7 +21,7 @@ export function rebuildStreets(months: string[], progress: (m: Extract<StreetsMs
       if (e.data.type === 'progress') return progress(e.data);
       end(); if (e.data.type === 'error') ko(new Error(e.data.message)); else ok();
     };
-    w.onerror = e => { end(); ko(new Error(e.message || 'falló la reconstrucción')); };
+    w.onerror = e => { end(); ko(new Error(e.message || 'worker')); };
     w.postMessage(months);
   });
 }

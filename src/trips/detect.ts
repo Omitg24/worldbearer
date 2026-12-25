@@ -146,9 +146,9 @@ export interface Proposal extends Found { key: string; trip?: Trip; add: FoundPl
  * le faltan; si no, un viaje nuevo.
  */
 export function propose(found: Found[], trips: Trip[], dismissed: string[] = []): Proposal[] {
-  const out: Proposal[] = [], skip = new Set(dismissed);
+  const out: Proposal[] = [], skip = new Set(dismissed.map(k => k.split('-')[0])); // vale el día: el nombre cambia con el idioma
   for (const f of found) {
-    const key = `${Math.floor(f.t0 / DAY)}-${f.places[0].name}`; if (skip.has(key)) continue;
+    const key = `${Math.floor(f.t0 / DAY)}-${f.places[0].name}`; if (skip.has(key.split('-')[0])) continue;
     // si el viaje salió de la cronología, ya lo revisaste: aunque hayas quitado algún lugar, no se vuelve a ofrecer
     if (trips.some(t => t.entries.some(e => e.t0 != null && e.t0 < f.t1 && e.t1! > f.t0))) continue;
     const a = new Date(f.t0 * 60000), b = new Date(f.t1 * 60000), from = a.getUTCFullYear() * 12 + a.getUTCMonth() + 1, to = b.getUTCFullYear() * 12 + b.getUTCMonth() + 1;

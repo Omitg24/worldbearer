@@ -1,5 +1,6 @@
 import maplibregl, { type Map as MLMap } from 'maplibre-gl';
 import type { Theme } from '../map/themes';
+import { T } from '../ui/i18n';
 import { countryName, plural } from '../ui/text';
 import type { Home } from './homes';
 import type { Trip } from './model';
@@ -84,7 +85,7 @@ export function initVisited(map: MLMap, open: (country: string) => void) {
     const id = at(e.point); if (!id) return off();
     if (id !== last) {
       const s = shown.seen.get(id)!, name = id.includes('-') ? province(id.slice(3))?.name ?? id : countryName(id);
-      tip.setText([name, s.trips ? `${plural(s.trips, 'viaje', 'viajes')} (${s.years.length > 4 ? `${s.years[0]} a ${s.years.at(-1)}` : s.years.join(', ')})` : '', s.lived ? 'has vivido aquí' : ''].filter(Boolean).join(' · '));
+      tip.setText([name, s.trips ? `${plural(s.trips, 'trip')} (${s.years.length > 4 ? T.common.range(s.years[0], s.years.at(-1)!) : s.years.join(', ')})` : '', s.lived ? T.homes.lived : ''].filter(Boolean).join(' · '));
       if (!last) tip.addTo(map);
       last = id;
     }

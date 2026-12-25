@@ -5,6 +5,7 @@ import { homeAt, homePoint } from '../trips/homes';
 import { showPlaces } from '../trips/layer';
 import { homes } from '../trips/model';
 import { $ } from '../ui/dom';
+import { LOCALE, T } from '../ui/i18n';
 import { ICONS } from '../ui/icons';
 import { segments } from './data';
 import { streetsOn } from './streets';
@@ -13,7 +14,7 @@ import { clearCaption, setCaption, startCaptions } from './caption';
 import { setHead, setTimelineCut, setTimelineData } from './layers';
 import { buildPacedWarp, paceOf, type Pace } from './pace';
 import { arcs, buildWarp, lastAtOrBefore, playAt, realAt, summarize, type Segment } from './segments';
-import { MODES, type Mode } from './types';
+import type { Mode } from './types';
 
 /**
  * Cronos: elegir un periodo y reproducirlo.
@@ -138,17 +139,17 @@ function draw(map: MLMap, dt: number) {
   ui();
 }
 
-const CLOCK = new Intl.DateTimeFormat('es-ES', { dateStyle: 'medium', timeStyle: 'short' }); // crearlo en cada fotograma sale caro
+const CLOCK = new Intl.DateTimeFormat(LOCALE, { dateStyle: 'medium', timeStyle: 'short' }); // crearlo en cada fotograma sale caro
 const text = (el: HTMLElement, s: string) => { if (el.textContent !== s) el.textContent = s; };
 
 /** Se llama en cada fotograma: solo toca lo que ha cambiado */
 function ui() {
   const b = $('#pl-play'), playing = String(!!S.raf);
-  if (b.dataset.playing !== playing) { b.dataset.playing = playing; b.innerHTML = S.raf ? ICONS.pause : ICONS.play; b.setAttribute('aria-label', S.raf ? 'Pausar' : 'Reproducir'); }
+  if (b.dataset.playing !== playing) { b.dataset.playing = playing; b.innerHTML = S.raf ? ICONS.pause : ICONS.play; b.setAttribute('aria-label', S.raf ? T.page.pause : T.page.play); }
   const seek = $<HTMLInputElement>('#pl-seek'), at = String(S.T ? Math.round(S.pb / S.T * 1000) : 0), mode = $('#pl-mode'), tint = S.mode && S.day !== 'home' && S.day !== 'daily' ? `tx-${S.mode}` : '';
   if (seek.value !== at) seek.value = at;
   text($('#pl-date'), S.cur != null ? CLOCK.format(S.cur * 60000) : S.label);
-  text(mode, S.cur == null ? '' : S.day === 'home' ? 'En casa' : S.day === 'daily' ? 'Día a día' : S.mode ? MODES[S.mode] : 'Parada');
+  text(mode, S.cur == null ? '' : S.day === 'home' ? T.cronos.home : S.day === 'daily' ? T.cronos.daily : S.mode ? T.modes[S.mode] : T.cronos.stop);
   if (mode.className !== tint) mode.className = tint;
 }
 

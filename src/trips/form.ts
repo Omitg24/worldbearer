@@ -1,4 +1,5 @@
 import type { Map as MLMap } from 'maplibre-gl';
+import { T } from '../ui/i18n';
 import { esc, MES } from '../ui/text';
 import { ICONS } from '../ui/icons';
 import { saveEntries, type Entry, type Stored, type Trip } from './model';
@@ -12,23 +13,23 @@ interface Draft { kind: Kind; old: Stored[]; rows: Row[]; y?: number; m?: number
 let D: Draft = { kind: 'trip', old: [], rows: [] };
 export const editTrip = (t?: Trip) => { D = { kind: 'trip', old: t?.entries ?? [], rows: (t?.entries ?? []).map(e => ({ ...e })), y: t ? t.y : new Date().getFullYear(), m: t?.m || undefined }; };
 export const editHome = (h?: Stored) => { D = { kind: 'home', old: h ? [h] : [], rows: h ? [{ ...h }] : [] }; };
-export const formTitle = () => `${D.old.length ? 'Editar' : 'Añadir'} ${D.kind === 'trip' ? 'viaje' : 'casa'}`;
+export const formTitle = () => D.kind === 'trip' ? (D.old.length ? T.form.editTrip : T.common.addTrip) : (D.old.length ? T.form.editHome : T.common.addHome);
 
 const year = (id: string, label: string, v?: number, hint = '') => `<label>${label}<input id="${id}" type="number" min="1900" max="2100" inputmode="numeric" placeholder="${hint}" value="${v ?? ''}"></label>`;
-const month = (id: string, label: string, v?: number) => `<label>${label}<select id="${id}"><option value="">No lo sé</option>${MES.slice(1).map((m, i) => `<option value="${i + 1}" ${v === i + 1 ? 'selected' : ''}>${m}</option>`).join('')}</select></label>`;
+const month = (id: string, label: string, v?: number) => `<label>${label}<select id="${id}"><option value="">${T.form.unknown}</option>${MES.slice(1).map((m, i) => `<option value="${i + 1}" ${v === i + 1 ? 'selected' : ''}>${m}</option>`).join('')}</select></label>`;
 
 export function formHtml() {
   const h = D.kind === 'home' ? D.rows[0] : undefined;
   return `<form id="edit" autocomplete="off" novalidate>
-    <label>${D.kind === 'trip' ? '¿Dónde estuviste?' : '¿Dónde vivías?'}<input id="f-q" type="search" role="combobox" aria-expanded="false" aria-controls="f-res" placeholder="Ciudad, provincia o país"></label>
+    <label>${D.kind === 'trip' ? T.form.whereTrip : T.form.whereHome}<input id="f-q" type="search" role="combobox" aria-expanded="false" aria-controls="f-res" placeholder="${T.find.hint}"></label>
     <div id="f-res"></div>
-    <button type="button" class="link" id="f-pick">Marcarlo en el mapa</button>
+    <button type="button" class="link" id="f-pick">${T.form.pick}</button>
     <div id="f-rows"></div>
-    <div class="pair">${D.kind === 'trip' ? year('f-y', 'Año', D.y) + month('f-m', 'Mes', D.m)
-      : year('f-from', 'Desde el año', h?.from, 'Siempre') + month('f-fm', 'Mes', h?.fm) + year('f-to', 'Hasta el año', h?.to, 'Hoy') + month('f-tm', 'Mes', h?.tm)}</div>
+    <div class="pair">${D.kind === 'trip' ? year('f-y', T.form.year, D.y) + month('f-m', T.form.month, D.m)
+      : year('f-from', T.form.from, h?.from, T.form.always) + month('f-fm', T.form.month, h?.fm) + year('f-to', T.form.to, h?.to, T.form.today) + month('f-tm', T.form.month, h?.tm)}</div>
     <p id="f-err" role="alert"></p>
-    <div class="row"><button type="button" id="f-cancel">Cancelar</button><button class="pri">Guardar</button></div>
-    ${D.old.length ? `<button type="button" class="danger wide" id="f-del">Borrar ${D.kind === 'trip' ? 'este viaje' : 'esta casa'}</button>` : ''}
+    <div class="row"><button type="button" id="f-cancel">${T.form.cancel}</button><button class="pri">${T.form.save}</button></div>
+    ${D.old.length ? `<button type="button" class="danger wide" id="f-del">${D.kind === 'trip' ? T.form.delTrip : T.form.delHome}</button>` : ''}
   </form>`;
 }
 
@@ -39,8 +40,8 @@ export function bindForm(map: MLMap, say: (s: string) => void, done: (saved: boo
   let hits: Place[] = [];
 
   const drawRows = () => {
-    $('f-rows').innerHTML = D.rows.map((r, i) => `<fieldset data-i="${i}"><div><input data-f="name" value="${esc(r.name)}" maxlength="80" aria-label="Nombre del lugar"><button type="button" class="icon" data-rm aria-label="Quitar ${esc(r.name)}">${ICONS.close}</button></div>
-      ${D.kind === 'trip' ? `<div><input data-f="d" type="number" min="1" max="999" value="${r.d ?? ''}" placeholder="Días" aria-label="Días en ${esc(r.name)}"><input data-f="note" value="${esc(r.note ?? '')}" maxlength="200" placeholder="Nota" aria-label="Nota de ${esc(r.name)}"></div>` : ''}</fieldset>`).join('');
+    $('f-rows').innerHTML = D.rows.map((r, i) => `<fieldset data-i="${i}"><div><input data-f="name" value="${esc(r.name)}" maxlength="80" aria-label="${T.form.name}"><button type="button" class="icon" data-rm aria-label="${T.form.remove(esc(r.name))}">${ICONS.close}</button></div>
+      ${D.kind === 'trip' ? `<div><input data-f="d" type="number" min="1" max="999" value="${r.d ?? ''}" placeholder="${T.form.days}" aria-label="${T.form.daysIn(esc(r.name))}"><input data-f="note" value="${esc(r.note ?? '')}" maxlength="200" placeholder="${T.form.note}" aria-label="${T.form.noteOf(esc(r.name))}"></div>` : ''}</fieldset>`).join('');
   };
   const add = (p: Place) => {
     const { hint: _, ...e } = p, row: Row = D.kind === 'home' ? { ...e, k: 'home', lvl: p.k } : e;
@@ -55,21 +56,21 @@ export function bindForm(map: MLMap, say: (s: string) => void, done: (saved: boo
       if (text !== q.value) return; // ya se ha seguido escribiendo
       hits = searchPlaces(rows, text);
       res.innerHTML = hits.map((p, i) => `<button type="button" data-hit="${i}"><b>${esc(p.name)}</b><small>${esc(p.hint)}</small></button>`).join('')
-        || (text.trim().length > 1 ? '<p>No aparece en la lista. Márcalo en el mapa y ponle nombre.</p>' : '');
+        || (text.trim().length > 1 ? `<p>${T.form.notListed}</p>` : '');
       q.setAttribute('aria-expanded', String(!!hits.length));
-    } catch { res.innerHTML = '<p>No se ha podido cargar la lista de lugares. Márcalo en el mapa.</p>'; }
+    } catch { res.innerHTML = `<p>${T.form.noList}</p>`; }
   };
 
   let onPick: ((e: any) => void) | null = null;
   const stopPick = () => { if (onPick) map.off('click', onPick); onPick = null; document.body.classList.remove('picking'); };
   $('f-pick').onclick = () => {
     if (onPick) return stopPick();
-    document.body.classList.add('picking'); say('Haz clic en el mapa, en el sitio exacto');
+    document.body.classList.add('picking'); say(T.form.click);
     map.on('click', onPick = async e => {
       stopPick(); if (!form.isConnected) return;
       const { lat, lng } = e.lngLat.wrap(), at = { lat: +lat.toFixed(4), lng: +lng.toFixed(4) };
       const near = await loadPlaces().then(r => nearestPlace(r, lat, lng)).catch(() => undefined);
-      if (!near) return say('No se ha podido saber en qué país está ese punto');
+      if (!near) return say(T.form.noCountry);
       add({ ...near, ...at });
     });
   };
@@ -92,27 +93,27 @@ export function bindForm(map: MLMap, say: (s: string) => void, done: (saved: boo
   $('f-cancel').onclick = () => { stopPick(); done(false, D.kind); };
   const del = $<HTMLButtonElement>('f-del');
   if (del) del.onclick = async () => {
-    if (!del.classList.contains('armed')) { del.classList.add('armed'); del.textContent = '¿Seguro? Pulsa otra vez'; return; }
-    await saveEntries([], D.old.map(e => e.id)); say('Borrado'); done(true, D.kind);
+    if (!del.classList.contains('armed')) { del.classList.add('armed'); del.textContent = T.common.sure; return; }
+    await saveEntries([], D.old.map(e => e.id)); say(T.form.deleted); done(true, D.kind);
   };
 
   const num = (id: string) => +$(id).value || undefined;
   form.onsubmit = async e => {
     e.preventDefault();
     const fail = (s: string, id: string) => { err.textContent = s; $(id).focus(); };
-    if (!D.rows.length) return fail('Falta el lugar: búscalo arriba y elígelo de la lista.', 'f-q');
-    if (D.rows.some(r => !r.name)) return fail('Hay un lugar sin nombre.', 'f-q');
-    for (const i of form.querySelectorAll<HTMLInputElement>('input[type=number][id]')) if (i.value && !i.checkValidity()) return fail('El año tiene que estar entre 1900 y 2100.', i.id);
+    if (!D.rows.length) return fail(T.form.noPlace, 'f-q');
+    if (D.rows.some(r => !r.name)) return fail(T.form.noName, 'f-q');
+    for (const i of form.querySelectorAll<HTMLInputElement>('input[type=number][id]')) if (i.value && !i.checkValidity()) return fail(T.form.badYear, i.id);
     let put: Stored[];
     if (D.kind === 'home') {
       const from = num('f-from'), to = num('f-to'), fm = from && num('f-fm'), tm = to && num('f-tm');
-      if (from && to && from * 12 + (fm ?? 1) > to * 12 + (tm ?? 12)) return fail('La fecha de salida es anterior a la de llegada.', 'f-to');
+      if (from && to && from * 12 + (fm ?? 1) > to * 12 + (tm ?? 12)) return fail(T.form.backwards, 'f-to');
       const { from: _a, fm: _b, to: _c, tm: _d, ...rest } = D.rows[0];
       put = [{ id: D.old[0]?.id ?? crypto.randomUUID(), t: D.old[0]?.t ?? Date.now(), ...rest, ...(from && { from }), ...(fm && { fm }), ...(to && { to }), ...(tm && { tm }) } as Stored];
       put[0].id = D.old[0]?.id ?? put[0].id;
     } else {
       const y = num('f-y'), m = num('f-m');
-      if (!y) return fail('Pon al menos el año.', 'f-y');
+      if (!y) return fail(T.form.noYear, 'f-y');
       const trip = D.old.find(o => o.trip)?.trip ?? crypto.randomUUID(), moved = y !== D.y || m !== D.m || !D.old.length;
       put = D.rows.map((r, i) => {
         const o = { id: crypto.randomUUID(), t: Date.now() + i, trip, ...r } as Stored;
@@ -124,7 +125,7 @@ export function bindForm(map: MLMap, say: (s: string) => void, done: (saved: boo
     for (const o of put) if (!o.note) delete o.note;
     const keep = new Set(put.map(o => o.id));
     await saveEntries(put, D.old.map(o => o.id).filter(id => !keep.has(id)));
-    stopPick(); say('Guardado'); done(true, D.kind);
+    stopPick(); say(T.form.saved); done(true, D.kind);
   };
   drawRows();
   if (!D.old.length) q.focus();

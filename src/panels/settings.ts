@@ -6,6 +6,7 @@ import { switchStreets } from '../timeline/cronos';
 import { streetsOn } from '../timeline/streets';
 import { showVisited } from '../trips/visited';
 import { $, toast } from '../ui/dom';
+import { LANG, LANGS, T } from '../ui/i18n';
 import { initInstall, install, installHtml } from '../ui/install';
 import { applyPrefs, highContrast, prefs, reducedMotion, savePrefs, TEXT_SIZES, type Prefs } from '../ui/prefs';
 
@@ -13,20 +14,21 @@ const check = (id: string, on: boolean, name: string, more = '', off = false) =>
   `<label class="chk"><input type="checkbox" id="${id}" ${on ? 'checked' : ''} ${off ? 'disabled' : ''}><span>${name}${more && `<small>${more}</small>`}</span></label>`;
 
 const settingsHtml = (p: Prefs, calm: boolean, contrast: boolean, streets: boolean) => `
-  <h3>Accesibilidad</h3>
-  <fieldset class="seg"><legend>Tamaño del texto</legend>${TEXT_SIZES.map(([v, n]) => `<label><input type="radio" name="p-text" value="${v}" ${p.text === v ? 'checked' : ''}><span>${n}</span></label>`).join('')}</fieldset>
-  ${check('p-calm', calm, 'Reducir las animaciones', 'El globo no gira solo y los cambios son directos.')}
-  ${check('p-contrast', contrast, 'Más contraste', 'Textos y bordes más marcados.')}
-  ${check('p-safe', p.safe, 'Colores para daltonismo', 'Los medios de transporte se distinguen mejor.')}
-  <h3>Globo</h3>
-  ${check('p-rot', p.rotate, 'Girar el globo cuando no lo toco', '', calm)}
-  ${check('p-visited', p.visited, 'Colorear los países y provincias visitados')}
-  <h3>Cronos</h3>
-  ${check('p-streets', streets, 'Recorridos por las calles', 'Descarga de OpenStreetMap las calles de las zonas por las que pasaste. Sus servidores ven esas zonas, de unos 2 km, pero no tus recorridos ni las fechas.')}
+  <button class="wide pick" data-open="language"><span>${T.settings.language}</span><b>${LANGS[LANG]}</b></button>
+  <h3>${T.settings.access}</h3>
+  <fieldset class="seg"><legend>${T.settings.size}</legend>${TEXT_SIZES.map((v, i) => `<label><input type="radio" name="p-text" value="${v}" ${p.text === v ? 'checked' : ''}><span>${T.settings.sizes[i]}</span></label>`).join('')}</fieldset>
+  ${check('p-calm', calm, T.settings.calm, T.settings.calmNote)}
+  ${check('p-contrast', contrast, T.settings.contrast, T.settings.contrastNote)}
+  ${check('p-safe', p.safe, T.settings.safe, T.settings.safeNote)}
+  <h3>${T.settings.globe}</h3>
+  ${check('p-rot', p.rotate, T.settings.rotate, '', calm)}
+  ${check('p-visited', p.visited, T.settings.visited)}
+  <h3>${T.page.cronos}</h3>
+  ${check('p-streets', streets, T.settings.streets, T.settings.streetsNote)}
   ${installHtml()}
-  <h3>Teclado</h3>
-  <dl class="keys"><dt>V C N A</dt><dd>Viajes, Cronos, Añadir, Ajustes</dd><dt>R B</dt><dd>Resumen, Buscar</dd><dt>F</dt><dd>Contemplar el globo a pantalla completa</dd><dt>Espacio</dt><dd>Reproducir o pausar</dd><dt>T</dt><dd>Cambiar de tema</dd><dt>U</dt><dd>Ver dónde estoy</dd><dt>G</dt><dd>Ver el globo entero</dd><dt>M</dt><dd>Cambiar entre globo y mapa plano</dd><dt>Esc</dt><dd>Cerrar el panel</dd></dl>
-  <h3>Datos</h3><button id="b-wipe" class="danger">Borrar todos mis datos de este equipo</button>`;
+  <h3>${T.settings.keyboard}</h3>
+  <dl class="keys">${T.settings.keys.map(([k, does]) => `<dt>${k}</dt><dd>${does}</dd>`).join('')}</dl>
+  <h3>${T.settings.data}</h3><button id="b-wipe" class="danger">${T.settings.wipe}</button>`;
 
 /** `wipe`: borra todos los datos y deja la app como recién instalada */
 export function settingsPanel(map: MLMap, shell: Shell, look: Look, wipe: () => Promise<void>): Panel {
@@ -35,13 +37,13 @@ export function settingsPanel(map: MLMap, shell: Shell, look: Look, wipe: () => 
   /** Un interruptor que se guarda; `then` lo aplica */
   const pref = (key: 'visited' | 'calm' | 'contrast' | 'safe' | 'rotate', then?: (i: HTMLInputElement) => void) => (i: HTMLInputElement) => { prefs[key] = i.checked; savePrefs(); then?.(i); };
   return {
-    title: 'Ajustes',
+    title: T.page.settings,
     render: () => settingsHtml(prefs, reducedMotion(), highContrast(), streetsOn()),
     actions: {
-      async '#b-install'() { if (await install()) toast('Worldbearer ya está instalada'); refresh(); },
+      async '#b-install'() { if (await install()) toast(T.install.done); refresh(); },
       '#b-wipe'(_, b) {
         if (b.classList.contains('armed')) return wipe();
-        b.classList.add('armed'); b.textContent = '¿Seguro? Pulsa otra vez';
+        b.classList.add('armed'); b.textContent = T.common.sure;
       },
     },
     changed: {
