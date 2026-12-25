@@ -50,6 +50,8 @@ const useTheme = async (page: Page, theme: string) => {
   await page.waitForFunction(() => (window as any).map.getLayer('tl-line'));
 };
 const toast = (page: Page) => page.locator('#toast');
+// miden animaciones o paisajes a su ritmo: sin gráfica no llegan, así que GitHub se las salta (playwright.config.ts)
+const GPU = { tag: '@gpu' };
 
 test('importa, dibuja el mes y lo reproduce hasta el final', async ({ page }) => {
   await importTimeline(page);
@@ -365,7 +367,7 @@ test('marcar un sitio en el mapa le pone la localidad más cercana', async ({ pa
   await expect(page.locator('[data-f=name]')).toHaveValue('París');
 });
 
-test('el globo se desenrolla poco a poco hasta el mapamundi y vuelve', async ({ page }) => {
+test('el globo se desenrolla poco a poco hasta el mapamundi y vuelve', GPU, async ({ page }) => {
   await page.evaluate(() => {
     const m = (window as any).map, seen: number[] = (window as any).seen = [];
     m.on('render', () => seen.push(m.style.projection.transitionState));
@@ -476,7 +478,7 @@ const framed = (page: Page) => page.evaluate(() => {
 });
 const isFramed = (page: Page) => expect.poll(() => framed(page)).toBe(true);
 
-test('Atlas se ve hasta la cintura, o el globo bien grande en el móvil, en cualquier ventana y al volver a alejarse', async ({ page }) => {
+test('Atlas se ve hasta la cintura, o el globo bien grande en el móvil, en cualquier ventana y al volver a alejarse', GPU, async ({ page }) => {
   await expect(page.locator('#scenery-front>canvas')).toHaveClass('on');
   for (const [width, height] of [[1440, 860], [1000, 700], [390, 844], [360, 640], [1280, 800]]) {
     await page.setViewportSize({ width, height });
@@ -529,7 +531,7 @@ test('la cabeza de Atlas tapa el globo, el globo tapa la espalda y todo vuelve s
   await check();
 });
 
-test('todos los temas ponen el globo en el mismo sitio y del mismo tamaño', async ({ page }) => {
+test('todos los temas ponen el globo en el mismo sitio y del mismo tamaño', GPU, async ({ page }) => {
   const seen: string[] = [];
   await page.click('#b-theme');
   for (const t of ['hologram', 'titan', 'clean']) {
@@ -550,7 +552,7 @@ const landed = async (page: Page) => {
 const pickTheme = (page: Page, t: string) => page.click(`#themes [data-theme=${t}]`);
 const globeScale = (page: Page) => page.evaluate(() => Number(/scale\(([\d.]+)/.exec((window as any).map.getCanvas().style.transform)?.[1] ?? 1));
 
-test('cambiar de tema es un viaje: el globo se aleja, se llega al nuevo, aguanta clics seguidos y luego sigue girando', async ({ page }) => {
+test('cambiar de tema es un viaje: el globo se aleja, se llega al nuevo, aguanta clics seguidos y luego sigue girando', GPU, async ({ page }) => {
   const root = page.locator('html'), body = page.locator('body');
   await page.click('#b-theme');
   await pickTheme(page, 'hologram');
@@ -619,7 +621,7 @@ test('sin la figura de Atlas también se llega a Titán', async ({ page }) => {
 
 const lng = (page: Page) => page.evaluate(() => (window as any).map.getCenter().lng);
 
-test('el globo gira solo, se para al cogerlo y sigue a los 5 segundos', async ({ page }) => {
+test('el globo gira solo, se para al cogerlo y sigue a los 5 segundos', GPU, async ({ page }) => {
   const a = await lng(page);
   await expect.poll(() => lng(page)).toBeGreaterThan(a + 1);
   await page.click('[data-panel=trips]'); // usar un panel no lo para
@@ -680,7 +682,7 @@ const backdrop = (page: Page) => page.evaluate(() => new Promise<{ light: number
 }));
 
 for (const [t, light] of [['navigator', 60], ['forge', 60], ['ukiyo', 230], ['aurora', 60], ['dunes', 70]] as const) {
-  test(`${t}: pinta su paisaje, se mueve y adorna el globo si le toca`, async ({ page }) => {
+  test(`${t}: pinta su paisaje, se mueve y adorna el globo si le toca`, GPU, async ({ page }) => {
     const bad: string[] = [];
     page.on('console', m => { if (m.type() === 'warning') bad.push(m.text()); });
     await useTheme(page, t);
@@ -764,7 +766,7 @@ test('el panel Tema nombra a los autores de los modelos 3D, con su licencia', as
   await expect(box.locator('a[href*="creativecommons.org/licenses/by/4.0"]')).toBeVisible();
 });
 
-test('un tema sin modelos no gasta un lienzo en ellos, y al volver a uno que sí tiene, salen', async ({ page }) => {
+test('un tema sin modelos no gasta un lienzo en ellos, y al volver a uno que sí tiene, salen', GPU, async ({ page }) => {
   await useTheme(page, 'aurora');
   await expect(page.locator('#backdrop canvas').first()).toHaveClass('on');
   await expect(page.locator('#backdrop canvas').nth(1)).toBeHidden();
@@ -772,7 +774,7 @@ test('un tema sin modelos no gasta un lienzo en ellos, y al volver a uno que sí
   await expect(page.locator('#backdrop canvas').nth(1)).toHaveClass('on');
 });
 
-test('se llega a un tema con paisaje y el globo queda en su sitio', async ({ page }) => {
+test('se llega a un tema con paisaje y el globo queda en su sitio', GPU, async ({ page }) => {
   await page.click('#b-theme');
   await pickTheme(page, 'ukiyo');
   await landed(page);

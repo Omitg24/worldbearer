@@ -4,6 +4,8 @@ export default defineConfig({
   testDir: 'tests/e2e',
   fullyParallel: true,
   forbidOnly: !!process.env.CI,
+  // las que necesitan gráfica solo corren en un equipo que la tenga
+  grepInvert: process.env.CI ? /@gpu/ : undefined,
   // muchos navegadores a la vez se quitan recursos entre sí
   workers: process.env.CI ? 2 : 4,
   // en CI se dibuja sin gráfica: todo tarda varias veces más

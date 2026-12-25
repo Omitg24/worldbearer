@@ -77,7 +77,7 @@ Tauri 2 abre `dist/` en una ventana nativa. La CSP de `tauri.conf.json` solo dej
 
 ## Pruebas (`tests/`)
 - `unit/` (Vitest): parser, tramos, reproducción, viajes, copia de seguridad, Overpass y recorridos sobre las calles. IndexedDB simulada con `fake-indexeddb`.
-- `e2e/` (Playwright): la app entera en Chromium, sin red. Cualquier excepción en la página hace fallar la prueba.
+- `e2e/` (Playwright): la app entera en Chromium, sin red. Cualquier excepción en la página hace fallar la prueba. Las marcadas `@gpu` miden animaciones y paisajes: GitHub no tiene gráfica y se las salta, así que hay que pasarlas en local (`npm run test:e2e`) antes de publicar una versión.
 
 ## Rendimiento: reglas
 1. Nada de canvas 2D fotograma a fotograma para el mapa. Si algo no cabe en una capa de MapLibre, va en una capa personalizada con WebGL (o three.js dentro de MapLibre: `CustomLayerInterface`).
