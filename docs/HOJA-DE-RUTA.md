@@ -5,28 +5,41 @@ Estado a 25 de diciembre de 2026 (primera versión del repo).
 ## Hecho
 - [x] Proyecto Vite + TypeScript + MapLibre 5, compila y arranca.
 - [x] Globo con proyección `globe` y estilo propio sobre OpenFreeMap (calles de todo el mundo al hacer zoom).
-- [x] Tres temas intercambiables en Ajustes (Holograma, Titán provisional, Limpio).
+- [x] Tres temas intercambiables desde la columna (Titán, Holograma, Espacio) y cinco más (Navegante, Forja, Ukiyo-e, Aurora y Dunas), con tarjetas de vista previa, un fondo propio cada uno y modelos 3D donde tienen sentido.
 - [x] Importar la cronología (Android, iOS, Takeout antiguo) en un worker; guardado por meses en IndexedDB; reimportar fusiona.
 - [x] Cronos: elegir mes o año, ver tramos y visitas, reproducir con cámara que sigue y zoom por modo de transporte.
 - [x] Lista de viajes agrupada por año, con "Ver en el mapa" y "Ver cronología".
 - [x] Importar los viajes del prototipo; copia de seguridad (exportar y restaurar); borrar datos.
-- [x] Descarga de calles por celdas desde Overpass, con caché (falta usarla: ver reconstrucción).
+- [x] Descarga de calles por celdas desde Overpass, con caché.
 - [x] App de escritorio con Tauri 2: compila y funciona en Windows (sin instalador todavía).
+- [x] Rediseño: columna de herramientas, panel que empuja el mapa, lugares visitados sobre el globo, calendario y cinta de Cronos, mapa plano, atajos y versión móvil.
+- [x] Viajes completos: añadir, editar y borrar con buscador de lugares sin conexión; lugares por país; dónde he vivido (globo, calendario y vida diaria); exportar en el mismo formato que se importa.
+- [x] El globo se desenrolla en mapamundi y vuelve.
+- [x] Los datos siguen al reabrir; en desarrollo, los de `private/` se cargan solos.
+- [x] Titán con Atlas en 3D, el mundo tallado en piedra e icono nuevo; es el tema por defecto. Espacio, con la Tierra de satélite. El cambio entre temas va animado.
+- [x] Botón para ver dónde estás (pide permiso de ubicación; no se guarda ni se envía).
+- [x] Cronos con ritmo automático: los días en casa y la rutina pasan deprisa y los viajes, con calma. También velocidad constante.
+- [x] Sin rectángulos: mar de base bajo las teselas que faltan y reintento de las que fallan (`docs/MAPA.md`).
+- [x] Países y provincias españolas coloreados según las visitas; al pulsar uno, sus lugares.
+- [x] Viajes encontrados en la cronología, para añadirlos o completar los apuntados.
+- [x] Cronos: vuelos en arco con la cámara a su medida, y rótulo con la ciudad y el día del viaje.
+- [x] Resumen del año, con imagen para guardar o compartir.
+- [x] «Por las calles»: los recorridos de Cronos siguen las calles en vez de ir en línea recta, a petición y con permiso (`docs/MAPA.md`).
+- [x] Ajustes de accesibilidad: tamaño del texto, animaciones, contraste y colores para daltonismo.
 - [x] Pruebas: Vitest (lógica) y Playwright (interfaz), con integración continua en GitHub Actions.
 
 ## Siguiente (por orden)
 
-1. **Revisar interfaz**: disposición de iconos y paneles (Omar). El prototipo tenía el panel lateral desplazando el mapa en vez de taparlo, atajos de teclado y botones de zoom y vista.
-2. **Viajes completos**: añadir, editar y borrar (formulario con buscador de lugares); vista por países y provincias; "dónde he vivido"; intensidad por visitas en el mapa (países y provincias coloreados). En el prototipo: `aggregate`, `heat`, `renderSide`, `openForm`, `search`.
-3. **Detección de viajes desde la cronología**: noches fuera de casa y distancia; si coincide con un viaje apuntado en esas fechas se amplía con los lugares que falten, si no se crea uno nuevo (es lo que se hizo a mano en el prototipo). En el prototipo la detección se hizo fuera (pipeline) y la interfaz está en `renderProps`.
-4. **Reconstrucción por calles** (`docs/MAPA.md`): worker de map matching, almacén `routes`, interruptor en Cronos.
-5. **Cronos fino**: cámara del prototipo (vuelos con arco, alejar rápido y acercar despacio, mantener el punto en pantalla con el panel abierto), velocidades, filtros por modo, tooltip de visitas, vuelos como arcos geodésicos (`drawFlight`, `tlCam`).
-6. **Tema Holograma fiel** al prototipo y **Titán 3D** (`docs/TEMAS.md`).
-7. **Tauri**: generar los instaladores (`tauri build`); icono definitivo; firma.
-8. **Publicar**: GitHub Pages para la versión web (`npm run build` → `dist/`) y releases con los instaladores.
+1. **Visto bueno de Omar al rediseño** (`docs/TEMAS.md`, apartado Interfaz).
+2. **Cronos fino**: filtros por modo y tooltip de visitas.
+3. **Tauri**: generar los instaladores (`tauri build`); firma.
+4. **GPU**: en equipos con dos gráficas, comprobar cuál usa la app (web y Tauri) y, si en el escritorio sale la integrada, ver cómo forzar la dedicada en WebView2; avisar en la interfaz si el navegador dibuja por software (aceleración desactivada).
+5. **Publicar**: GitHub Pages para la versión web (`npm run build` → `dist/`) y releases con los instaladores.
+
+6. **Donaciones**: decidir dónde (GitHub Sponsors, Ko-fi, Liberapay…). Voluntarias y sin dar nada a cambio. Antes, resolver lo de los dos modelos de Dunas (`CREDITOS.md`).
 
 ## Ideas sueltas
-- Mapa plano además del globo (MapLibre cambia de proyección con `map.setProjection`), con la animación de desplegar el globo del prototipo.
-- Estadísticas: kilómetros por año y por modo, países por año, mapa de calor.
+- Polo sur: en Titán se ve un disco oscuro y en Holograma una cuña (solo mirando desde abajo).
+- Más estadísticas: comparar años, mapa de calor.
 - Modo sin conexión con `.pmtiles`.
-- Compartir una imagen o un vídeo de un viaje reproducido.
+- Vídeo de un viaje reproducido.

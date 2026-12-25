@@ -5,10 +5,11 @@ App para ver tus viajes y tu cronología de Google Maps en un globo. Dentro de l
 ## Reglas que no se negocian
 
 1. **Privacidad.** Nunca se suben al repo datos personales: ni cronologías (`Cronología.json`, `Timeline.json`, `Records.json`), ni copias (`worldbearer-copia*.json`, `atlas-viajes*.json`), ni coordenadas reales de nadie en tests o ejemplos. Para pruebas, datos inventados (ver `docs/DATOS.md`). El `.gitignore` ya cubre los nombres típicos; si aparece otro, añádelo.
-2. **Todo en el equipo del usuario.** Sin servidor, sin cuentas. Lo único que sale a internet: teselas del mapa (OpenFreeMap) y calles para la reconstrucción (Overpass), ambas sin datos del usuario más allá de la zona pedida.
+2. **Todo en el equipo del usuario.** Sin servidor, sin cuentas. Lo único que sale a internet: teselas del mapa (OpenFreeMap) y calles para la reconstrucción (Overpass), ambas sin datos del usuario más allá de la zona pedida. La ubicación se pide solo al pulsar su botón y la da el navegador o el sistema.
 3. **Rendimiento ante todo.** Fue el motivo de salir del prototipo (el zoom iba a tirones):
+   - **Siempre que se pueda, la GPU** del equipo donde corre la app (el de Omar o el de quien la use): dibujo, animaciones y efectos. En CSS, animar solo `transform` y `opacity`. Todo contexto WebGL nuevo se pide con `powerPreference: 'high-performance'`. Lo que no encaje en la GPU, a un worker; el hilo principal, lo último.
    - Lo que se dibuja en el mapa va a la GPU como capas de MapLibre. Nada de canvas 2D fotograma a fotograma para cosas grandes.
-   - Durante una animación no se rehacen datos: se actualiza una fuente pequeña, y `setFilter` solo cuando el filtro cambia de verdad (rehace teselas).
+   - Durante una animación no se rehacen datos: se actualiza una fuente pequeña, y lo que se enciende o apaga va con `feature-state`. `setFilter` rehace las teselas: nunca al reproducir.
    - Trabajo pesado (importar, reconstruir recorridos) en Web Workers.
    - Nada de tocar el DOM en cada fotograma salvo lo imprescindible (reproductor).
 4. **Español** en la interfaz, los comentarios y la documentación. Nombres de código en inglés.
@@ -28,25 +29,26 @@ Las pruebas de interfaz arrancan solas el servidor y no usan la red (teselas sim
 
 ## Dónde está cada cosa
 
-- `src/main.ts`: arranque, paneles (Viajes, Cronos, Importar, Ajustes), arrastrar y soltar, cabecera.
-- `src/map/`: `style.ts` (estilo MapLibre por tema), `themes.ts` (colores), `scenery.ts` (lo que rodea al globo).
-- `src/timeline/`: `parse.ts` (parser de los formatos de Google) e `import.worker.ts` (lo ejecuta en un worker), `data.ts` (guardar y leer meses), `segments.ts` (tramos, posición y tiempo de reproducción), `layers.ts` (capas GPU), `cronos.ts` (reproductor y cámara).
-- `src/trips/model.ts`: viajes (agrupación por `trip`, importación desde el prototipo).
-- `src/osm/overpass.ts`: calles por celdas con caché, para la reconstrucción (pendiente el algoritmo, ver `docs/MAPA.md`).
+- `src/main.ts`: arranque, eventos, atajos, arrastrar y soltar, cabecera.
+- `src/ui/`: `panels.ts` (HTML de los paneles), `prefs.ts` (ajustes y accesibilidad; toda animación nueva mira `reducedMotion()`), `year.ts` (resumen del año y su imagen), `icons.ts`.
+- `src/map/`: `style.ts` (estilo MapLibre por tema), `themes.ts` (colores), `scenery.ts` (lo que rodea al globo), `backdrop.ts` (el fondo de cada tema), `scenes.ts` (los que son un paisaje) y `bake.ts` (guarda su parte quieta), `props.ts` (los modelos 3D de cada tema, con `mesh.ts` y `hole.ts`; se preparan con `scripts/props.mjs` y sus autores van en `src/ui/credits.ts`), `decor.ts` (adornos del globo), `statue.ts` (el Atlas en 3D del tema Titán), `spin.ts` (giro del globo), `locate.ts` (dónde estoy), `ground.ts` (mar de base bajo las teselas que faltan), `retry.ts` (vuelve a pedir las que fallan), `camera.ts` (encuadre en el hueco libre y radio del globo).
+- `src/timeline/`: `parse.ts` (parser de los formatos de Google) e `import.worker.ts` (lo ejecuta en un worker), `data.ts` (guardar y leer meses), `segments.ts` (tramos, posición y tiempo de reproducción), `pace.ts` (ritmo automático: casa, rutina o viaje), `layers.ts` (capas GPU), `cronos.ts` (reproductor y cámara), `caption.ts` (rótulo de ciudad y día).
+- `src/trips/model.ts`: viajes (agrupación por `trip`, importación desde el prototipo); `layer.ts`: lugares y casas sobre el globo; `homes.ts`: dónde has vivido; `form.ts`: añadir y editar; `places.ts`: buscador sin conexión; `visited.ts`: países y provincias coloreados; `detect.ts`: encuentra viajes en la cronología (en `detect.worker.ts`) y `found.ts` los propone.
+- `src/map/morph.ts`: animación globo ⇄ mapamundi; `voyage.ts`: el viaje al cambiar de tema, con `sky.ts` (estrellas y proyector) y `hall.ts` (la sala de Titán); `gl.ts`: lo común de los WebGL propios. `src/store/autoload.ts`: en desarrollo, carga sola `private/`.
+- `src/osm/`: `overpass.ts` (calles por celdas con caché), `match.ts` (coloca los recorridos sobre las calles) y `streets.worker.ts` (lo ejecuta por meses). El interruptor «Por las calles» y el permiso, en `src/timeline/streets.ts`.
 - `src/store/db.ts`: IndexedDB y copia de seguridad.
 - `legacy/artifact/index.html`: el prototipo completo. **Referencia para portar funciones**: está todo ahí (mira `docs/LEGADO.md` para el mapa del archivo).
-- `legacy/pipeline/`: scripts de Python del prototipo (compactar cronología, descargar calles, reconstruir recorridos). El algoritmo de `match.py` es el que hay que portar a TypeScript.
+- `legacy/pipeline/`: scripts de Python del prototipo (compactar cronología, descargar calles, reconstruir recorridos).
 
 ## Documentación
 
 - `docs/ARQUITECTURA.md`: piezas y flujo de datos.
 - `docs/DATOS.md`: formatos (exportaciones de Google, formato compacto, viajes, copia de seguridad).
 - `docs/MAPA.md`: teselas, Overpass y reconstrucción de recorridos.
-- `docs/TEMAS.md`: temas y el plan del titán.
+- `docs/TEMAS.md`: temas, interfaz e icono.
 - `docs/HOJA-DE-RUTA.md`: qué está hecho, qué falta y en qué orden.
 - `docs/LEGADO.md`: qué tiene el prototipo y dónde.
 
 ## Pendiente de decidir con Omar
 
-- Disposición final de iconos y paneles (la quiere revisar él).
-- Diseño del titán (modelo 3D) y del icono definitivo.
+- Visto bueno al rediseño de la interfaz (`docs/TEMAS.md`, apartado Interfaz).

@@ -55,21 +55,28 @@ Clave: id. Valor: una **entrada** (un lugar de un viaje):
 - `k`: `city` | `country` | `region` | `home`.
 - Varias entradas con el mismo `trip` forman un viaje. Si no tienen `trip`, cada una es un viaje.
 - `home` (dónde vives o has vivido) usa `from`/`fm` (año/mes de inicio) y `to`/`tm` (fin; vacío = hoy).
-- `prov`: provincia (código INE en España). Lo usa la vista por provincias (pendiente de portar).
+- `d`: días que duró, no el día del mes.
+- En `home`, `lvl` dice qué es: `city`, `region` o `country`. Una provincia puede ir sin coordenadas: se pinta en su centro (`trips/provinces.ts`). Se puede volver a una casa: cada etapa es una entrada.
+- Los lugares que salen de la cronología llevan `t0` y `t1`: la salida y la vuelta del viaje, en minutos UTC. Con ellos «Ver cronología» enseña los días exactos; si se cambia la fecha a mano, se quitan. Los viajes descartados se recuerdan en `meta`, clave `dismissed`.
+- La ciudad donde vivías en esa fecha no cuenta como destino (`isDailyLife` en `trips/homes.ts`), pero la entrada no se borra.
+- `prov`: provincia (código INE en España).
 
-**Importar los viajes del prototipo**: el panel Importar → "Viajes del atlas antiguo" acepta un array de entradas o el volcado de la colección `trips` del artifact (`{id, data}` por línea).
+**Importar los viajes del prototipo**: el panel Añadir → "Importar viajes" acepta un array de entradas (el mismo que genera **Exportar viajes**) o el volcado de la colección `trips` del artifact (`{id, data}` por línea).
 
-## 4. Recorridos reconstruidos (pendiente)
+**Carga automática**: con `npm run dev`, si el navegador no tiene viajes o cronología, se leen `private/atlas-viajes.json` y `private/Cronología.json` (`store/autoload.ts`). `private/` está en `.gitignore`, y las pruebas lo bloquean. Al borrar los datos en Ajustes se desactiva en ese navegador.
 
-En el prototipo se guardaban por mes como tramos ya pegados a las calles:
-- `rs`: lista ordenada de intervalos `[t0, t1, …]` cubiertos por la reconstrucción;
-- `r`: tramos `[tA, tB, n, lat0, lng0, dlat, dlng, …]` en 1e-5° con deltas; los tiempos de cada vértice se reparten por distancia.
+## 4. Recorridos sobre las calles
 
-En Worldbearer irán en un almacén `routes` con el mismo formato (lo genera el worker de reconstrucción).
+Almacén `routes`, clave `"AAAA-MM"`: `{ sig, r, ok, pairs }`.
+- `r`: trozos `[t0, t1, n, lat0, lng0, dlat, dlng, …]` en 1e-5° con deltas; los tiempos de cada vértice se reparten por distancia;
+- `sig`: huella de los datos del mes. Si se reimporta y cambian, deja de coincidir y el mes se rehace;
+- `ok` y `pairs`: cuántos trozos se han podido colocar y de cuántos.
+
+Las calles descargadas están en `osm`, por celdas: `"y_x"` con todas las vías o `"y_x|m"` solo con carreteras y trenes.
 
 ## 5. Copia de seguridad
 
-`{ "app": "worldbearer", "version": 1, "exported": "…", "data": { "months": [[clave, valor]…], "meta": […], "trips": […] } }`. La caché de calles no va (se descarga sola).
+`{ "app": "worldbearer", "version": 1, "exported": "…", "data": { "months": [[clave, valor]…], "meta": […], "trips": […] } }`. Las calles y los recorridos sobre ellas no van: se vuelven a sacar.
 
 ## Datos de prueba
 

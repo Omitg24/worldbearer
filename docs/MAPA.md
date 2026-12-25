@@ -4,6 +4,8 @@
 
 - **Teselas**: OpenFreeMap (`https://tiles.openfreemap.org/planet`), esquema OpenMapTiles, planeta entero, gratis, sin clave ni límites declarados. Fuentes: `https://tiles.openfreemap.org/fonts/…`.
 - **Atribución obligatoria**: © OpenFreeMap · © OpenMapTiles · © colaboradores de OpenStreetMap (ya va en el control de atribución).
+- **Mientras llegan las teselas** (`src/map/ground.ts`): en OpenMapTiles la tierra es «lo que no es agua», así que el fondo es de color tierra y un hueco en el mar salía como un rectángulo de tierra. Debajo hay un mar de base que viene con la app (`public/ocean.json`, 420 KB, 130 comprimido; se rehace con `scripts/ocean.py`), y a cada tesela se le pega al descargarla una capa `ground`, un cuadrado de tierra que tapa ese mar. Así la costa simplificada solo se ve en los huecos.
+- **Teselas que fallan** (`src/map/retry.ts`): MapLibre no las vuelve a pedir. La app sí: al segundo, a los 3, 8, 20 y 60 s, y en cuanto vuelve la conexión.
 - **Plan B** si OpenFreeMap fallara o se quisiera funcionar sin conexión: un archivo `.pmtiles` (Protomaps) servido localmente o desde la propia app de Tauri, con el protocolo `pmtiles://` de MapLibre. Solo cambia `TILES`/`GLYPHS` en `src/map/style.ts` (y los nombres de capas si el esquema es el de Protomaps).
 - Capas del esquema que usamos: `water`, `landcover`, `boundary` (`admin_level` 2 y 4), `transportation` (`class`), `place`.
 
@@ -19,21 +21,19 @@ Las teselas sirven para **dibujar**: están simplificadas y cortadas en cuadrado
 
 Así se cumple lo de "voy a Zúrich y ale": importas la cronología nueva, el worker ve que hay recorridos en celdas sin caché y las pide.
 
-## Reconstrucción (pendiente de portar)
+## Reconstrucción: «Por las calles»
 
-El algoritmo del prototipo está en `legacy/pipeline/match.py`. Resultados con una cronología real de 13 años: ~68 % de los tramos pegados a calles; el resto se queda recto cuando no hay una ruta creíble (trenes o autobuses sin datos, saltos del GPS).
+El botón del reproductor de Cronos coloca sobre las calles los recorridos del periodo que se ve. Nunca se hace al importar: serían miles de peticiones a un servidor compartido y saldrían de golpe todas las zonas.
 
-Funcionamiento:
-1. **Grafo** a partir de las vías: nodos por coordenada (redondeo 1e-7°), aristas con longitud y banderas de modo.
-   - coche: `motorway … residential, living_street, service` y enlaces; respeta sentido único (`oneway=yes`, rotondas, autopistas; `oneway=-1` al revés);
-   - a pie/bici: cualquier `highway` salvo autopistas y autovías;
-   - tren: `rail, narrow_gauge, subway, light_rail, tram`.
-2. **Modo de cada tramo** según la actividad que lo cubre: `WALKING/RUNNING/CYCLING` → a pie; `IN_PASSENGER_VEHICLE/IN_VEHICLE/MOTORCYCLING/IN_BUS` → coche; `IN_TRAIN/IN_SUBWAY/IN_TRAM` → tren; vuelos y desconocidos no se tocan.
-3. **Ajuste a la vía**: cada punto se proyecta sobre la arista más cercana dentro de un radio (a pie 55 m, coche 75 m, tren 160 m).
-4. **Ruta entre puntos seguidos**: A* entre las dos proyecciones con límite de longitud (a pie 1,6·d + 250 m, coche 1,7·d + 600 m, tren 1,5·d + 900 m, siendo d la distancia en línea recta) y control de velocidad (a pie ≤ 4,5 m/s, coche ≤ 50 m/s, tren ≤ 60 m/s). Si no hay ruta creíble, el tramo se queda recto.
-5. **Simplificación** del resultado (Douglas-Peucker, ~2 m) y codificación compacta (`DATOS.md`, apartado 4).
+**Permiso.** La primera vez se explica qué sale del equipo: los recuadros del mapa (celdas de 0,02°), sin puntos ni fechas. Aceptado, cada periodo que se abre se reconstruye solo; si le faltan más de 3 meses, se pregunta antes. Se recuerda en `localStorage` (`worldbearer-streets`).
 
-Para portarlo:
-- un `match.worker.ts` que reciba los meses a procesar, pida las celdas con `overpass.ts`, construya el grafo (arrays tipados, no objetos), y devuelva los tramos;
-- un almacén `routes` en IndexedDB y un interruptor en Cronos ("Por las calles" / "GPS tal cual"), como en el prototipo;
-- procesar en segundo plano tras importar, con progreso, y solo los meses nuevos.
+**Reparto.** `src/timeline/streets.ts` lleva el interruptor y el worker; `src/osm/streets.worker.ts` va mes a mes (celdas, grafo, ajuste, guardar) y `src/osm/match.ts` tiene el algoritmo. Se puede parar: los meses acabados y las celdas descargadas se quedan.
+
+**Algoritmo** (parte de `legacy/pipeline/match.py`, que proyectaba cada punto a la vía más cercana; esto compara varias):
+1. **Grafo** con los nodos de OSM y arrays tipados. Coche: vías con tráfico, respetando sentidos únicos, rotondas y `oneway=-1`. A pie o en bici: cualquier `highway` salvo autopistas y autovías. Tren: `rail, narrow_gauge, subway, light_rail, tram`. Vuelos y desconocidos no se tocan.
+2. **Candidatas**: hasta 4 sitios por punto, en un radio de 55 m a pie, 75 m en coche y 160 m en tren.
+3. **Rutas** entre las candidatas de puntos seguidos (Dijkstra acotado): como mucho 1,6·d + 250 m a pie, 1,7·d + 600 m en coche y 1,5·d + 900 m en tren, y a una velocidad posible (7, 50 y 85 m/s). Más de 80 km entre dos puntos no se intenta.
+4. **Elección** (Viterbi): el recorrido que en conjunto menos se aleja de los puntos y menos rodeos da. Por eso un punto que cae en la calzada contraria no lo estropea.
+5. **Simplificación** (Douglas-Peucker, ~2 m) y guardado (`DATOS.md`, apartado 4). Donde no hay ruta creíble, el tramo queda recto.
+
+Se descargan todas las vías junto a los puntos y solo carreteras y trenes en lo que hay entre medias.
