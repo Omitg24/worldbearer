@@ -696,7 +696,7 @@ for (const [t, light] of [['navigator', 60], ['forge', 60], ['ukiyo', 230], ['au
   });
 }
 
-test('al cambiar de tema, el fondo nuevo ya está listo cuando se pone: no se compila a la vez que se repinta la interfaz', async ({ page }) => {
+test('al cambiar de tema, el fondo nuevo ya está listo cuando se pone: no se compila a la vez que se repinta la interfaz', GPU, async ({ page }) => {
   await page.click('#b-theme');
   await page.evaluate(() => {
     const w = window as any; w.linked = [];
@@ -737,7 +737,7 @@ test('un tema guardado que ya no existe no rompe nada: sale el de siempre', asyn
   await expect(page.locator('body')).toHaveAttribute('data-theme', 'titan');
 });
 
-test('el paisaje se pinta una vez, se rehace si cambia la ventana, y apuntar a una tarjeta adelanta el suyo', async ({ page }) => {
+test('el paisaje se pinta una vez, se rehace si cambia la ventana, y apuntar a una tarjeta adelanta el suyo', GPU, async ({ page }) => {
   await page.evaluate(() => {
     const w = window as any, real = WebGL2RenderingContext.prototype.texStorage2D; w.baked = [];
     WebGL2RenderingContext.prototype.texStorage2D = function (...a) { if ((this.canvas as HTMLElement).closest?.('#backdrop') && a[3] !== 256) w.baked.push(document.body.dataset.theme); return real.apply(this, a); };
