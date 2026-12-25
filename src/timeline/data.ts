@@ -1,4 +1,5 @@
 import * as db from '../store/db';
+import { onStreets, signature, type Routes } from '../osm/match';
 import { countsOf, mergeMonth } from './parse';
 import { buildSegments, type Segment, type Visit } from './segments';
 import type { ImportMsg, MonthDoc, TimelineIndex } from './types';
@@ -42,11 +43,28 @@ export function importTimeline(file: File, onProgress: (stage: string, pct: numb
   });
 }
 
-/** Tramos y visitas entre dos instantes (minutos UTC). */
-export async function segments(from: number, to: number): Promise<{ segs: Segment[]; visits: Visit[] }> {
+/** Meses con datos que tocan un periodo */
+function monthsOf(from: number, to: number) {
   const ks: string[] = [], d = new Date(from * 60000);
   d.setUTCMonth(d.getUTCMonth() - 1, 1); // el mes anterior también: puede tener algo que acabe dentro del periodo
   for (; d.getTime() / 60000 <= to; d.setUTCMonth(d.getUTCMonth() + 1, 1)) ks.push(d.toISOString().slice(0, 7));
-  const docs = (await Promise.all(ks.map(month))).filter(x => x !== undefined);
-  return buildSegments(docs, from, to);
+  return ks;
+}
+
+/** Los meses de un periodo que aún no están puestos sobre las calles */
+export async function monthsToRebuild(from: number, to: number): Promise<string[]> {
+  const out: string[] = [];
+  for (const k of monthsOf(from, to)) {
+    const d = await month(k); if (!d || !d.a.some((_, i) => i % 8 === 0 && d.a[i] <= to && d.a[i + 1] >= from)) continue;
+    if ((await db.get<Routes>('routes', k))?.sig !== signature(d)) out.push(k);
+  }
+  return out;
+}
+
+/** Tramos y visitas entre dos instantes (minutos UTC). Con `streets`, sobre las calles lo que ya esté reconstruido. */
+export async function segments(from: number, to: number, streets = false): Promise<{ segs: Segment[]; visits: Visit[] }> {
+  const docs = (await Promise.all(monthsOf(from, to).map(month))).filter(x => x !== undefined), out = buildSegments(docs, from, to);
+  if (!streets) return out;
+  const routes = await Promise.all(docs.map(async d => { const r = await db.get<Routes>('routes', d.m); return r?.sig === signature(d) ? r : undefined; }));
+  return { ...out, segs: onStreets(out.segs, routes.filter(r => r !== undefined)) };
 }
