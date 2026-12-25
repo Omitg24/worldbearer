@@ -17,5 +17,8 @@ export const ICONS = {
   play: svg('<path d="M8 5l11 7-11 7z" fill="currentColor"/>'),
   pause: svg('<path d="M8 5v14M16 5v14" stroke-width="4" stroke-linecap="butt"/>'),
   streets: svg('<path d="M5 21c0-6 3-6 6-8s4-4 4-10M3 13h5M13 13h8M11 21h8"/><circle cx="5" cy="21" r="1.5"/><circle cx="15" cy="3" r="1.5"/>'),
+  year: svg('<path d="M4 20h16M7 20v-6M12 20V9M17 20V4"/>'),
+  find: svg('<circle cx="10.5" cy="10.5" r="6.5"/><path d="m15.500 15.500 5 5"/>'),
+  zen: svg('<path d="M4 9V4h5M15 4h5v5M20 15v5h-5M9 20H4v-5"/>'),
   follow: svg('<circle cx="12" cy="12" r="6"/><circle cx="12" cy="12" r="1.5" fill="currentColor"/><path d="M12 2v4M12 18v4M2 12h4M18 12h4"/>'),
 };

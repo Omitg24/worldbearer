@@ -1,13 +1,14 @@
 import { credits } from './credits';
+import { installHtml } from './install';
 import { THEMES } from '../map/themes';
 import { TEXT_SIZES, type Prefs } from './prefs';
 import { MODES, type Mode, type TimelineIndex } from '../timeline/types';
 import { homeAt, homeWhen, type Home } from '../trips/homes';
 import type { placesOf, Trip } from '../trips/model';
-import { norm } from '../trips/places';
+import { norm, type Place } from '../trips/places';
 import { ICONS } from './icons';
 import type { Proposal } from '../trips/detect';
-import { countryName, esc, MES, plural } from './text';
+import { countryName, esc, MES, num, plural } from './text';
 
 /** HTML de los paneles. Solo pinta: los clics se atienden en main.ts. */
 export type Tab = 'trips' | 'places' | 'homes';
@@ -90,7 +91,7 @@ export function summaryHtml(s: Summary) {
   if (!s) return `<div class="legend">${all.map(([m, n]) => `<span><i class="tr-${m}"></i>${n}</span>`).join('')}</div>`;
   const L = all.filter(([m]) => m !== 'other' && s.km[m] >= 0.5), max = Math.max(...L.map(([m]) => s.km[m]));
   return `<h3>${esc(s.label)}</h3><p>${plural(s.days, 'día con recorridos', 'días con recorridos')}</p><dl class="bars">${L.map(([m, n]) =>
-    `<dt>${n}</dt><dd><i class="tr-${m}" style="width:${Math.max(1, s.km[m] / max * 100).toFixed(1)}%"></i></dd><dd>${Math.round(s.km[m]).toLocaleString('es-ES')} km</dd>`).join('')}</dl>`;
+    `<dt>${n}</dt><dd><i class="tr-${m}" style="width:${Math.max(1, s.km[m] / max * 100).toFixed(1)}%"></i></dd><dd>${num(s.km[m])} km</dd>`).join('')}</dl>`;
 }
 
 export const importPanel = () => `
@@ -111,7 +112,16 @@ export const importPanel = () => `
 const PREVIEW = import.meta.glob<string>('../assets/themes/*.webp', { eager: true, import: 'default' });
 /** Cada tarjeta lleva `data-theme`, así que se pinta con los colores de su tema */
 export const themesPanel = (now: string) => `<div id="themes" role="group" aria-label="Tema">${Object.values(THEMES).map(t =>
-  `<button data-theme="${t.id}" aria-pressed="${t.id === now}"><img src="${PREVIEW[`../assets/themes/${t.id}.webp`]}" alt="" width="696" height="392"><span>${t.name}</span></button>`).join('')}</div>${credits()}`;
+  `<button data-theme="${t.id}" aria-pressed="${t.id === now}"><img src="${PREVIEW[`../assets/themes/${t.id}.webp`]}" alt="" width="696" height="392"><span>${t.name}<small>${t.about}</small></span></button>`).join('')}</div>${credits()}`;
+
+/** Buscar cualquier sitio del mundo y volar hasta él */
+export const findPanel = (trips: number) => `<input id="find" type="search" placeholder="Ciudad, provincia o país" aria-label="Buscar un lugar" autocomplete="off">
+  <div id="find-res"></div><p id="find-tip" class="gap">Busca cualquier sitio del mundo. La búsqueda se hace en este equipo.</p>
+  ${trips ? `<button class="wide" id="b-random">Llévame a un viaje al azar</button>` : ''}`;
+export const foundPlaces = (L: Place[], seen: ReturnType<typeof placesOf>) => L.map(p => {
+  const c = seen.find(x => x.cc === p.cc), n = p.k === 'country' ? c?.trips ?? 0 : p.k === 'city' ? c?.places.find(x => norm(x.name) === norm(p.name))?.years.length ?? 0 : 0;
+  return `<div class="trip"><button class="go" ${p.k === 'country' ? `data-country="${esc(p.cc)}"` : `data-at="${p.lat},${p.lng}"`} title="Ver en el mapa"><b>${esc(p.name)}</b><small>${esc(p.hint)}${n ? `<span>Has ido ${plural(n, 'vez', 'veces')}</span>` : ''}</small></button></div>`;
+}).join('') || '<p class="gap">No encuentro ese sitio. Prueba con otro nombre.</p>';
 
 const check = (id: string, on: boolean, name: string, more = '', off = false) =>
   `<label class="chk"><input type="checkbox" id="${id}" ${on ? 'checked' : ''} ${off ? 'disabled' : ''}><span>${name}${more && `<small>${more}</small>`}</span></label>`;
@@ -127,6 +137,7 @@ export const settingsPanel = (p: Prefs, calm: boolean, contrast: boolean, street
   ${check('p-visited', p.visited, 'Colorear los países y provincias visitados')}
   <h3>Cronos</h3>
   ${check('p-streets', streets, 'Recorridos por las calles', 'Descarga de OpenStreetMap las calles de las zonas por las que pasaste. Sus servidores ven esas zonas, de unos 2 km, pero no tus recorridos ni las fechas.')}
+  ${installHtml()}
   <h3>Teclado</h3>
-  <dl class="keys"><dt>V C N A</dt><dd>Viajes, Cronos, Añadir, Ajustes</dd><dt>Espacio</dt><dd>Reproducir o pausar</dd><dt>T</dt><dd>Cambiar de tema</dd><dt>U</dt><dd>Ver dónde estoy</dd><dt>G</dt><dd>Ver el globo entero</dd><dt>M</dt><dd>Cambiar entre globo y mapa plano</dd><dt>Esc</dt><dd>Cerrar el panel</dd></dl>
+  <dl class="keys"><dt>V C N A</dt><dd>Viajes, Cronos, Añadir, Ajustes</dd><dt>R B</dt><dd>Resumen, Buscar</dd><dt>F</dt><dd>Contemplar el globo a pantalla completa</dd><dt>Espacio</dt><dd>Reproducir o pausar</dd><dt>T</dt><dd>Cambiar de tema</dd><dt>U</dt><dd>Ver dónde estoy</dd><dt>G</dt><dd>Ver el globo entero</dd><dt>M</dt><dd>Cambiar entre globo y mapa plano</dd><dt>Esc</dt><dd>Cerrar el panel</dd></dl>
   <h3>Datos</h3><button id="b-wipe" class="danger">Borrar todos mis datos de este equipo</button>`;

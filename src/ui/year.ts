@@ -6,8 +6,8 @@ import { MODES, type Mode } from '../timeline/types';
 import { kmBetween } from '../trips/detect';
 import { homeAt, homePoint, type Home } from '../trips/homes';
 import type { Trip } from '../trips/model';
-import { WORLD } from '../trips/visited';
-import { countryName, esc, plural } from './text';
+import { loadWorld } from '../trips/visited';
+import { countryName, esc, num, plural } from './text';
 
 /** El resumen de un año: las cuentas, el panel y una imagen para compartir. Todo se calcula y se dibuja en el equipo. */
 export interface YearStats {
@@ -37,11 +37,27 @@ export async function withKm(s: YearStats): Promise<YearStats> {
   return { ...s, km, out: days, total: Object.values(km).reduce((a, b) => a + b, 0) };
 }
 
-const num = (n: number) => Math.round(n).toLocaleString('es-ES', { useGrouping: 'always' } as object);
 const list = new Intl.ListFormat('es', { type: 'conjunction' });
 const facts = (s: YearStats) => ([[s.trips, 'viaje', 'viajes'], [s.countries.length, 'país', 'países'], [s.places.length, 'lugar', 'lugares'], [s.days, 'día fuera', 'días fuera']] as [number, string, string][]).filter(([n]) => n);
 
-export function yearPanel(s: YearStats, years: number[], canShare: boolean) {
+/** Todos los años juntos */
+export function lifeStats(L: Trip[]) {
+  const places = new Set(L.flatMap(t => t.away).filter(e => e.k !== 'country').map(e => `${e.cc}|${e.name}`)), count = new Map<string, number>(), by = new Map<number, number>();
+  for (const t of L) { by.set(t.y, (by.get(t.y) ?? 0) + 1); for (const c of t.countries) count.set(c, (count.get(c) ?? 0) + 1); }
+  const top = [...count].sort((a, b) => b[1] - a[1]), busy = [...by].sort((a, b) => b[1] - a[1] || b[0] - a[0])[0];
+  return { trips: L.length, days: L.reduce((n, t) => n + t.days, 0), countries: count.size, places: places.size, top: top[0], busy };
+}
+function lifeHtml(L: Trip[]) {
+  if (!L.length) return '';
+  const s = lifeStats(L), rows: [string, string][] = [['Viajes', num(s.trips)], ['Países', num(s.countries)], ['Lugares', num(s.places)]];
+  if (s.days) rows.push(['Días fuera', num(s.days)]);
+  if (s.top?.[1] > 1) rows.push(['Tu país más repetido', `${countryName(s.top[0])}, ${s.top[1]} viajes`]);
+  if (s.busy?.[1] > 1) rows.push(['Tu año más viajero', `${s.busy[0]}, ${s.busy[1]} viajes`]);
+  return `<h3>En total</h3><dl class="facts">${rows.map(([a, b]) => `<dt>${esc(a)}</dt><dd>${esc(b)}</dd>`).join('')}</dl>`;
+}
+
+export function yearPanel(s: YearStats, years: number[], canShare: boolean, all: Trip[]) {
+  if (!years.length) return `<p>Aquí verás cada año de un vistazo: viajes, países, kilómetros y una imagen para compartir.</p><button class="wide pri" data-new="trip">Añadir viaje</button><button class="wide" data-open="import">Importar mis datos</button>`;
   const i = years.indexOf(s.y), go = (y: number | undefined, sign: string, label: string) => `<button class="icon" ${y ? `data-recap="${y}"` : 'disabled'} aria-label="${label}">${sign}</button>`;
   const rows = [
     s.fresh.length && ['Por primera vez', list.format(s.fresh.map(countryName))],
@@ -53,12 +69,8 @@ export function yearPanel(s: YearStats, years: number[], canShare: boolean) {
     <canvas id="recap" width="1080" height="1350" role="img" aria-label="Resumen de ${s.y}: ${esc(facts(s).map(([n, a, b]) => plural(n, a, b)).join(', '))}"></canvas>
     <div class="row"><button class="pri" id="b-recap-save">Guardar imagen</button>${canShare ? '<button id="b-recap-share">Compartir</button>' : ''}</div>
     ${rows.length ? `<dl class="facts">${rows.map(([a, b]) => `<dt>${esc(a)}</dt><dd>${esc(b)}</dd>`).join('')}</dl>` : ''}
-    <p class="gap">La imagen lleva los sitios a los que viajaste, pero no dónde vives ni tus recorridos.</p>`;
+    <p class="gap">La imagen lleva los sitios a los que viajaste, pero no dónde vives ni tus recorridos.</p>${lifeHtml(all)}`;
 }
-
-type World = GeoJSON.FeatureCollection<GeoJSON.MultiPolygon, { id: string; prov: 0 | 1 }>;
-let world: Promise<World> | null = null;
-const loadWorld = (): Promise<World> => world ??= fetch(WORLD).then(r => { if (!r.ok) throw new Error(String(r.status)); return r.json(); }).catch(e => { world = null; throw e; });
 
 /** Una sola vez, no por fotograma: por eso vale un lienzo 2D */
 export async function drawYear(c: HTMLCanvasElement, s: YearStats, theme: ThemeId) {
@@ -97,7 +109,7 @@ export async function drawYear(c: HTMLCanvasElement, s: YearStats, theme: ThemeI
     g.closePath();
   };
   g.save(); g.beginPath(); g.arc(X, Y, R, 0, 7); g.fillStyle = t.map.water; g.fill(); g.clip();
-  const been = new Set(s.countries), shape = (f: World['features'][number]) => {
+  const been = new Set(s.countries), shape = (f: (typeof W)['features'][number]) => {
     g.beginPath();
     for (const poly of f.geometry.coordinates) poly.forEach(trace);
   };

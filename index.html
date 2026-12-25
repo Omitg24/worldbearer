@@ -5,6 +5,8 @@
   <meta name="viewport" content="width=device-width,initial-scale=1">
   <meta name="description" content="Tus viajes y tu cronología de Google Maps en un globo, sin que salgan de tu equipo.">
   <meta name="theme-color" content="#0b0705">
+  <link rel="manifest" href="/manifest.webmanifest">
+  <link rel="apple-touch-icon" href="/icon/titan-192.png">
   <title>Worldbearer · Atlas</title>
   <link rel="icon" href="/icon/icon-titan-small.svg" type="image/svg+xml">
 </head>
@@ -17,7 +19,7 @@
   <div id="scenery-front" aria-hidden="true"></div>
   <div id="veil" aria-hidden="true"></div>
 
-  <header id="hud"><h1>Atlas</h1><div id="hud-stats"></div></header>
+  <header id="hud"><h1>Atlas</h1><p id="hud-theme"></p><div id="hud-stats"></div></header>
 
   <aside id="panel" aria-labelledby="panel-title" hidden>
     <header><h2 id="panel-title"></h2><button id="panel-close" class="icon" aria-label="Cerrar" data-icon="close"></button></header>
@@ -28,19 +30,28 @@
     <nav id="dock" aria-label="Secciones">
       <button data-panel="trips" title="Viajes (V)" data-icon="trips">Viajes</button>
       <button data-panel="cronos" title="Cronos (C)" data-icon="cronos">Cronos</button>
+      <button data-panel="year" title="Resumen (R)" data-icon="year">Resumen</button>
+      <button data-panel="find" title="Buscar un lugar (B)" data-icon="find">Buscar</button>
       <button data-panel="import" title="Añadir (N)" data-icon="add">Añadir</button>
+      <button id="b-zen" title="Solo el globo, a pantalla completa (F)" data-icon="zen">Contemplar</button>
       <button id="b-theme" data-panel="theme" title="Tema (T)" data-icon="theme">Tema</button>
       <button data-panel="settings" title="Ajustes (A)" data-icon="settings">Ajustes</button>
     </nav>
   </div>
 
   <div id="mapc" role="group" aria-label="Controles del mapa">
-    <button id="b-in" title="Acercar" aria-label="Acercar" data-icon="plus"></button>
-    <button id="b-out" title="Alejar" aria-label="Alejar" data-icon="minus"></button>
-    <button id="b-me" title="Dónde estoy (U)" aria-label="Dónde estoy" aria-pressed="false" data-icon="me"></button>
-    <button id="b-home" title="Ver el globo entero (G)" aria-label="Ver el globo entero" data-icon="globe"></button>
-    <button id="b-flat" title="Mapa plano (M)" aria-label="Mapa plano" aria-pressed="false" data-icon="flat"></button>
+    <div>
+      <button id="b-out" title="Alejar" aria-label="Alejar" data-icon="minus"></button>
+      <button id="b-in" title="Acercar" aria-label="Acercar" data-icon="plus"></button>
+    </div>
+    <div>
+      <button id="b-me" title="Dónde estoy (U)" aria-label="Dónde estoy" aria-pressed="false" data-icon="me"></button>
+      <button id="b-home" title="Ver el globo entero (G)" aria-label="Ver el globo entero" data-icon="globe"></button>
+      <button id="b-flat" title="Mapa plano (M)" aria-label="Mapa plano" aria-pressed="false" data-icon="flat"></button>
+    </div>
   </div>
+
+  <button id="b-unzen" class="icon" title="Volver (Esc)" aria-label="Volver" data-icon="close" hidden></button>
 
   <!-- en los viajes, Cronos dice dónde estás y qué día es -->
   <div id="caption" hidden><b></b><span></span></div>

@@ -19,7 +19,7 @@ function wholeFrame(): { r: number; y: number } {
   const p = framePadding();
   if (narrow()) {
     const h = innerHeight - p.bottom, r = Math.min(0.42 * h, 0.44 * innerWidth);
-    return { r, y: Math.min(innerHeight / 2, Math.max(h / 2, Math.min(h - r - 8, 160 * prefs.text + r))) }; // si cabe, por debajo del texto de la cabecera
+    return { r, y: Math.min(innerHeight / 2, Math.max(h / 2, Math.min(h - r - 8, 184 * prefs.text + r))) }; // si cabe, por debajo del texto de la cabecera
   }
   const h = innerHeight, r = Math.min(0.28 * h, 0.29 * (innerWidth - p.right));
   return { r, y: Math.min(h - 2.07 * r, h / 2) };
@@ -28,6 +28,7 @@ function wholeFrame(): { r: number; y: number } {
 /** `whole`: el encuadre para ver el globo entero, con sitio debajo para el escenario */
 export function framePadding(whole = false): { top: number; left: number; right: number; bottom: number } {
   if (whole) return { ...framePadding(), bottom: Math.round(innerHeight - 2 * wholeFrame().y) };
+  if (document.body.classList.contains('zen')) return { top: 0, left: 0, right: 0, bottom: 0 }; // a solas con el globo
   const k = prefs.text, open = !document.getElementById('panel')!.hidden;
   return narrow()
     ? { top: 0, left: 0, right: 0, bottom: open ? Math.round(innerHeight * 0.55 + 64 * k) : Math.round(130 * k) }

@@ -22,12 +22,13 @@ import { bindForm, editHome, editTrip, formHtml, formTitle } from './trips/form'
 import { homePoint, type Home } from './trips/homes';
 import { addPlaceLayers, initPlaceTooltip, setHomes, setPlaces } from './trips/layer';
 import { exportTrips, homes, importLegacy, placesOf, trips, type Trip } from './trips/model';
-import { norm } from './trips/places';
+import { loadPlaces, norm, searchPlaces } from './trips/places';
 import { accept, dismiss, forgetFound, foundTrips } from './trips/found';
 import type { Proposal } from './trips/detect';
-import { addVisitedLayers, initVisited, setVisited, showVisited } from './trips/visited';
+import { addVisitedLayers, countryBox, initVisited, setVisited, showVisited } from './trips/visited';
 import { canShare, drawYear, recapFile, withKm, yearPanel, yearStats } from './ui/year';
-import { cronosPanel, foundPanel, homesPanel, importPanel, placesPanel, settingsPanel, themesPanel, tripsPanel, type Tab } from './ui/panels';
+import { initInstall, install } from './ui/install';
+import { cronosPanel, findPanel, foundPanel, foundPlaces, homesPanel, importPanel, placesPanel, settingsPanel, themesPanel, tripsPanel, type Tab } from './ui/panels';
 import { esc, MES, plural } from './ui/text';
 import { ICONS } from './ui/icons';
 import { applyPrefs, highContrast, onSystemChange, prefs, reducedMotion, savePrefs, themed } from './ui/prefs';
@@ -116,6 +117,8 @@ $('#b-flat').onclick = () => setFlat(!flat);
 /** El icono de la pestaña acompaña al tema: el de piedra en los cálidos, el azul en los fríos */
 const WARM: ThemeId[] = ['titan', 'navigator', 'forge', 'dunes'];
 const setIcon = (id: ThemeId) => { $<HTMLLinkElement>('link[rel=icon]').href = `${import.meta.env.BASE_URL}icon/icon-${WARM.includes(id) ? 'titan' : 'holo'}-small.svg`; };
+/** Bajo el título, qué tema está puesto y de qué va */
+const nameTheme = (id: ThemeId) => { $('#hud-theme').innerHTML = `<b>${THEMES[id].name}</b> ${THEMES[id].about}`; };
 function applyTheme(id: ThemeId) {
   if (id === prefs.theme) return;
   prefs.theme = id; savePrefs();
@@ -124,7 +127,7 @@ function applyTheme(id: ThemeId) {
   pausePlayer(); // Cronos no debe llevarse la cámara a mitad de viaje
   voyage(map, id, () => {
     finishMorph();
-    document.body.dataset.theme = id; setIcon(id);
+    document.body.dataset.theme = id; setIcon(id); nameTheme(id);
     map.setStyle(buildStyle(themed(id), flat));   // style.load vuelve a añadir las capas de la cronología
     setScenery(THEMES[id], flat);
   });
@@ -139,7 +142,7 @@ for (const ev of ['pointerover', 'focusin'] as const) $('#panel-body').addEventL
 // tocar el mapa, o pedirle algo, termina el viaje en el acto; abrir y cerrar paneles, no
 for (const ev of ['pointerdown', 'wheel'] as const) window.addEventListener(ev, e => { if ((e.target as Element).closest?.('#map,#mapc,#player' + (ev === 'wheel' ? '' : ',#themes'))) finishVoyage(); }, { capture: true, passive: true });
 window.addEventListener('keydown', e => { if (/^([gmu +-]|Arrow.*)$/i.test(e.key)) finishVoyage(); }, true);
-document.body.dataset.theme = prefs.theme; setIcon(prefs.theme);
+document.body.dataset.theme = prefs.theme; setIcon(prefs.theme); nameTheme(prefs.theme);
 setScenery(THEMES[prefs.theme]);
 
 /** Cambios que afectan a los colores o las letras del mapa: se rehace el estilo sin mover nada */
@@ -153,14 +156,14 @@ onSystemChange(() => { const was = document.body.classList.contains('contrast');
 initSpin(map, () => prefs.rotate && !reducedMotion() && !voyaging() && $('#player').hidden && !document.body.classList.contains('picking'));
 
 /* ---------- paneles ---------- */
-type PanelId = 'edit' | 'found' | 'year' | 'trips' | 'cronos' | 'import' | 'theme' | 'settings';
+type PanelId = 'edit' | 'found' | 'year' | 'find' | 'trips' | 'cronos' | 'import' | 'theme' | 'settings';
 let open: PanelId | null = null;
-const TITLES: Record<PanelId, string> = { edit: '', found: 'Viajes encontrados', year: 'Resumen', trips: 'Viajes', cronos: 'Cronos', import: 'Añadir', theme: 'Tema', settings: 'Ajustes' };
+const TITLES: Record<PanelId, string> = { edit: '', found: 'Viajes encontrados', year: 'Resumen', find: 'Buscar', trips: 'Viajes', cronos: 'Cronos', import: 'Añadir', theme: 'Tema', settings: 'Ajustes' };
 
 async function setPanel(id: PanelId | null) {
   const moved = !open !== !id;
   open = id;
-  for (const b of document.querySelectorAll<HTMLElement>('#dock [data-panel]')) b.setAttribute('aria-pressed', String(b.dataset.panel === (id === 'edit' || id === 'found' || id === 'year' ? 'trips' : id)));
+  for (const b of document.querySelectorAll<HTMLElement>('#dock [data-panel]')) b.setAttribute('aria-pressed', String(b.dataset.panel === (id === 'edit' || id === 'found' ? 'trips' : id)));
   document.body.classList.toggle('has-panel', !!id);
   $('#panel').hidden = !id;
   if (moved) reframe(map);
@@ -169,11 +172,27 @@ async function setPanel(id: PanelId | null) {
   const html = await RENDER[id]();
   if (open !== id) return; // pudo cambiarse de panel mientras cargaba
   $('#panel-body').innerHTML = html;
+  if (id === 'find') { $('#find').focus(); loadPlaces().catch(() => { /* se avisa al buscar */ }); }
   if (id === 'trips' && tab === 'trips') void offerFound();
-  if (id === 'year') drawYear($<HTMLCanvasElement>('#recap'), recap, prefs.theme).catch(() => toast('No se pudo dibujar el resumen'));
+  if (id === 'year' && $('#recap')) drawYear($<HTMLCanvasElement>('#recap'), recap, prefs.theme).catch(() => toast('No se pudo dibujar el resumen'));
   if (id === 'edit') bindForm(map, toast, (saved, kind) => { if (saved) { keepData(); hud(); if (kind === 'home') forgetFound(); } tab = kind === 'home' ? 'homes' : 'trips'; setPanel('trips'); });
 }
 const togglePanel = (id: PanelId) => setPanel(open === id ? null : id);
+
+/** A solas con el globo: sin nada alrededor y, si se puede, a pantalla completa */
+function setZen(on: boolean) {
+  if (on === document.body.classList.contains('zen')) return;
+  if (on) void setPanel(null);
+  document.body.classList.toggle('zen', on); $('#b-unzen').hidden = !on;
+  if (on) document.documentElement.requestFullscreen?.().catch(() => { /* sin permiso, se queda en la ventana */ });
+  else if (document.fullscreenElement) void document.exitFullscreen();
+  if (on) $('#b-unzen').focus({ focusVisible: false } as FocusOptions); else $('#b-zen').focus({ focusVisible: false } as FocusOptions);
+  reframe(map);
+}
+$('#b-zen').onclick = () => setZen(true);
+$('#b-unzen').onclick = () => setZen(false);
+document.addEventListener('fullscreenchange', () => { if (!document.fullscreenElement) setZen(false); }); // Esc sale de las dos cosas a la vez
+initInstall(() => { if (open === 'settings') void setPanel('settings'); });
 
 document.querySelectorAll<HTMLElement>('#dock [data-panel]').forEach(b => b.onclick = () => togglePanel(b.dataset.panel as PanelId));
 $('#panel-close').onclick = () => setPanel(null);
@@ -182,9 +201,10 @@ window.addEventListener('keydown', (e: KeyboardEvent) => {
   if (e.target instanceof Element && e.target.closest('input:not([type=checkbox]):not([type=range]),select,textarea')) return;
   const onControl = e.target instanceof Element && e.target.closest('button,input,label'); // ahí el espacio ya hace algo
   if (e.key === ' ' && !onControl) { e.preventDefault(); togglePlay(); return; }
+  if (document.body.classList.contains('zen')) { if (/^(f|escape)$/i.test(e.key)) setZen(false); if (!/^[gm]$/i.test(e.key)) return; } // sin columna no se abren paneles
   const act = ({
     v: () => togglePanel('trips'), c: () => togglePanel('cronos'), n: () => togglePanel('import'), i: () => togglePanel('import'), a: () => togglePanel('settings'),
-    g: home, u: findMe, m: () => setFlat(!flat), t: () => togglePanel('theme'), escape: () => setPanel(null),
+    g: home, u: findMe, m: () => setFlat(!flat), t: () => togglePanel('theme'), r: () => togglePanel('year'), b: () => { void togglePanel('find'); }, f: () => setZen(true), escape: () => setPanel(null),
   } as Record<string, () => void>)[e.key.toLowerCase()];
   act?.();
 });
@@ -208,18 +228,29 @@ const RENDER: Record<PanelId, () => Promise<string>> = {
   year: async () => {
     const [L, H, idx] = await Promise.all([trips(), homes(), loadIndex()]);
     const years = [...new Set([...L.map(t => t.y), ...Object.keys(idx?.months ?? {}).map(k => +k.slice(0, 4))])].sort((a, b) => b - a);
+    if (!years.includes(recapYear)) recapYear = L.find(t => years.includes(t.y))?.y ?? years[0] ?? 0;
     recap = await withKm(yearStats(recapYear, L, H));
-    return yearPanel(recap, years, canShare());
+    return yearPanel(recap, years, canShare(), L);
   },
   trips: async () => {
     [tripList, homeList] = await Promise.all([trips(), homes()]);
     return tab === 'trips' ? tripsPanel(tripList) : tab === 'places' ? placesPanel(placesOf(tripList)) : homesPanel(homeList);
   },
   cronos: async () => { const [idx, H] = await Promise.all([loadIndex(), homes()]), p = shownPeriod(); return cronosPanel(idx, p.key, p.summary, H); },
+  find: async () => { tripList = await trips(); return findPanel(tripList.length); },
   import: async () => importPanel(),
   theme: async () => { if (!reducedMotion()) warmSky(); return themesPanel(prefs.theme); },
   settings: async () => settingsPanel(prefs, reducedMotion(), highContrast(), streetsOn()),
 };
+
+/** Lleva la cámara a un viaje; false si no tiene ningún sitio con coordenadas */
+function goTrip(t: Trip) {
+  const at = t.away.filter(x => x.lat != null && x.lng != null);
+  if (!at.length) return false;
+  const xs = at.map(x => x.lng!), ys = at.map(x => x.lat!);
+  closePlayer(map); hold(); flyToBounds(map, [[Math.min(...xs), Math.min(...ys)], [Math.max(...xs), Math.max(...ys)]], 9);
+  return true;
+}
 
 document.addEventListener('cronos-changed', () => { if (open === 'cronos') setPanel('cronos'); });
 $('#panel-body').addEventListener('click', async e => {
@@ -248,6 +279,18 @@ $('#panel-body').addEventListener('click', async e => {
     if (!p) { toast('Esa casa no tiene un punto en el mapa: edítala y vuelve a elegir el sitio'); return; }
     closePlayer(map); hold(); flyToBounds(map, [[p.lng, p.lat], [p.lng, p.lat]], 8); return;
   }
+  if (d.country) {
+    const box = await countryBox(d.country).catch(() => undefined);
+    if (!box) { toast('Ese país no está en el mapa'); return; }
+    closePlayer(map); hold(); flyToBounds(map, box, 7); return;
+  }
+  if (b.id === 'b-random') {
+    const L = tripList.filter(t => t.away.some(x => x.lat != null)), t = L[Math.floor(Math.random() * L.length)];
+    if (!t || !goTrip(t)) toast('Ningún viaje tiene lugares con coordenadas');
+    else toast([t.places.slice(0, 3).join(', '), [MES[t.m], t.y].filter(Boolean).join(' de ')].filter(Boolean).join(', '));
+    return;
+  }
+  if (b.id === 'b-install') { if (await install()) toast('Worldbearer ya está instalada'); if (open === 'settings') void setPanel('settings'); return; }
   if (d.month || d.year) {
     const [y, m] = (d.month || d.year + '-01').split('-').map(Number), from = Date.UTC(y, m - 1, 1) / 6e4, to = (d.month ? Date.UTC(y, m, 1) : Date.UTC(y + 1, 0, 1)) / 6e4 - 1;
     const n = await showPeriod(map, from, to, d.month ? `${MES[m]} de ${y}` : String(y), d.month || d.year);
@@ -256,11 +299,7 @@ $('#panel-body').addEventListener('click', async e => {
     return;
   }
   if (d.go) {
-    const at = tripList[+d.go].away.filter(x => x.lat != null && x.lng != null);
-    if (!at.length) { toast('Ese viaje no tiene ningún lugar con coordenadas'); return; }
-    closePlayer(map);
-    const xs = at.map(x => x.lng!), ys = at.map(x => x.lat!);
-    hold(); flyToBounds(map, [[Math.min(...xs), Math.min(...ys)], [Math.max(...xs), Math.max(...ys)]], 9);
+    if (!goTrip(tripList[+d.go])) toast('Ese viaje no tiene ningún lugar con coordenadas');
     return;
   }
   if (d.tl) {
@@ -288,6 +327,16 @@ $('#panel-body').addEventListener('input', e => {
   for (const h of document.querySelectorAll<HTMLElement>('#panel-body > h3')) h.hidden = !seen.has(h.dataset.g!);
   $('#no-match').hidden = seen.size > 0;
 });
+$('#panel-body').addEventListener('input', async e => {
+  const i = e.target as HTMLInputElement; if (i.id !== 'find') return;
+  const q = i.value, box = $('#find-res');
+  $('#find-tip').hidden = q.trim().length > 1;
+  const rows = await loadPlaces().catch(() => null);
+  if (!box.isConnected || i.value !== q) return; // se ha seguido escribiendo
+  box.innerHTML = q.trim().length < 2 ? '' : rows ? foundPlaces(searchPlaces(rows, q, 12).filter(p => p.k === 'country' || p.lat != null), placesOf(tripList)) : '<p class="gap">No se pudo cargar la lista de lugares.</p>';
+});
+// Intro va al primero
+$('#panel-body').addEventListener('keydown', e => { if (e.key === 'Enter' && (e.target as Element).id === 'find') document.querySelector<HTMLButtonElement>('#find-res button')?.click(); });
 $('#panel-body').addEventListener('change', async e => {
   const i = e.target as HTMLInputElement;
   if (i.id === 'p-visited') { prefs.visited = i.checked; savePrefs(); showVisited(map, undefined, prefs.visited); }

@@ -13,6 +13,16 @@ import { province } from './provinces';
  *  - visited-edge  el borde de las provincias
  */
 export const WORLD = new URL('paises.json', document.baseURI).href;
+type World = GeoJSON.FeatureCollection<GeoJSON.MultiPolygon, { id: string; prov: 0 | 1 }>;
+let world: Promise<World> | null = null;
+export const loadWorld = (): Promise<World> => world ??= fetch(WORLD).then(r => { if (!r.ok) throw new Error(String(r.status)); return r.json(); }).catch(e => { world = null; throw e; });
+/** Dónde cae un país: la caja de su trozo más grande, sin contar islas ni territorios lejanos */
+export async function countryBox(cc: string): Promise<[[number, number], [number, number]] | undefined> {
+  const shape = (await loadWorld()).features.find(f => f.properties.id === cc)?.geometry.coordinates;
+  const boxes = shape?.map(([ring]) => { const x = ring.map(p => p[0]), y = ring.map(p => p[1]); return [Math.min(...x), Math.min(...y), Math.max(...x), Math.max(...y)]; });
+  const b = boxes?.sort((a, c) => (c[2] - c[0]) * (c[3] - c[1]) - (a[2] - a[0]) * (a[3] - a[1]))[0];
+  return b && [[b[0], b[1]], [b[2], b[3]]];
+}
 interface Seen { trips: number; years: number[]; lived: boolean; v: number }
 const shown = { seen: new Map<string, Seen>(), on: true, wanted: true };
 const LAYERS = ['visited-near', 'visited-far', 'visited-edge'];
