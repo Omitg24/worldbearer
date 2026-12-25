@@ -1,104 +1,128 @@
-<p align="center"><img src="public/icon/holo-512.png" width="120" alt=""></p>
+<div align="center">
 
-<h1 align="center">Worldbearer</h1>
-<p align="center"><i>Carry your world. Relive your time.</i></p>
+<img src="public/icon/titan-192.png" width="104" alt="">
 
-Worldbearer turns your travels and your **Google Maps Timeline** into a living globe: every trip you have made, every route you have walked or driven, replayed on a map that zooms smoothly from the whole planet down to your street.
+# Worldbearer
 
-![Atlas: visited places glowing on the hologram globe](docs/img/atlas.png)
-![Titan: a bronze Atlas holding the globe](docs/img/titan.png)
-![Cronos: a month being replayed, with its ribbon of trips by transport mode](docs/img/cronos.png)
+**Carry your world. Relive your time.**
 
-<sub>Screenshots use made-up data.</sub>
+Your travels and your Google Maps Timeline on a living globe, entirely on your own computer.
 
-Inside the app the globe is called **Atlas**, after the titan who holds up the world, and the timeline player is called **Cronos**, after the titan of time.
+[![CI](https://github.com/Omitg24/worldbearer/actions/workflows/ci.yml/badge.svg)](https://github.com/Omitg24/worldbearer/actions/workflows/ci.yml)
+[![License: MIT](https://img.shields.io/badge/license-MIT-c9963f)](LICENSE)
 
-> 🇪🇸 Documentación del proyecto en español en [`docs/`](docs/). El código y la interfaz están en español.
+[Features](#features) · [Install](#install) · [Bring your data](#bring-your-data) · [Privacy](#privacy) · [Development](#development) · [Documentación en español](docs/)
+
+<img src="docs/img/titan.png" alt="The Titan theme: a bronze Atlas holding a globe carved in stone, with the visited countries lit up">
+
+</div>
+
+Inside the app the globe is called **Atlas**, after the titan who holds up the world, and the timeline player **Cronos**, after the titan of time. The interface is in Spanish.
 
 ## Features
 
-- **Globe and flat map** rendered on the GPU with [MapLibre GL](https://maplibre.org/): smooth zoom from space to street level, and the globe unrolls into a world map when you switch.
-- **Trips, places and homes.** Add and edit trips with an offline place search, browse every place by country, and record where you have lived, so daily life does not count as travel. Export it all to a single JSON file.
-- **Streets everywhere, automatically.** Vector tiles from [OpenFreeMap](https://openfreemap.org/) cover the whole planet. Travel to Zürich, import your new timeline, and Zürich's streets are just there.
-- **Cronos**: pick a month or a year and replay it. The camera follows you and adapts its zoom to how you moved: on foot, by car, train or plane. Idle time is compressed, so a night at the hotel does not take forever.
-- **Search and look back.** Find any place, country or trip you have been to, and get a recap of each year with an image to share. One button hides everything but the globe.
-- **Accessibility settings**: larger text, reduced motion, higher contrast and colour-blind-friendly transport colours.
-- **Themes**, one click away in the toolbar:
-  - **Hologram**: a cyan holographic globe on a glowing base.
-  - **Titan**: a bronze Atlas in 3D, kneeling under a world carved in stone. This is the default.
-  - **Space**: the real Earth seen from a satellite, a black hole in the distance, and a plain dark map up close.
-  - **Navigator, Forge, Ukiyo-e, Aurora and Dunes**: a ship's cabin, a basalt cave, a woodblock print, a polar night and an endless desert.
-- **Private by design.** Your timeline is processed **on your own computer** (Web Worker + IndexedDB). Nothing is uploaded anywhere. There is no account and no server.
-- **Install it or just open it.** Run it in any browser, install it from there as an app that also opens offline (street maps still need a connection), or build the desktop app with [Tauri](https://tauri.app/).
+**See where you have been**
 
-## Quick start
+- One map from space to street level, drawn on the GPU, that unrolls from globe to flat map.
+- Trips, places and homes, with an offline search of cities around the world. Visited countries light up.
+- A recap of every year, with an image to share.
+
+**Relive it**
+
+- Pick a month or a year and Cronos replays it. The camera follows you and adapts to how you moved: on foot, by car, train or plane.
+- Days at home fly by and trips take their time.
+- It finds trips in your timeline that you never wrote down, and can snap your routes to real streets.
+
+**Make it yours**
+
+- Eight themes with their own scenery, from a Greek hall to a black hole, a ship's cabin or a woodblock print.
+- Larger text, higher contrast, reduced motion and colour-blind-friendly colours.
+
+<table>
+  <tr>
+    <td width="50%"><img src="docs/img/cronos.png" alt="Cronos replaying a month, with a ribbon of trips coloured by means of transport"></td>
+    <td width="50%"><img src="docs/img/atlas.png" alt="The Hologram theme: a cyan globe over a glowing base"></td>
+  </tr>
+  <tr>
+    <td align="center"><sub>Cronos, replaying a month</sub></td>
+    <td align="center"><sub>The Hologram theme</sub></td>
+  </tr>
+</table>
+
+<sub>Every screenshot uses made-up data.</sub>
+
+## Install
+
+There is no public release yet, so for now you run it from the source code. You need [Node.js](https://nodejs.org/) 22.12 or later:
 
 ```bash
+git clone https://github.com/Omitg24/worldbearer.git
+cd worldbearer
 npm install
 npm run dev          # http://localhost:1420
 ```
 
-Then drag your `Timeline.json` / `Cronología.json` onto the window, or use **Añadir**.
-
-Everything you import stays in that browser (or in the desktop app) and is there next time. While developing you can also drop `atlas-viajes.json` and `Cronología.json` into `private/` (ignored by git): any browser that starts empty loads them by itself.
-
-**How to get your timeline:** on your phone, open Google Maps → your profile → Your Timeline → ⋮ → Location & privacy settings → **Export Timeline data**. The iOS export and the old Google Takeout `Records.json` are supported too.
-
-### Tests
+To get a desktop app, install [Rust](https://rustup.rs/) and the [Tauri prerequisites](https://v2.tauri.app/start/prerequisites/) and build it:
 
 ```bash
-npm test                          # unit tests (Vitest)
-npx playwright install chromium   # once
-npm run test:e2e                  # browser tests (Playwright), no network needed
+npm run tauri build  # installers in src-tauri/target/release/bundle/
 ```
 
-### Desktop app
+The installers are not signed, so your system will warn you the first time.
 
-Requires [Rust](https://rustup.rs/) and the [Tauri prerequisites](https://v2.tauri.app/start/prerequisites/) for your OS.
+`npm run build` creates a static site in `dist/` that works on any host. Opened from there, browsers can install it as an app that also starts offline; street maps still need a connection.
+
+## Bring your data
+
+1. On your phone, open Google Maps, tap your picture and choose **Your Timeline**.
+2. Open the ⋮ menu, then **Location & privacy settings**, and tap **Export Timeline data**.
+3. Send the file to your computer and drop it on the Worldbearer window.
+
+Android and iOS exports work, and so does the old `Records.json` from Google Takeout. Importing again adds the new months without losing the old ones. No timeline? Add your trips by hand.
+
+## Privacy
+
+There is no server and no account. Your timeline is read, stored and drawn on your computer, and you can export or erase it whenever you want. Only two things go out to the internet:
+
+| What | Where | What they can see |
+|---|---|---|
+| Map tiles | [OpenFreeMap](https://openfreemap.org/) | The area of the map you are looking at |
+| Streets, only if you turn on "Por las calles" | [Overpass](https://overpass-api.de/) and mirrors | Squares of about 2 km along your routes, never the routes or their dates |
+
+## Development
 
 ```bash
-npm run tauri dev     # desktop window with hot reload
-npm run tauri build   # installer in src-tauri/target/release/bundle/
+npm run check        # personal data, types and unit tests: run it before every commit
+npm run test:e2e     # browser tests, no network needed (first: npx playwright install chromium)
+npm run tauri dev    # desktop window with hot reload
 ```
 
-Installers are not signed, so your system will warn you the first time. Pushing a `v*` tag builds them for Windows, macOS and Linux and leaves them in a draft release.
-
-### Web version
-
-`npm run build` creates a static site in `dist/` that works on any host, even in a subfolder. On a public repository with Pages set to "GitHub Actions", every push to `main` publishes it.
-
-## Project layout
+Built with [MapLibre GL](https://maplibre.org/), TypeScript, Vite and [Tauri](https://tauri.app/), with no UI framework. Each folder in `src/` only uses the ones at its level or below, and a test enforces it:
 
 ```
 src/
-  main.ts              app shell: panels, import, settings
-  map/                 map style, themes, scenery (hologram base, titan), globe-to-map animation
-  timeline/            timeline import (worker), data model, Cronos player, map layers
-  trips/               trips, places and homes: model, form, offline place search
-  osm/                 on-demand street graph from Overpass, for snapping routes to roads
-  store/               IndexedDB storage, backup export/import
-src-tauri/             desktop wrapper
-tests/                 unit tests (Vitest) and browser tests (Playwright)
-legacy/                the original single-file prototype and its data pipeline (reference)
-docs/                  architecture, data formats, map, themes, roadmap (Spanish)
+  main.ts                    creates every piece and connects them
+  panels/                    one file per section of the side panel
+  app/                       panel host, map setup, theme switching, import, shortcuts
+  trips/  timeline/  osm/    data and logic: trips, timeline, streets
+  map/                       drawing: styles, camera, themes, 3D scenery
+  ui/  store/                basics: text, icons, settings, IndexedDB
 ```
 
-## Data sources and attribution
+GitHub Actions checks every code change, scans for personal data, publishes the website once CI passes (public repositories only) and turns a version tag into draft installers for Windows, macOS and Linux.
 
-- Map tiles: © [OpenFreeMap](https://openfreemap.org/) · © [OpenMapTiles](https://openmaptiles.org/) · © [OpenStreetMap contributors](https://www.openstreetmap.org/copyright) (ODbL).
-- Street graph for route snapping: [Overpass API](https://overpass-api.de/) (OpenStreetMap data). Please respect its [usage policy](https://dev.overpass-api.de/overpass-doc/en/preface/commons.html): requests are queued and cached locally.
-- Place search: [GeoNames](https://www.geonames.org/) (CC BY 4.0).
-- Titan theme: [*Atlas holding the Earth*](https://sketchfab.com/3d-models/atlas-holding-the-earth-32002a1de62b4b3face6dd55043b6cf6) by Wabbaboy (CC BY 4.0) and Natural Earth data (public domain). Space theme: NASA's *Blue Marble* (public domain). Details in [`CREDITOS.md`](CREDITOS.md).
-- Other 3D models: [Poly Haven](https://polyhaven.com/) (CC0) and several Sketchfab authors (CC BY 4.0), listed one by one in [`CREDITOS.md`](CREDITOS.md) and in the app's theme panel.
+| Read more (in Spanish) | |
+|---|---|
+| [Architecture](docs/ARQUITECTURA.md) | Layers, data flow, performance rules, automation |
+| [Data](docs/DATOS.md) | Google formats, storage, backups |
+| [Map](docs/MAPA.md) | Tiles, Overpass and route matching |
+| [Themes](docs/TEMAS.md) | Interface and how to add a theme |
+| [Roadmap](docs/HOJA-DE-RUTA.md) | What is done and what comes next |
 
-## Free, for everyone
+Never commit a real timeline, not even in a test: use made-up data.
 
-Worldbearer is free software: use it, clone it, build your own desktop app from it. It may accept voluntary donations in the future, never in exchange for features. Third-party models and data keep their own licenses, so keep the credits. Two models in the Dunes theme are fan-made versions of a film design: replace them before earning money with it (see [`CREDITOS.md`](CREDITOS.md)).
+## Credits and license
 
-## Status
+The code is [MIT](LICENSE) © 2026 Omar Teixeira: use it, change it, share it. Maps, data and 3D models belong to their authors and keep their own licenses, listed in [CREDITOS.md](CREDITOS.md). The bronze Atlas is [*Atlas holding the Earth*](https://sketchfab.com/3d-models/atlas-holding-the-earth-32002a1de62b4b3face6dd55043b6cf6) by Wabbaboy (CC BY 4.0), and the map is © [OpenMapTiles](https://openmaptiles.org/) and [OpenStreetMap contributors](https://www.openstreetmap.org/copyright).
 
-Early stage. The original prototype (in `legacy/`) has many more features that are being ported: see [`docs/HOJA-DE-RUTA.md`](docs/HOJA-DE-RUTA.md).
-
-## License
-
-[MIT](LICENSE) © 2026 Omar Teixeira. Third-party images and data keep their own licenses: see [`CREDITOS.md`](CREDITOS.md).
+Two models in the Dunes theme are fan-made versions of a film design: replace them before making money with a copy of this app.

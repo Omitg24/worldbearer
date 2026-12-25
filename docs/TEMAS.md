@@ -96,7 +96,7 @@ Hubo un tema Neón (ciudad futurista): Omar lo descartó porque no le convencía
 Dunas es un homenaje a la ciencia ficción del desierto. El gusano y los ornitópteros son modelos de la comunidad (Omar los prefirió a los propios, que quedaban pobres); en la interfaz, ni nombres ni logotipos de ninguna saga. Los adornos del globo están en `decor.ts` y solo se ven de lejos.
 
 ## Icono
-En `public/icon/`, una pareja por tema (`holo` y `titan`): la normal y la `-small`, simplificada para 64 px o menos. La pestaña usa la pequeña: `titan` en los temas cálidos y `holo` en los demás (`setIcon` en `main.ts`). La app de escritorio lleva la del holograma: `npx tauri icon <PNG de 1024 px> -o src-tauri/icons` con la normal, y luego la pequeña en `32x32.png`, `64x64.png` y los tamaños pequeños de `icon.ico`.
+En `public/icon/`, una pareja por tema (`holo` y `titan`): la normal y la `-small`, simplificada para 64 px o menos. La pestaña usa la pequeña: `titan` en los temas cálidos y `holo` en los demás (`setIcon` en `app/look.ts`). La app de escritorio lleva la del holograma: `npx tauri icon <PNG de 1024 px> -o src-tauri/icons` con la normal, y luego la pequeña en `32x32.png`, `64x64.png` y los tamaños pequeños de `icon.ico`.
 
 ## Cambio de tema
 
@@ -110,7 +110,7 @@ Es un viaje a otro mundo (`voyage.ts`). El de ahora se aleja entre estrellas has
 - *Degradados de CSS con muchas paradas*: el navegador compila uno a medida la primera vez que asoma. El halo y la luz del globo se pintan en una imagen (`light` en `scenery.ts`), y el resplandor de Holograma, en el sombreador de su fondo.
 - *Tramos sin nada que ver*: las estrellas no se paran nunca, y el globo nuevo crece desde el primer momento.
 
-**Se adelanta trabajo.** Al abrir el panel Tema se compila el cielo del viaje (`warmSky`), y al apuntar a una tarjeta se prepara ese tema (`main.ts`): al pulsarla, casi siempre está listo.
+**Se adelanta trabajo.** Al abrir el panel Tema se compila el cielo del viaje (`warmSky`), y al apuntar a una tarjeta se prepara ese tema (`app/look.ts`): al pulsarla, casi siempre está listo.
 
 Se mide con las cachés frías, que es como lo ve quien llega: con todo ya compilado no se nota nada.
 

@@ -32,7 +32,24 @@ Con MapLibre:
                  └────────────────────────────────────────────────────────────────┘
 ```
 
+### Capas
+Cada carpeta usa solo las de su altura o las de más abajo, y lo comprueba `tests/unit/architecture.test.ts` (también que no haya dependencias en círculo):
+
+| Capa | Qué hace |
+|---|---|
+| `main.ts` | Arranca: crea cada pieza y le da lo que necesita de las demás. Nada más |
+| `panels/` | Una sección del panel por archivo: su HTML y lo que hacen sus botones. No se conocen entre sí |
+| `app/` | Lo que rodea a las secciones: panel y columna (`shell.ts`), mapa (`map.ts`), aspecto (`look.ts`), botones del mapa (`controls.ts`), importar (`importer.ts`), atajos (`shortcuts.ts`), contemplar (`zen.ts`), cabecera (`hud.ts`) |
+| `trips/`, `timeline/`, `osm/` | Los datos y su lógica: viajes, cronología y calles |
+| `map/` | Dibujar: estilos, cámara, temas y escenarios |
+| `ui/`, `store/` | Lo básico: textos, iconos, ajustes, avisos; IndexedDB |
+
+**Añadir una sección**: un archivo en `panels/` que devuelva un `Panel` (contrato en `app/shell.ts`: título, `render` y lo que hace cada botón), registrarlo en `main.ts`, añadir su nombre a `PanelId` y ponerle un botón en `index.html`. Las demás no se tocan. Los botones se atienden por su atributo `data-…`, así que cualquiera puede llevar a otra sección (`data-open="cronos"`, `data-recap="2025"`).
+
+**Lo que una pieza necesita se le pasa** al crearla, en vez de buscarlo: `createLook(map, isFlat, leaving)`, `createStreetsBox(host)`. Así `streets-box.ts` no sabe nada del reproductor, ni el importador de la cabecera.
+
 ### Mapa (`src/map/`)
+- `framing.ts` calcula dónde y a qué tamaño cabe el mundo; `camera.ts` mueve la cámara hasta ahí.
 - `style.ts` genera un estilo MapLibre completo a partir de un tema: capas de agua, fronteras, carreteras, etiquetas… sobre el esquema de OpenMapTiles. Proyección `globe` (MapLibre 5): el mismo mapa es globo de lejos y se aplana solo al acercarte.
 - `themes.ts`: colores por tema (mapa, atmósfera, cronología) y qué escenario lleva.
 - `voyage.ts`: el viaje al cambiar de tema. Mueve una *pose* (tamaño y sitio del globo en pantalla) que siguen el lienzo del mapa, el escenario y la figura, sin que MapLibre vuelva a dibujar. `sky.ts` (estrellas y proyector) y `hall.ts` (la sala de Titán) solo existen mientras dura; la sala, además, es el fondo de Titán.
@@ -40,7 +57,7 @@ Con MapLibre:
 - `morph.ts`: desenrolla el globo en mapamundi. Conduce la mezcla de proyecciones que MapLibre ya hace en la GPU; usa una parte interna de la librería (si cambia, el paso es instantáneo).
 - `scenery.ts`: el escenario va **detrás** del mapa, salvo el Atlas en 3D (`statue.ts`), que se dibuja delante con la misma cámara y se recorta contra el globo (el cielo del estilo es transparente) y se coloca según el radio del globo en pantalla (`globeRadius`). Se desvanece al acercarse.
 
-Cambiar de tema = `map.setStyle(...)`. Al recargarse el estilo, `style.load` vuelve a añadir las capas de la cronología con lo que hubiera dibujado (ver `main.ts` y `layers.ts`).
+Cambiar de tema = `map.setStyle(...)`. Al recargarse el estilo, `style.load` vuelve a añadir las capas de la cronología con lo que hubiera dibujado (ver `app/map.ts` y `layers.ts`).
 
 ### Cronología (`src/timeline/`)
 - `parse.ts` convierte el archivo en documentos mensuales compactos (formato en `DATOS.md`); `import.worker.ts` lo ejecuta en un Web Worker.
@@ -57,7 +74,7 @@ Modelo igual al del prototipo (entradas que comparten `trip`). `model.ts` agrupa
 
 **Países y provincias** (`visited.ts`): contornos en `public/paises.json` e intensidad por `feature-state`. De cerca van bajo el agua del mapa, que recorta la costa; de lejos, sobre el globo de satélite o de piedra. Cronos los apaga mientras enseña un periodo.
 
-**Resumen del año** (`ui/year.ts`): cuentas de los viajes y de la cronología, e imagen de 1080 × 1350 dibujada una vez en un lienzo 2D. No lleva dónde vives ni recorridos. `lifeStats` cuenta todos los años juntos.
+**Resumen del año**: las cuentas en `trips/year.ts`, la sección en `panels/year.ts` y la imagen de 1080 × 1350, dibujada una vez en un lienzo 2D, en `panels/year-image.ts`. No lleva dónde vives ni recorridos. `lifeStats` cuenta todos los años juntos.
 
 ### Calles para la reconstrucción (`src/osm/`)
 `overpass.ts` pide a Overpass las vías de celdas de 0,02° y las guarda en IndexedDB. Cola de una petición a la vez, reintentos y varios servidores. `match.ts` coloca los recorridos sobre ellas y `streets.worker.ts` lo ejecuta por meses, a petición de `timeline/streets.ts` (`MAPA.md`). `data.ts` cambia los tramos al leerlos: mismos tramos y horas, así que el ritmo y los rótulos no se enteran.
@@ -68,15 +85,21 @@ IndexedDB con almacenes `months`, `meta`, `trips`, `osm`, `routes`. Copia de seg
 ## Escritorio (`src-tauri/`)
 Tauri 2 abre `dist/` en una ventana nativa. La CSP de `tauri.conf.json` solo deja salir a OpenFreeMap y a los servidores de Overpass. Los enlaces se abren en el navegador del sistema (`tauri-plugin-opener`). `npm run tauri build` deja los instaladores en `src-tauri/target/release/bundle/`; en Windows, `.exe` (NSIS, español e inglés) y `.msi`. No están firmados, así que Windows avisa al abrirlos.
 
-`.github/workflows/release.yml` los compila para Windows, macOS y Linux al subir una etiqueta `v*` y los deja en un borrador de release. La versión se cambia en `package.json`, `src-tauri/Cargo.toml` y `tauri.conf.json`.
+`.github/workflows/release.yml` los compila para Windows, macOS y Linux al subir una etiqueta `v*` y los deja en un borrador de release con la lista de cambios. La versión se cambia solo en `package.json` (Tauri la lee de ahí): `npm version minor && git push --follow-tags` pasa las comprobaciones, la sube, etiqueta y lanza los instaladores.
 
 ## Web e instalación
-- **Publicar**: `.github/workflows/pages.yml` sube `dist/` a GitHub Pages en cada push a `main`, solo si el repo es público. Las rutas son relativas: la web funciona en una subcarpeta o en cualquier otro alojamiento de archivos estáticos.
+- **Publicar**: `.github/workflows/pages.yml` sube `dist/` a GitHub Pages cuando CI aprueba `main`, solo si el repo es público. Las rutas son relativas: la web funciona en una subcarpeta o en cualquier otro alojamiento de archivos estáticos.
 - **Instalar**: `public/manifest.webmanifest` y el botón de Ajustes (`ui/install.ts`). El navegador solo lo ofrece en https o en localhost.
 - **Sin conexión**: `vite.config.ts` genera `dist/sw.js` desde la plantilla `scripts/sw.js`, con la lista de archivos y una versión según su contenido. Guarda la app y el tema Titán al instalarse, y los demás temas al usarlos. El mapa de calles necesita red. Una versión nueva entra al cerrar las ventanas abiertas. No se activa en desarrollo ni en Tauri.
 
+## Automatización (`.github/`)
+- `ci.yml`: en cada cambio de código, `npm run check` (datos personales, tipos y lógica), compilación y pruebas de interfaz. Si fallan, deja las trazas para descargarlas.
+- `privacy.yml`: en todos los cambios, `scripts/privacy.mjs` falla si algo parece una cronología, un archivo de viajes, una clave o lleva un correo personal. Avisa cuando ya se ha subido, así que conviene pasarlo antes: `npm run privacy`.
+- `pages.yml` y `release.yml`: la web y los instaladores (arriba).
+- `dependabot.yml`: una vez al mes propone las dependencias al día.
+
 ## Pruebas (`tests/`)
-- `unit/` (Vitest): parser, tramos, reproducción, viajes, copia de seguridad, Overpass y recorridos sobre las calles. IndexedDB simulada con `fake-indexeddb`.
+- `unit/` (Vitest): parser, tramos, reproducción, viajes, copia de seguridad, Overpass, recorridos sobre las calles y las capas del código. IndexedDB simulada con `fake-indexeddb`.
 - `e2e/` (Playwright): la app entera en Chromium, sin red. Cualquier excepción en la página hace fallar la prueba. Las marcadas `@gpu` miden animaciones y paisajes: GitHub no tiene gráfica y se las salta, así que hay que pasarlas en local (`npm run test:e2e`) antes de publicar una versión.
 
 ## Rendimiento: reglas

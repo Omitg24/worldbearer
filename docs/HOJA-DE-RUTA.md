@@ -30,6 +30,8 @@ Estado a 25 de diciembre de 2026 (primera versión del repo).
 - [x] La web se instala como app y arranca sin conexión (el mapa de calles sí necesita red).
 - [x] Flujos de GitHub preparados para publicar la web y los instaladores (sin estrenar).
 - [x] Pruebas: Vitest (lógica) y Playwright (interfaz), con integración continua en GitHub Actions.
+- [x] Código por capas, con una sección por archivo y una prueba que lo vigila (`docs/ARQUITECTURA.md`).
+- [x] Automatizado: búsqueda de datos personales en cada push, dependencias al día y la versión en un solo sitio.
 
 ## Siguiente (por orden)
 
@@ -39,8 +41,8 @@ Estado a 25 de diciembre de 2026 (primera versión del repo).
 4. **GPU**: en el equipo de Omar, la app de escritorio usa la dedicada. Falta probar en un portátil con dos gráficas y avisar en la interfaz si el navegador dibuja por software (aceleración desactivada).
 5. **Publicar**, sin dominio propio ni coste:
    1. Hacer público el repo (GitHub Pages gratis lo exige) y elegir «GitHub Actions» en Settings > Pages > Source.
-   2. Subir `main`: la web queda en `https://omitg24.github.io/worldbearer/`.
-   3. Subir la etiqueta `v0.1.0` y publicar el borrador de release con los instaladores.
+   2. Subir `main`: cuando pasa CI, la web queda en `https://omitg24.github.io/worldbearer/`.
+   3. Subir la etiqueta `v0.1.0` (las siguientes, con `npm version minor && git push --follow-tags`) y publicar el borrador de release con los instaladores.
    - Con el repo privado, la alternativa es Cloudflare Pages o Netlify, con `npm run build` y la carpeta `dist`.
 6. **Donaciones**: decidir dónde (GitHub Sponsors, Ko-fi, Liberapay…). Voluntarias y sin dar nada a cambio. Antes, resolver lo de los dos modelos de Dunas (`CREDITOS.md`).
 

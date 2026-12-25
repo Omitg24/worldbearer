@@ -24,7 +24,7 @@ Worldbearer es MIT, pero estos materiales tienen su propia licencia:
 
 ## Sobre el Atlas
 
-Hasta diciembre de 2026 la figura era un escaneo del *Atlas Farnesio* de [Scan the World](https://www.myminifactory.com/object/3d-print-the-farnese-atlas-85989), que figura como CC BY-NC-SA: sin uso comercial, y dudoso con donaciones. Se cambió por la de Wabbaboy, CC BY, para que cualquiera pueda usar, clonar y redistribuir la app, también con donaciones, sin más que citar al autor. Las versiones antiguas del repo que llevan el escaneo conservan su licencia.
+Hasta diciembre de 2026 la figura era un escaneo del *Atlas Farnesio* de [Scan the World](https://www.myminifactory.com/object/3d-print-the-farnese-atlas-85989), que figura como CC BY-NC-SA: sin uso comercial, y dudoso con donaciones. Se cambió por la de Wabbaboy, CC BY, para que cualquiera pueda usar, clonar y redistribuir la app, también con donaciones, sin más que citar al autor. Ninguna versión del repo lleva el escaneo.
 
 ## Sobre los modelos CC BY
 
