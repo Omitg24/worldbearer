@@ -1,0 +1,43 @@
+# Instaladores de escritorio. Al subir una etiqueta (git tag v0.1.0 && git push --tags) los compila para Windows, macOS y
+# Linux y los deja en un borrador de release, para revisarlo antes de publicarlo.
+name: Release
+
+on:
+  push:
+    tags: ['v*']
+
+permissions:
+  contents: write
+
+jobs:
+  build:
+    strategy:
+      fail-fast: false
+      matrix:
+        include:
+          - { os: windows-latest }
+          - { os: macos-latest, args: --target universal-apple-darwin, targets: 'aarch64-apple-darwin,x86_64-apple-darwin' }
+          - { os: ubuntu-22.04 }
+    runs-on: ${{ matrix.os }}
+    timeout-minutes: 60
+    steps:
+      - uses: actions/checkout@v7
+      - uses: actions/setup-node@v7
+        with: { node-version: 24, cache: npm }
+      - uses: dtolnay/rust-toolchain@stable
+        with: { targets: '${{ matrix.targets }}' }
+      - uses: swatinem/rust-cache@v2
+        with: { workspaces: src-tauri }
+      - if: matrix.os == 'ubuntu-22.04'
+        run: sudo apt-get update && sudo apt-get install -y libwebkit2gtk-4.1-dev libappindicator3-dev librsvg2-dev patchelf xdg-utils
+      - run: npm ci
+      - uses: tauri-apps/tauri-action@v1
+        env:
+          GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+        with:
+          tagName: ${{ github.ref_name }}
+          releaseName: Worldbearer ${{ github.ref_name }}
+          releaseBody: |
+            Descarga el instalador de tu sistema. No están firmados: Windows avisará («Más información» > «Ejecutar de todas formas») y en macOS hay que permitirlo en Ajustes > Privacidad y seguridad.
+          releaseDraft: true
+          args: ${{ matrix.args }}
