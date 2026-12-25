@@ -119,7 +119,7 @@ test('reimportar enseña los datos nuevos sin recargar', async ({ page }) => {
 test('los atajos abren paneles, pero Ctrl+C no', async ({ page }) => {
   await page.keyboard.press('Control+c');
   await expect(page.locator('#panel')).toBeHidden();
-  for (const [k, title] of [['v', 'Viajes'], ['c', 'Cronos'], ['n', 'Añadir'], ['a', 'Ajustes']]) {
+  for (const [k, title] of [['v', 'Viajes'], ['c', 'Cronos'], ['r', 'Resumen'], ['n', 'Añadir'], ['a', 'Ajustes']]) {
     await page.keyboard.press(k);
     await expect(page.locator('#panel-title')).toHaveText(title);
   }
@@ -243,6 +243,11 @@ test('en móvil el panel sube desde abajo y todo cabe a lo ancho', async ({ page
     const b = (await page.locator(id).boundingBox())!;
     expect(b.x).toBeGreaterThanOrEqual(0); expect(b.x + b.width).toBeLessThanOrEqual(390);
   }
+  // de arriba abajo, sin pisarse: título, rótulo del viaje, controles del mapa, reproductor y columna
+  await page.evaluate(() => { document.querySelector<HTMLElement>('#caption')!.hidden = false; });
+  await expect(page.locator('#hud-stats')).toBeHidden();
+  const boxes = await Promise.all(['#hud', '#caption', '#mapc', '#player', '#rail'].map(async s => (await page.locator(s).boundingBox())!));
+  for (let i = 1; i < boxes.length; i++) expect(boxes[i].y).toBeGreaterThanOrEqual(boxes[i - 1].y + boxes[i - 1].height);
 });
 
 // radio del globo respecto al que le toca (wholeFrame en camera.ts): 1 es ajustado
@@ -378,14 +383,80 @@ test('los controles del mapa no chocan con el reproductor ni con el panel', asyn
   await importTimeline(page);
   await page.click('[data-month="2025-05"]');
   await expect(page.locator('#player')).toBeVisible();
-  for (const width of [1920, 1280, 1000, 800]) {
+  for (const width of [1920, 1760, 1440, 1280, 1000, 800]) {
     await page.setViewportSize({ width, height: 700 });
     await expect.poll(() => page.evaluate(() => { // hasta que acaba la transición
       const [c, pl, pa] = ['#mapc', '#player', '#panel'].map(s => document.querySelector(s)!.getBoundingClientRect());
       const free = (a: DOMRect, b: DOMRect) => a.right <= b.left || b.right <= a.left || a.bottom <= b.top || b.bottom <= a.top;
-      return free(c, pl) && free(c, pa) && free(pl, pa) && c.top >= 0 && pl.left >= 0;
+      return free(c, pl) && free(c, pa) && free(pl, pa) && c.left < innerWidth / 4 && c.top >= 0 && pl.left >= 0;
     })).toBe(true);
   }
+});
+
+test('bajo el título sale el tema puesto y de qué va', async ({ page }) => {
+  await expect(page.locator('#hud-theme')).toHaveText('Titán Un coloso de bronce carga con tu mundo');
+  await useTheme(page, 'aurora');
+  await expect(page.locator('#hud-theme b')).toHaveText('Aurora');
+});
+
+test('Buscar encuentra ciudades y países y lleva hasta ellos; al azar, a un viaje', async ({ page }) => {
+  await page.click('[data-panel=import]');
+  await page.setInputFiles('#f-trips', json([{ id: 'l', k: 'city', name: 'Lyon', cc: 'FR', lat: 45.76, lng: 4.83, y: 2025, m: 5, trip: 'a' }]));
+  await expect(toast(page)).toHaveText('1 entrada importada');
+  await page.keyboard.press('b');
+  await expect(page.locator('#find')).toBeFocused();
+  await expect(page.locator('#find')).toHaveValue(''); // la tecla del atajo no se escribe
+  const center = () => page.evaluate(() => { const m = (window as any).map, c = m.getCenter(); return m.isMoving() ? null : [Math.round(c.lng), Math.round(c.lat)]; });
+  await page.fill('#find', 'lyon');
+  await expect(page.locator('#find-res .trip').first()).toContainText('Has ido 1 vez');
+  await page.fill('#find', 'florencia');
+  await expect(page.locator('#find-res b').first()).toHaveText('Florencia');
+  await page.fill('#find', 'japón');
+  await expect(page.locator('#find-res b').first()).toHaveText('Japón');
+  await page.press('#find', 'Enter');
+  await expect.poll(async () => { const c = await center(); return !!c && c[0] > 133 && c[0] < 141 && c[1] > 33 && c[1] < 41; }).toBe(true);
+  await page.click('#b-random');
+  await expect(toast(page)).toHaveText('Lyon, mayo de 2025');
+  await expect.poll(center).toEqual([5, 46]);
+  await page.fill('#find', 'xqzxqz');
+  await expect(page.locator('#find-res')).toContainText('No encuentro ese sitio');
+});
+
+test('Resumen abre el último año con viajes y suma todos; sin datos, invita a añadirlos', async ({ page }) => {
+  await page.click('#dock [data-panel=year]');
+  await expect(page.locator('#panel-body')).toContainText('Importar mis datos');
+  await page.click('[data-panel=import]');
+  await page.setInputFiles('#f-trips', json([2023, 2024].map(y => ({ id: 'l' + y, k: 'city', name: 'Lyon', cc: 'FR', lat: 45.76, lng: 4.83, y, m: 5, trip: 't' + y }))));
+  await expect(toast(page)).toHaveText('2 entradas importadas');
+  await page.click('#dock [data-panel=year]');
+  await expect(page.locator('.years b')).toHaveText('2024');
+  await expect(page.locator('.facts').last()).toContainText('Francia, 2 viajes');
+});
+
+test('Contemplar deja solo el globo, centrado, y Esc lo devuelve todo', async ({ page }) => {
+  await page.click('#b-zen');
+  await expect(page.locator('#rail')).toBeHidden();
+  await expect(page.locator('#hud')).toBeHidden();
+  const x = () => page.evaluate(() => Math.round(+/translate\(([-\d.]+)px/.exec(document.querySelector<HTMLElement>('.stage')!.style.transform)![1] - innerWidth / 2));
+  await expect.poll(x).toBe(0);
+  await page.keyboard.press('v');
+  await expect(page.locator('#panel')).toBeHidden();
+  await page.keyboard.press('Escape');
+  await expect(page.locator('#rail')).toBeVisible();
+  await expect.poll(x).toBe(-36);
+  await page.keyboard.press('f');
+  await page.click('#b-unzen');
+  await expect(page.locator('#hud')).toBeVisible();
+});
+
+test('Ajustes ofrece instalar la app cuando el navegador lo permite', async ({ page }) => {
+  await page.click('[data-panel=settings]');
+  await expect(page.locator('#b-install')).toHaveCount(0);
+  await page.evaluate(() => { const e = Object.assign(new Event('beforeinstallprompt', { cancelable: true }), { prompt: async () => { (window as any).asked = true; }, userChoice: Promise.resolve({ outcome: 'accepted' }) }); window.dispatchEvent(e); });
+  await page.click('#b-install');
+  await expect(toast(page)).toHaveText('Worldbearer ya está instalada');
+  expect(await page.evaluate(() => (window as any).asked)).toBe(true);
+  expect((await (await page.request.get('/manifest.webmanifest')).json()).icons).toHaveLength(2);
 });
 
 test('Añadir abre el formulario de viaje', async ({ page }) => {
@@ -490,7 +561,7 @@ test('cambiar de tema es un viaje: el globo se aleja, se llega al nuevo, aguanta
   await landed(page);
   await expect(body).toHaveAttribute('data-theme', 'clean');
   await pickTheme(page, 'titan');
-  await expect(page.locator('#themes [aria-pressed=true]')).toHaveText('Titán');
+  await expect(page.locator('#themes [aria-pressed=true]')).toContainText('Titán');
   await page.keyboard.press('Escape'); // cerrar el panel no lo corta
   await expect(page.locator('#themes')).toBeHidden();
   await expect(root).toHaveClass(/voyaging/);
@@ -858,7 +929,8 @@ test('el resumen del año se ve y se guarda como imagen', async ({ page }) => {
   await page.click('[data-panel=trips]'); await page.click('#found button'); await page.click('[data-accept=all]');
   await page.click('[data-recap="2025"]');
   await expect(page.locator('#recap')).toHaveAttribute('aria-label', 'Resumen de 2025: 1 viaje, 1 país, 2 lugares, 5 días fuera');
-  await expect(page.locator('.facts')).toContainText('En movimiento');
+  await expect(page.locator('.facts').first()).toContainText('En movimiento');
+  await expect(page.locator('.facts').last()).toContainText('Viajes1'); // y debajo, todos los años juntos
   await expect.poll(() => page.evaluate(() => (document.querySelector('#recap') as HTMLCanvasElement).getContext('2d')!.getImageData(540, 560, 1, 1).data[3])).toBe(255);
   const [d] = await Promise.all([page.waitForEvent('download'), page.click('#b-recap-save')]);
   expect(d.suggestedFilename()).toBe('worldbearer-2025.png');
@@ -934,7 +1006,7 @@ test('el tema se cambia desde la columna, sin abrir Ajustes', async ({ page }) =
   await page.keyboard.press('t');
   await expect(page.locator('#panel-title')).toHaveText('Tema');
   await expect(button).toHaveAttribute('aria-pressed', 'true');
-  await expect(box.locator('button')).toHaveText(['Titán', 'Holograma', 'Espacio', 'Navegante', 'Forja', 'Ukiyo-e', 'Aurora', 'Dunas']);
+  await expect(box.locator('button')).toHaveText([/^Titán./, /^Holograma./, /^Espacio./, /^Navegante./, /^Forja./, /^Ukiyo-e./, /^Aurora./, /^Dunas./]); // nombre y, debajo, de qué va
   // una captura por tema, una debajo de otra
   await expect.poll(() => box.locator('img').evaluateAll(L => L.map(i => (i as HTMLImageElement).naturalWidth))).toEqual(Array(8).fill(696));
   const tops = await box.locator('button').evaluateAll(L => L.map(b => b.getBoundingClientRect()).map(b => [b.left, b.top]));
