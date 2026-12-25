@@ -3,12 +3,14 @@ dist/
 *.log
 .DS_Store
 .vite/
+test-results/
+playwright-report/
 
 # Datos personales: NUNCA al repo
-Cronología.json
-Cronologia.json
-Timeline.json
-Records.json
+Cronolog*.json
+Timeline*.json
+Records*.json
+location-history*.json
 Semantic Location History/
 worldbearer-copia*.json
 atlas-viajes*.json
