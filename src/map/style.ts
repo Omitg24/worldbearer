@@ -28,7 +28,7 @@ export function buildStyle(t: Theme): StyleSpecification {
       'fog-color': c.atmosphere,
     },
     sources: {
-      omt: { type: 'vector', url: TILES, attribution: '© OpenFreeMap · © OpenMapTiles · © colaboradores de OpenStreetMap' },
+      omt: { type: 'vector', url: TILES, attribution: '<a href="https://openfreemap.org" target="_blank" rel="noopener">OpenFreeMap</a> · <a href="https://openmaptiles.org" target="_blank" rel="noopener">© OpenMapTiles</a> · <a href="https://www.openstreetmap.org/copyright" target="_blank" rel="noopener">© colaboradores de OpenStreetMap</a>' },
     },
     layers: [
       // en OpenMapTiles la tierra es "lo que no es agua": el fondo es tierra y el agua (océanos incluidos) va encima

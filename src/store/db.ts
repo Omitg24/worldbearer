@@ -32,6 +32,10 @@ function req<T>(r: IDBRequest<T>): Promise<T> {
   return new Promise((ok, ko) => { r.onsuccess = () => ok(r.result); r.onerror = () => ko(r.error); });
 }
 
+function done(tx: IDBTransaction): Promise<void> {
+  return new Promise((ok, ko) => { tx.oncomplete = () => ok(); tx.onerror = tx.onabort = () => ko(tx.error ?? new Error('No se pudo guardar')); });
+}
+
 export async function get<T>(store: StoreName, key: string): Promise<T | undefined> {
   const db = await open();
   return req(db.transaction(store).objectStore(store).get(key));
@@ -48,7 +52,7 @@ export async function putMany(store: StoreName, entries: [string, unknown][]): P
   const tx = db.transaction(store, 'readwrite');
   const os = tx.objectStore(store);
   for (const [k, v] of entries) os.put(v, k);
-  await new Promise<void>((ok, ko) => { tx.oncomplete = () => ok(); tx.onerror = () => ko(tx.error); });
+  await done(tx);
 }
 
 export async function del(store: StoreName, key: string): Promise<void> {
@@ -75,8 +79,19 @@ export async function exportAll(): Promise<Blob> {
   return new Blob([JSON.stringify({ app: 'worldbearer', version: 1, exported: new Date().toISOString(), data: out })], { type: 'application/json' });
 }
 
+/**
+ * Restaura una copia. Primero se comprueba entera y luego se escribe en una única transacción:
+ * con una copia dañada o si algo falla a medias, lo que había se queda como estaba.
+ */
 export async function importAll(file: File): Promise<void> {
-  const j = JSON.parse(await file.text());
-  if (j?.app !== 'worldbearer' || !j.data) throw new Error('No es una copia de Worldbearer');
-  for (const s of STORES) if (j.data[s]) { await clear(s); await putMany(s, j.data[s]); }
+  let j: any;
+  try { j = JSON.parse(await file.text()); } catch { throw new Error('El archivo no es un JSON válido o está incompleto'); }
+  if (j?.app !== 'worldbearer' || !j.data || typeof j.data !== 'object') throw new Error('No es una copia de Worldbearer');
+  const stores = STORES.filter(s => s !== 'osm' && j.data[s] !== undefined);
+  const okEntry = (s: StoreName, e: unknown) => Array.isArray(e) && typeof e[0] === 'string' && !!e[1] && typeof e[1] === 'object'
+    && (s !== 'months' || (/^\d{4}-\d{2}$/.test(e[0]) && ['v', 'a', 'p'].every(f => Array.isArray(e[1][f]))));
+  if (!stores.length || stores.some(s => !Array.isArray(j.data[s]) || !j.data[s].every((e: unknown) => okEntry(s, e)))) throw new Error('La copia está dañada');
+  const tx = (await open()).transaction(stores, 'readwrite');
+  for (const s of stores) { const os = tx.objectStore(s); os.clear(); for (const [k, v] of j.data[s]) os.put(v, k); }
+  await done(tx);
 }

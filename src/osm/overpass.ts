@@ -50,6 +50,8 @@ export function cellWays(key: string): Promise<Way[]> {
         const r = await fetch(ENDPOINTS[attempt % ENDPOINTS.length], { method: 'POST', body: 'data=' + encodeURIComponent(q), headers: { 'Content-Type': 'application/x-www-form-urlencoded' } });
         if (r.status === 429 || r.status >= 500) throw new Error('Overpass ocupado: ' + r.status);
         const j = await r.json();
+        // si se le acaba el tiempo o la memoria responde 200 con datos a medias y un aviso: no se guarda
+        if (/error/i.test(j.remark ?? '')) throw new Error('Overpass: ' + j.remark);
         const ways: Way[] = j.elements.filter((el: any) => el.type === 'way' && el.geometry).map((el: any) => ({
           id: el.id, hw: el.tags.highway || '', rail: !!el.tags.railway, oneway: el.tags.oneway === 'yes' || el.tags.junction === 'roundabout',
           geom: el.geometry.map((g: any) => [g.lon, g.lat]),

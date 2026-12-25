@@ -9,11 +9,14 @@ html,body{margin:0;height:100%;overflow:hidden;background:var(--bg);color:var(--
 #map{position:fixed;inset:0}
 #map canvas{outline:none}
 .maplibregl-map{background:transparent}
-.maplibregl-ctrl-attrib{background:rgba(0,0,0,.4)!important;color:var(--dim)}
-.maplibregl-ctrl-attrib a{color:var(--dim)}
+#map .maplibregl-ctrl-attrib{background:var(--panel);color:var(--dim)}
+#map .maplibregl-ctrl-attrib a{color:var(--dim)}
+#map .maplibregl-ctrl-attrib-button{background-color:var(--dim)}
 
 button{font:inherit;color:var(--fg);background:rgba(255,255,255,.04);border:1px solid var(--line);border-radius:8px;padding:8px 12px;cursor:pointer;min-height:38px}
 button:hover{background:rgba(255,255,255,.1)}
+:is(button,input,select):focus-visible,.file:focus-within{outline:2px solid var(--hot);outline-offset:2px}
+select{font:inherit;color:var(--fg);background:var(--bg);border:1px solid var(--line);border-radius:8px;padding:6px;min-height:38px}
 button[aria-pressed="true"]{border-color:var(--hot);box-shadow:0 0 12px color-mix(in srgb,var(--hot) 35%,transparent) inset}
 button:disabled{opacity:.3;cursor:default}
 button.danger{border-color:var(--warn);color:var(--warn)}
@@ -52,12 +55,12 @@ button.danger{border-color:var(--warn);color:var(--warn)}
 .prog span{position:relative;padding:0 8px;font-size:12px;line-height:24px}
 
 /* reproductor de Cronos */
-#player{position:fixed;left:50%;bottom:22px;transform:translateX(-50%);width:min(760px,calc(100vw - 40px));display:flex;gap:8px;align-items:center;padding:10px;background:var(--panel);border:1px solid var(--line);border-radius:12px}
+#player{position:fixed;left:50%;bottom:44px;transform:translateX(-50%);width:min(760px,calc(100vw - 40px));display:flex;gap:8px;align-items:center;padding:10px;background:var(--panel);border:1px solid var(--line);border-radius:12px}
 #player[hidden]{display:none}
 .pl-mid{flex:1;display:grid}.pl-mid input{width:100%;accent-color:var(--hot)}
 #drop{position:fixed;inset:0;display:grid;place-items:center;background:rgba(0,0,0,.55);border:3px dashed var(--hot);font-size:22px;z-index:9}
 #drop[hidden]{display:none}
-#toast{position:fixed;left:50%;bottom:96px;transform:translate(-50%,20px);opacity:0;padding:10px 16px;background:var(--panel);border:1px solid var(--line);border-radius:8px;transition:.25s;pointer-events:none}
+#toast{position:fixed;left:50%;bottom:118px;transform:translate(-50%,20px);opacity:0;padding:10px 16px;background:var(--panel);border:1px solid var(--line);border-radius:8px;transition:.25s;pointer-events:none}
 #toast.on{opacity:1;transform:translate(-50%,0)}
 
 /* ---------- escenario ---------- */

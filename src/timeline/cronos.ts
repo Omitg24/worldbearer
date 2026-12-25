@@ -1,6 +1,7 @@
 import type { Map as MLMap } from 'maplibre-gl';
-import { segments, type Segment } from './data';
-import { setTimelineData, setTimelineCursor, setHead, positionAt } from './layers';
+import { segments } from './data';
+import { setHead, setTimelineCut, setTimelineData } from './layers';
+import { buildWarp, lastAtOrBefore, realAt, type Segment } from './segments';
 
 /**
  * Cronos: elegir un periodo y reproducirlo.
@@ -10,86 +11,89 @@ import { setTimelineData, setTimelineCursor, setHead, positionAt } from './layer
  * según cómo te mueves (andando se acerca, en avión se aleja).
  */
 const $ = <T extends HTMLElement>(s: string) => document.querySelector(s) as T;
-const IDLE = 4; // minutos "de reproducción" que dura cualquier parada, sea de 10 min o de 10 horas
 
 const S = {
   segs: [] as Segment[],
   W: [] as [number, number][],   // tabla tiempo real → tiempo de reproducción
-  T: 0, pb: 0, play: false, speed: 4, follow: true, label: '', last: 0,
+  T: 0, pb: 0, raf: 0, speed: 4, follow: true, label: '', last: 0,
+  cur: null as number | null,    // instante mostrado; null = periodo entero, sin reproducir
 };
 
 export async function showPeriod(map: MLMap, from: number, to: number, label: string) {
   const { segs, visits } = await segments(from, to);
-  S.segs = segs; S.label = label; S.pb = 0; S.play = false;
-  // tiempo de reproducción: los tramos cuentan entero; los huecos entre tramos valen IDLE
-  S.W = []; let acc = 0, prev = segs[0]?.t0 ?? from;
-  for (const s of segs) { acc += Math.min(IDLE, Math.max(0, s.t0 - prev)); S.W.push([s.t0, acc]); acc += s.t1 - s.t0; S.W.push([s.t1, acc]); prev = s.t1; }
-  S.T = acc;
+  pause();
+  Object.assign(S, { segs, label, pb: 0, cur: null, W: buildWarp(segs) });
+  S.T = S.W.at(-1)?.[1] ?? 0;
   setTimelineData(map, segs, visits);
-  setTimelineCursor(map, null); setHead(map, null, 0, null);
+  setTimelineCut(map, null); setHead(map, null, 0);
   $('#player').hidden = !segs.length;
   ui();
   if (segs.length) fit(map, segs);
   return segs.length;
 }
 
+export function closePlayer(map: MLMap) {
+  pause();
+  Object.assign(S, { segs: [], W: [], T: 0, pb: 0, cur: null });
+  $('#player').hidden = true;
+  setTimelineData(map, [], []); setTimelineCut(map, null); setHead(map, null, 0);
+}
+
+/** Tras cambiar de tema: vuelve a poner el punto donde estaba (sin mover la cámara) */
+export function redrawPlayer(map: MLMap) { if (S.cur != null) draw(map, 0); }
+
 function fit(map: MLMap, segs: Segment[]) {
   let a = 180, b = 90, c = -180, d = -90;
   for (const s of segs) for (const [x, y] of s.coords) { a = Math.min(a, x); b = Math.min(b, y); c = Math.max(c, x); d = Math.max(d, y); }
-  map.fitBounds([[a, b], [c, d]], { padding: 80, duration: 1200, maxZoom: 14 });
-}
-
-/** tiempo de reproducción → tiempo real */
-function realAt(pb: number) {
-  const W = S.W; if (!W.length) return 0;
-  let lo = 0, hi = W.length - 1;
-  while (lo < hi - 1) { const m = (lo + hi) >> 1; if (W[m][1] <= pb) lo = m; else hi = m; }
-  const [t0, p0] = W[lo], [t1, p1] = W[hi];
-  return p1 > p0 ? t0 + (t1 - t0) * Math.min(1, (pb - p0) / (p1 - p0)) : t0;
+  // centrado en el hueco que deja libre el panel lateral, si cabe
+  const p = $('#panel'), free = p.hidden ? innerWidth : p.getBoundingClientRect().left;
+  map.fitBounds([[a, b], [c, d]], { padding: { top: 80, bottom: 100, left: 60, right: free > 400 ? innerWidth - free + 40 : 60 }, duration: 1200, maxZoom: 14 });
 }
 
 const ZOOM = { walk: 15, car: 11.5, train: 9.5, flight: 4.5, other: 12 } as const;
 
+function pause() { cancelAnimationFrame(S.raf); S.raf = 0; }
+
 function frame(map: MLMap, now: number) {
-  if (!S.play) return;
-  const dt = Math.min(0.1, (now - S.last) / 1000); S.last = now;
+  const dt = Math.max(0, Math.min(0.1, (now - S.last) / 1000)); S.last = now;
   S.pb = Math.min(S.T, S.pb + dt * S.speed * 6); // ×1 = 6 min de reproducción por segundo
-  draw(map);
-  if (S.pb >= S.T) { S.play = false; ui(); return; }
-  requestAnimationFrame(t => frame(map, t));
+  S.raf = S.pb >= S.T ? 0 : requestAnimationFrame(t => frame(map, t));
+  draw(map, dt);
 }
 
-function draw(map: MLMap) {
-  const cur = realAt(S.pb);
-  setTimelineCursor(map, cur);
-  const seg = S.segs.find(s => cur >= s.t0 && cur <= s.t1) ?? null;
-  const pos = seg ? positionAt(seg, cur) : null;
-  setHead(map, seg, cur, pos);
-  if (S.follow && pos && seg) {
+/** `dt` (segundos) marca cuánto se acerca la cámara a su zoom; 0 = no mover la cámara */
+function draw(map: MLMap, dt: number) {
+  const cur = S.cur = realAt(S.W, S.pb);
+  // tramo en curso o, en una parada, el último recorrido (el punto espera donde se quedó)
+  const i = Math.max(0, lastAtOrBefore(S.segs.length, k => S.segs[k].t0, cur)), seg = S.segs[i];
+  if (!seg) return;
+  setTimelineCut(map, cur >= seg.t1 ? seg.t1 : S.segs[i - 1]?.t1 ?? -1);
+  const pos = setHead(map, seg, cur);
+  if (S.follow && pos && dt) {
     const z = map.getZoom(), zt = ZOOM[seg.mode];
-    map.jumpTo({ center: pos, zoom: z + (zt - z) * (zt < z ? 0.08 : 0.03) }); // alejarse rápido, acercarse despacio
+    // alejarse rápido, acercarse despacio; igual de suave a 60 que a 144 Hz
+    map.jumpTo({ center: pos, zoom: z + (zt - z) * (1 - Math.exp(-dt * (zt < z ? 5 : 1.8))) });
   }
-  ui(cur);
+  ui();
 }
 
-function ui(cur?: number) {
-  $('#pl-play').textContent = S.play ? '❚❚' : '▶';
-  ($('#pl-seek') as HTMLInputElement).value = String(S.T ? Math.round(S.pb / S.T * 1000) : 0);
-  $('#pl-date').textContent = cur ? new Date(cur * 60000).toLocaleString('es-ES', { dateStyle: 'medium', timeStyle: 'short' }) : S.label;
+function ui() {
+  const b = $('#pl-play');
+  b.textContent = S.raf ? '❚❚' : '▶'; b.setAttribute('aria-label', S.raf ? 'Pausar' : 'Reproducir');
+  $<HTMLInputElement>('#pl-seek').value = String(S.T ? Math.round(S.pb / S.T * 1000) : 0);
+  $('#pl-date').textContent = S.cur != null ? new Date(S.cur * 60000).toLocaleString('es-ES', { dateStyle: 'medium', timeStyle: 'short' }) : S.label;
 }
 
 export function initPlayer(map: MLMap) {
   $('#pl-play').onclick = () => {
     if (!S.segs.length) return;
+    if (S.raf) { pause(); ui(); return; }
     if (S.pb >= S.T) S.pb = 0;
-    S.play = !S.play; S.last = performance.now(); ui();
-    if (S.play) requestAnimationFrame(t => frame(map, t));
+    S.last = performance.now(); S.raf = requestAnimationFrame(t => frame(map, t));
+    ui();
   };
-  ($('#pl-seek') as HTMLInputElement).oninput = e => { S.pb = +(e.target as HTMLInputElement).value / 1000 * S.T; draw(map); };
-  ($('#pl-speed') as HTMLSelectElement).onchange = e => { S.speed = +(e.target as HTMLSelectElement).value; };
-  $('#pl-follow').onclick = e => { S.follow = !S.follow; (e.target as HTMLElement).setAttribute('aria-pressed', String(S.follow)); };
-  $('#pl-close').onclick = () => {
-    S.play = false; S.segs = []; $('#player').hidden = true;
-    setTimelineData(map, [], []); setTimelineCursor(map, null); setHead(map, null, 0, null);
-  };
+  $('#pl-seek').oninput = e => { S.pb = +(e.target as HTMLInputElement).value / 1000 * S.T; draw(map, 1 / 60); };
+  $('#pl-speed').onchange = e => { S.speed = +(e.target as HTMLSelectElement).value; };
+  $('#pl-follow').onclick = e => { S.follow = !S.follow; (e.currentTarget as HTMLElement).setAttribute('aria-pressed', String(S.follow)); };
+  $('#pl-close').onclick = () => closePlayer(map);
 }

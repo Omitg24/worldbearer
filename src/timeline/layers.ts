@@ -1,18 +1,20 @@
 import type { Map as MLMap, GeoJSONSource } from 'maplibre-gl';
 import type { Theme } from '../map/themes';
-import type { Segment, Visit } from './data';
+import { positionAt, type Segment, type Visit } from './segments';
 
 /**
  * Capas de la cronología en MapLibre. Todo va a la GPU: miles de tramos se mueven sin coste al hacer zoom.
+ * Lo dibujado se recuerda aquí (`shown`) porque al cambiar de tema el estilo nuevo llega sin fuentes ni capas.
  *  - tl       todos los tramos del periodo (durante la reproducción se filtran por tiempo, sin rehacer datos)
  *  - tl-cur   el tramo que se está recorriendo ahora, cortado en la posición actual
  *  - tl-vis   visitas (círculos)
  *  - tl-head  el punto que avanza
  */
 const EMPTY = { type: 'FeatureCollection', features: [] } as GeoJSON.FeatureCollection;
+const shown = { tl: EMPTY, vis: EMPTY, cut: null as number | null };
 
 export function addTimelineLayers(map: MLMap, t: Theme) {
-  for (const id of ['tl', 'tl-cur', 'tl-vis', 'tl-head']) if (!map.getSource(id)) map.addSource(id, { type: 'geojson', data: EMPTY });
+  for (const id of ['tl', 'tl-cur', 'tl-vis', 'tl-head']) if (!map.getSource(id)) map.addSource(id, { type: 'geojson', data: id === 'tl' ? shown.tl : id === 'tl-vis' ? shown.vis : EMPTY });
   const color: any = ['match', ['get', 'mode'], 'walk', t.trace.walk, 'car', t.trace.car, 'train', t.trace.train, 'flight', t.trace.flight, t.trace.other];
   const w = (k: number): any => ['interpolate', ['linear'], ['zoom'], 2, 1.2 * k, 10, 2.2 * k, 16, 4 * k];
   const width = w(1);
@@ -27,41 +29,42 @@ export function addTimelineLayers(map: MLMap, t: Theme) {
       'circle-stroke-color': 'rgba(0,0,0,0.5)', 'circle-stroke-width': 1 } });
   map.addLayer({ id: 'tl-head', type: 'circle', source: 'tl-head',
     paint: { 'circle-radius': 6, 'circle-color': '#ffffff', 'circle-stroke-color': t.trace.car, 'circle-stroke-width': 3 } });
+  applyCut(map);
 }
 
 export function setTimelineData(map: MLMap, segs: Segment[], visits: Visit[]) {
-  (map.getSource('tl') as GeoJSONSource)?.setData({
+  shown.tl = {
     type: 'FeatureCollection',
-    features: segs.map(s => ({ type: 'Feature', properties: { mode: s.mode, t0: s.t0, t1: s.t1 }, geometry: { type: 'LineString', coordinates: s.coords } })),
-  });
-  (map.getSource('tl-vis') as GeoJSONSource)?.setData({
+    features: segs.map(s => ({ type: 'Feature', properties: { mode: s.mode, t1: s.t1 }, geometry: { type: 'LineString', coordinates: s.coords } })),
+  };
+  shown.vis = {
     type: 'FeatureCollection',
     features: visits.map(v => ({ type: 'Feature', properties: { kind: v.kind }, geometry: { type: 'Point', coordinates: [v.lng, v.lat] } })),
-  });
+  };
+  map.getSource<GeoJSONSource>('tl')?.setData(shown.tl);
+  map.getSource<GeoJSONSource>('tl-vis')?.setData(shown.vis);
 }
 
-/** Durante la reproducción: muestra solo lo ya recorrido (filtro en GPU) */
-export function setTimelineCursor(map: MLMap, cur: number | null) {
-  const f: any = cur == null ? null : ['<=', ['get', 't1'], cur];
-  for (const id of ['tl-glow', 'tl-line', 'tl-vis']) if (map.getLayer(id)) map.setFilter(id, id === 'tl-vis' ? null : f);
+/**
+ * Durante la reproducción: muestra solo los tramos terminados en `cut` o antes (null = todos).
+ * Cambiar un filtro obliga a MapLibre a rehacer las teselas de esa fuente, así que solo se toca cuando
+ * acaba un tramo, no en cada fotograma.
+ */
+export function setTimelineCut(map: MLMap, cut: number | null) {
+  if (cut === shown.cut) return;
+  shown.cut = cut; applyCut(map);
+}
+function applyCut(map: MLMap) {
+  for (const id of ['tl-glow', 'tl-line']) if (map.getLayer(id)) map.setFilter(id, shown.cut == null ? null : ['<=', ['get', 't1'], shown.cut]);
 }
 
-export function setHead(map: MLMap, seg: Segment | null, cur: number, pos: [number, number] | null) {
-  (map.getSource('tl-cur') as GeoJSONSource)?.setData(seg && pos ? {
+/** Punto que avanza y tramo en curso hasta ese punto. Devuelve la posición. */
+export function setHead(map: MLMap, seg: Segment | null, t: number): [number, number] | null {
+  const h = seg && positionAt(seg, t);
+  map.getSource<GeoJSONSource>('tl-cur')?.setData(seg && h ? {
     type: 'Feature', properties: { mode: seg.mode },
-    geometry: { type: 'LineString', coordinates: [...seg.coords.filter((_, i) => i <= headIndex(seg, cur)), pos] },
+    geometry: { type: 'LineString', coordinates: [...seg.coords.slice(0, h.index + 1), h.pos] },
   } : EMPTY);
-  (map.getSource('tl-head') as GeoJSONSource)?.setData(pos ? { type: 'Feature', properties: {}, geometry: { type: 'Point', coordinates: pos } } : EMPTY);
-}
-
-/** índice del último vértice ya pasado: el tiempo se reparte por distancia a lo largo del tramo */
-function headIndex(s: Segment, cur: number) {
-  const f = s.t1 > s.t0 ? (cur - s.t0) / (s.t1 - s.t0) : 1;
-  return Math.floor(f * (s.coords.length - 1));
-}
-
-export function positionAt(s: Segment, cur: number): [number, number] {
-  const n = s.coords.length - 1, f = Math.max(0, Math.min(1, s.t1 > s.t0 ? (cur - s.t0) / (s.t1 - s.t0) : 1)) * n, i = Math.min(n - 1, Math.floor(f)), k = f - i;
-  const a = s.coords[i], b = s.coords[i + 1] ?? a;
-  return [a[0] + (b[0] - a[0]) * k, a[1] + (b[1] - a[1]) * k];
+  map.getSource<GeoJSONSource>('tl-head')?.setData(h ? { type: 'Feature', properties: {}, geometry: { type: 'Point', coordinates: h.pos } } : EMPTY);
+  return h ? h.pos : null;
 }

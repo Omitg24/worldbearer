@@ -40,13 +40,17 @@ export async function trips(): Promise<Trip[]> {
 
 /**
  * Importa los viajes del atlas original: un JSON con un array de entradas (lo que había en la colección
- * "trips" del artifact, una por línea o en array). Ver scripts/ y docs/DATOS.md.
+ * "trips" del artifact, una por línea o en array). Ver docs/DATOS.md.
  */
 export async function importLegacy(file: File) {
   const txt = await file.text();
   let rows: any[];
-  try { rows = JSON.parse(txt); } catch { rows = txt.split('\n').filter(Boolean).map(l => JSON.parse(l)); }
-  const list = rows.map(r => r.data ? [r.id, r.data] : [r.id ?? crypto.randomUUID(), r]) as [string, Entry][];
+  try { const j = JSON.parse(txt); rows = Array.isArray(j) ? j : [j]; } catch {
+    try { rows = txt.split('\n').filter(l => l.trim()).map(l => JSON.parse(l)); } catch { throw new Error('El archivo no es un JSON válido'); }
+  }
+  const list = rows.map(r => r?.data ? [r.id ?? crypto.randomUUID(), r.data] : [r?.id ?? crypto.randomUUID(), r]) as [string, Entry][];
+  // home no lleva año; el resto lo necesita para ordenarse en la lista
+  if (!list.length || !list.every(([, e]) => typeof e?.k === 'string' && typeof e.cc === 'string' && (e.k === 'home' || Number.isFinite(e.y)))) throw new Error('No es un archivo de viajes del atlas');
   await db.putMany('trips', list);
   return list.length;
 }

@@ -5,20 +5,34 @@ import { THEMES, type ThemeId } from './map/themes';
 import { buildStyle } from './map/style';
 import { initScenery, setScenery } from './map/scenery';
 import { addTimelineLayers } from './timeline/layers';
-import { importTimeline, loadIndex } from './timeline/data';
-import { initPlayer, showPeriod } from './timeline/cronos';
-import { trips, importLegacy } from './trips/model';
+import { clearCache, importTimeline, loadIndex } from './timeline/data';
+import { closePlayer, initPlayer, redrawPlayer, showPeriod } from './timeline/cronos';
+import { trips, importLegacy, type Trip } from './trips/model';
 import * as db from './store/db';
 
 const $ = <T extends HTMLElement = HTMLElement>(s: string) => document.querySelector(s) as T;
-const esc = (s: string) => s.replace(/[&<>"]/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' })[c]!);
+const esc = (s: unknown) => String(s).replace(/[&<>"]/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' })[c]!);
 const MES = ['', 'enero', 'febrero', 'marzo', 'abril', 'mayo', 'junio', 'julio', 'agosto', 'septiembre', 'octubre', 'noviembre', 'diciembre'];
 
-function toast(msg: string) { const t = $('#toast'); t.textContent = msg; t.classList.add('on'); clearTimeout((t as any)._t); (t as any)._t = setTimeout(() => t.classList.remove('on'), 3500); }
+const plural = (n: number, one: string, many: string) => `${n} ${n === 1 ? one : many}`;
+
+let toastTimer = 0;
+function toast(msg: string) {
+  const t = $('#toast'); t.textContent = msg; t.classList.add('on');
+  clearTimeout(toastTimer); toastTimer = window.setTimeout(() => t.classList.remove('on'), 3500);
+}
 
 /* ---------- ajustes ---------- */
 const PREFS_KEY = 'worldbearer-prefs';
-const prefs: { theme: ThemeId; rotate: boolean } = { theme: 'hologram', rotate: true, ...JSON.parse(localStorage.getItem(PREFS_KEY) || '{}') };
+const prefs = loadPrefs();
+function loadPrefs(): { theme: ThemeId; rotate: boolean } {
+  let p: any = null;
+  try { p = JSON.parse(localStorage.getItem(PREFS_KEY) || '{}'); } catch { /* ajustes dañados: se usan los de fábrica */ }
+  return {
+    theme: Object.hasOwn(THEMES, p?.theme) ? p.theme : 'hologram',
+    rotate: typeof p?.rotate === 'boolean' ? p.rotate : !matchMedia('(prefers-reduced-motion: reduce)').matches,
+  };
+}
 const savePrefs = () => localStorage.setItem(PREFS_KEY, JSON.stringify(prefs));
 
 /* ---------- mapa ---------- */
@@ -26,12 +40,14 @@ const map = new maplibregl.Map({
   container: 'map',
   style: buildStyle(THEMES[prefs.theme]),
   center: [-4, 30], zoom: 1.4,
-  attributionControl: { compact: true },
+  attributionControl: false,
   maxPitch: 70,
 });
+// a la izquierda: a la derecha la taparía el panel, y es obligatorio que se vea
+map.addControl(new maplibregl.AttributionControl({ compact: true }), 'bottom-left');
 (window as any).map = map; // útil en la consola
 
-map.on('style.load', () => { addTimelineLayers(map, THEMES[prefs.theme]); });
+map.on('style.load', () => { addTimelineLayers(map, THEMES[prefs.theme]); redrawPlayer(map); });
 initScenery(map);
 initPlayer(map);
 
@@ -45,11 +61,12 @@ document.body.dataset.theme = prefs.theme;
 setScenery(THEMES[prefs.theme]);
 
 // giro lento del globo mientras no tocas nada
-let lastTouch = 0;
+let lastTouch = 0, lastSpin = 0;
 for (const ev of ['mousedown', 'wheel', 'touchstart', 'keydown']) window.addEventListener(ev, () => { lastTouch = performance.now(); }, { passive: true });
-(function spin() {
+(function spin(now = 0) {
+  const dt = Math.min(0.1, (now - lastSpin) / 1000); lastSpin = now;
   if (prefs.rotate && performance.now() - lastTouch > 8000 && map.getZoom() < 4 && !map.isMoving() && $('#player').hidden) {
-    const c = map.getCenter(); map.jumpTo({ center: [c.lng + 0.03, c.lat] });
+    const c = map.getCenter(); map.jumpTo({ center: [c.lng + 1.8 * dt, c.lat] });
   }
   requestAnimationFrame(spin);
 })();
@@ -64,37 +81,40 @@ async function openPanel(id: PanelId | null) {
   for (const b of document.querySelectorAll<HTMLElement>('#dock button')) b.setAttribute('aria-pressed', String(b.dataset.panel === open));
   $('#panel').hidden = !open;
   if (!open) return;
-  $('#panel-title').textContent = TITLES[open];
-  $('#panel-body').innerHTML = await RENDER[open]();
+  $('#panel-title').textContent = TITLES[id!];
+  const html = await RENDER[id!]();
+  if (open === id) $('#panel-body').innerHTML = html; // pudo cambiarse de panel mientras cargaba
 }
 document.querySelectorAll<HTMLElement>('#dock button').forEach(b => b.onclick = () => openPanel(b.dataset.panel as PanelId));
 $('#panel-close').onclick = () => openPanel(null);
 window.addEventListener('keydown', (e: KeyboardEvent) => {
-  if ((e.target as HTMLElement).closest('input,select,textarea')) return;
+  if (e.ctrlKey || e.metaKey || e.altKey || e.repeat) return; // Ctrl+C es copiar, no abrir Cronos
+  if (e.target instanceof Element && e.target.closest('input:not([type=checkbox]),select,textarea')) return;
   const k = ({ v: 'trips', c: 'cronos', i: 'import', a: 'settings' } as Record<string, PanelId>)[e.key.toLowerCase()];
   if (k) openPanel(k);
   if (e.key === 'Escape') openPanel(null);
 });
 
+let tripList: Trip[] = []; // los que se ven en el panel, en el mismo orden
+
 const RENDER: Record<PanelId, () => Promise<string>> = {
   async trips() {
-    const L = await trips();
+    const L = tripList = await trips();
     if (!L.length) return `<p class="empty">Aún no hay viajes. Puedes importar los del atlas antiguo en <b>Importar</b>.</p>`;
-    let y = 0, h = `<p class="meta">${L.length} viajes</p>`;
+    let y = 0, h = `<p class="meta">${plural(L.length, 'viaje', 'viajes')}</p>`;
     L.forEach((t, i) => {
-      if (t.y !== y) { y = t.y; h += `<h3>${y}</h3>`; }
+      if (t.y !== y) { y = t.y; h += `<h3>${esc(y)}</h3>`; }
       h += `<div class="it" data-trip="${i}"><b>${esc((t.places.length ? t.places : t.countries).slice(0, 4).join(' · '))}</b>
-        <small>${t.m ? MES[t.m] + ' ' : ''}${t.y}${t.days ? ' · ' + t.days + ' días' : ''}</small>
+        <small>${MES[t.m] ? MES[t.m] + ' ' : ''}${esc(t.y)}${t.days ? ' · ' + esc(plural(t.days, 'día', 'días')) : ''}</small>
         <div class="acts"><button data-go="${i}">Ver en el mapa</button><button data-tl="${i}">Ver cronología</button></div></div>`;
     });
-    (window as any)._trips = L;
     return h;
   },
   async cronos() {
     const idx = await loadIndex();
     if (!idx) return `<p class="empty">Todavía no hay cronología. Importa tu <b>Cronología.json</b> desde <b>Importar</b>.</p>`;
-    const ks = Object.keys(idx.months).sort(), years = [...new Set(ks.map(k => k.slice(0, 4)))].reverse();
-    return `<p class="meta">${ks.length} meses, de ${ks[0]} a ${ks[ks.length - 1]} · ${esc(idx.from)}</p>` + years.map(y =>
+    const ks = Object.keys(idx.months).filter(k => /^\d{4}-\d{2}$/.test(k)).sort(), years = [...new Set(ks.map(k => k.slice(0, 4)))].reverse();
+    return `<p class="meta">${plural(ks.length, 'mes', 'meses')}, de ${esc(ks[0])} a ${esc(ks[ks.length - 1])} · ${esc(idx.from)}</p>` + years.map(y =>
       `<h3>${y}</h3><div class="months">${Array.from({ length: 12 }, (_, i) => {
         const k = `${y}-${String(i + 1).padStart(2, '0')}`, has = idx.months[k];
         return `<button data-month="${k}" ${has ? '' : 'disabled'}>${MES[i + 1].slice(0, 3)}</button>`;
@@ -120,7 +140,7 @@ const RENDER: Record<PanelId, () => Promise<string>> = {
 
 $('#panel-body').addEventListener('click', async e => {
   const b = (e.target as HTMLElement).closest('button'); if (!b) return;
-  const d = b.dataset, T = (window as any)._trips;
+  const d = b.dataset;
   if (d.theme) { applyTheme(d.theme as ThemeId); open = null; openPanel('settings'); return; }
   if (d.month || d.year) {
     const [y, m] = (d.month || d.year + '-01').split('-').map(Number), from = Date.UTC(y, m - 1, 1) / 6e4, to = (d.month ? Date.UTC(y, m, 1) : Date.UTC(y + 1, 0, 1)) / 6e4 - 1;
@@ -128,27 +148,37 @@ $('#panel-body').addEventListener('click', async e => {
     if (!n) toast('No hay recorridos en ese periodo');
     return;
   }
-  if (d.go && T) { const e2 = T[+d.go].entries.find((x: any) => x.lat != null); if (e2) map.flyTo({ center: [e2.lng, e2.lat], zoom: 9 }); return; }
-  if (d.tl && T) {
-    const t = T[+d.tl], from = Date.UTC(t.y, (t.m || 1) - 1, 1) / 6e4, to = (t.m ? Date.UTC(t.y, t.m, 1) : Date.UTC(t.y + 1, 0, 1)) / 6e4 - 1;
+  if (d.go) {
+    const at = tripList[+d.go].entries.find(x => x.lat != null && x.lng != null);
+    if (at) map.flyTo({ center: [at.lng!, at.lat!], zoom: 9 }); else toast('Ese viaje no tiene ningún lugar con coordenadas');
+    return;
+  }
+  if (d.tl) {
+    const t = tripList[+d.tl], from = Date.UTC(t.y, (t.m || 1) - 1, 1) / 6e4, to = (t.m ? Date.UTC(t.y, t.m, 1) : Date.UTC(t.y + 1, 0, 1)) / 6e4 - 1;
     if (!(await showPeriod(map, from, to, t.places.join(' · ')))) toast('Tu cronología no tiene datos de esas fechas');
     else openPanel(null);
     return;
   }
   if (b.id === 'b-export') {
-    const a = document.createElement('a'); a.href = URL.createObjectURL(await db.exportAll()); a.download = 'worldbearer-copia.json'; a.click(); return;
+    const a = document.createElement('a'); a.href = URL.createObjectURL(await db.exportAll()); a.download = 'worldbearer-copia.json'; a.click();
+    setTimeout(() => URL.revokeObjectURL(a.href), 60_000); return;
   }
   if (b.id === 'b-wipe') {
     if (!b.classList.contains('armed')) { b.classList.add('armed'); b.textContent = '¿Seguro? Pulsa otra vez'; return; }
-    for (const s of db.STORES) await db.clear(s); toast('Datos borrados'); openPanel(null); return;
+    for (const s of db.STORES) await db.clear(s);
+    clearCache(); closePlayer(map); hud(); toast('Datos borrados'); openPanel(null); return;
   }
 });
 $('#panel-body').addEventListener('change', async e => {
   const i = e.target as HTMLInputElement;
   if (i.id === 'p-rot') { prefs.rotate = i.checked; savePrefs(); }
-  if (i.id === 'f-tl' && i.files?.[0]) await doImport(i.files[0]);
-  if (i.id === 'f-trips' && i.files?.[0]) { toast(`${await importLegacy(i.files[0])} entradas importadas`); hud(); }
-  if (i.id === 'f-restore' && i.files?.[0]) { await db.importAll(i.files[0]); toast('Copia restaurada'); location.reload(); }
+  const f = i.files?.[0]; if (!f) return;
+  if (i.id === 'f-tl') await doImport(f);
+  try {
+    if (i.id === 'f-trips') { toast(`${plural(await importLegacy(f), 'entrada importada', 'entradas importadas')}`); hud(); }
+    if (i.id === 'f-restore') { await db.importAll(f); location.reload(); }
+  } catch (err) { toast('No se pudo importar: ' + (err as Error).message); }
+  i.value = ''; // para poder elegir otra vez el mismo archivo
 });
 
 /* ---------- importar (también arrastrando el archivo a la ventana) ---------- */
@@ -158,7 +188,7 @@ async function doImport(f: File) {
   try {
     const idx = await importTimeline(f, set);
     const n = Object.keys(idx.months).length;
-    toast(`Cronología importada: ${n} meses`); hud();
+    toast(`Cronología importada: ${plural(n, 'mes', 'meses')}`); hud();
     open = null; openPanel('cronos');
   } catch (err) { toast('No se pudo importar: ' + (err as Error).message); if (p) p.hidden = true; }
 }
@@ -169,9 +199,9 @@ window.addEventListener('drop', (e: DragEvent) => { e.preventDefault(); $('#drop
 /* ---------- cabecera ---------- */
 async function hud() {
   const [idx, L] = await Promise.all([loadIndex(), trips()]);
-  const nc = new Set(L.flatMap(t => t.countries)).size;
+  const nc = new Set(L.flatMap(t => t.countries)).size, nm = Object.keys(idx?.months ?? {}).length;
   $('#hud-stats').innerHTML = idx || L.length
-    ? `<span><b>${L.length}</b> viajes</span><span><b>${nc}</b> países</span>${idx ? `<span><b>${Object.keys(idx.months).length}</b> meses de cronología</span>` : ''}`
+    ? `<span><b>${L.length}</b> ${L.length === 1 ? 'viaje' : 'viajes'}</span><span><b>${nc}</b> ${nc === 1 ? 'país' : 'países'}</span>${idx ? `<span><b>${nm}</b> ${nm === 1 ? 'mes' : 'meses'} de cronología</span>` : ''}`
     : 'Arrastra tu Cronología.json aquí o pulsa <b>Importar</b>';
 }
 hud();
