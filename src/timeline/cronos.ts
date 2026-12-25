@@ -1,12 +1,14 @@
 import type { Map as MLMap } from 'maplibre-gl';
-import { flyToBounds, framePadding } from '../map/camera';
+import { flyToBounds } from '../map/camera';
+import { framePadding } from '../map/framing';
 import { homeAt, homePoint } from '../trips/homes';
 import { showPlaces } from '../trips/layer';
 import { homes } from '../trips/model';
+import { $ } from '../ui/dom';
 import { ICONS } from '../ui/icons';
-import { plural } from '../ui/text';
-import { monthsToRebuild, segments } from './data';
-import { asked, rebuildStreets, setStreets, stopStreets, streetsOn } from './streets';
+import { segments } from './data';
+import { streetsOn } from './streets';
+import { createStreetsBox, type StreetsBox } from './streets-box';
 import { clearCaption, setCaption, startCaptions } from './caption';
 import { setHead, setTimelineCut, setTimelineData } from './layers';
 import { buildPacedWarp, paceOf, type Pace } from './pace';
@@ -20,8 +22,6 @@ import { MODES, type Mode } from './types';
  * ir a velocidad constante; en los dos casos, los ratos quieto (noches, horas de trabajo) se comprimen. La cámara sigue al punto y ajusta el zoom
  * según cómo te mueves (andando se acerca, en avión se aleja).
  */
-const $ = <T extends HTMLElement>(s: string) => document.querySelector(s) as T;
-
 const S = {
   segs: [] as Segment[],         // con los vuelos en arco
   raw: [] as Segment[],          // como vienen, para las cuentas
@@ -34,9 +34,12 @@ const S = {
   cur: null as number | null,    // instante mostrado; null = periodo entero, sin reproducir
 };
 
+let streets: StreetsBox; // el diálogo de «Por las calles», que trabaja sobre el periodo abierto
+export const switchStreets = (on: boolean) => streets.set(on);
+
 export async function showPeriod(map: MLMap, from: number, to: number, label: string, key = '') {
   const load = ++S.load;
-  stopStreets(); streetsBox('');
+  streets.cancel();
   const [{ segs: raw, visits }, H] = await Promise.all([segments(from, to, streetsOn()), homes()]);
   if (load !== S.load) return raw.length; // mientras tanto se ha pedido otro
   const segs = arcs(raw);
@@ -50,44 +53,8 @@ export async function showPeriod(map: MLMap, from: number, to: number, label: st
   showPlaces(map, !segs.length);
   drawRibbon();
   ui();
-  if (segs.length) { fit(map, segs); if (streetsOn()) void resume(map); }
+  if (segs.length) { fit(map, segs); void streets.resume(); }
   return segs.length;
-}
-
-/* ---------- por las calles ---------- */
-function streetsBox(html: string) {
-  if (html) $('#toast').classList.remove('on'); // se pondría encima
-  const el = $('#streets'); el.hidden = !html; el.innerHTML = html; $('#pl-streets').setAttribute('aria-pressed', String(streetsOn()));
-  const c = $<HTMLInputElement>('#p-streets'); if (c) c.checked = streetsOn(); // el mismo interruptor, en Ajustes
-}
-
-/** Más meses que estos no se descargan sin preguntar: son muchas peticiones a un servidor que es de todos */
-const MANY = 3;
-async function resume(map: MLMap) {
-  const load = S.load, n = (await monthsToRebuild(S.from, S.to)).length;
-  if (load !== S.load || !streetsOn()) return;
-  if (n <= MANY) return rebuild(map);
-  streetsBox(`<p>Faltan las calles de ${plural(n, 'mes', 'meses')} de este periodo. Descargarlas puede tardar bastante; mientras, puedes seguir usando la app.</p><div class="row"><button class="pri" data-streets="go">Descargar calles</button><button data-streets="no">Ahora no</button></div>`);
-}
-
-/** Pone sobre las calles el periodo que se ve. Mientras trabaja se puede seguir usando todo */
-async function rebuild(map: MLMap) {
-  const load = S.load, months = await monthsToRebuild(S.from, S.to);
-  if (load !== S.load || !streetsOn()) return;
-  if (!months.length) return streetsBox('');
-  streetsBox(`<p></p><div class="prog"><div></div></div><div class="row"><button data-streets="stop">Parar</button></div>`);
-  const p = $('#streets p'), bar = $('#streets .prog div');
-  try {
-    await rebuildStreets(months, m => {
-      text(p, (m.stage === 'download' ? 'Descargando las calles' : 'Colocando tus recorridos') + (m.of > 1 ? `. Mes ${m.month} de ${m.of}` : ''));
-      bar.style.transform = `scaleX(${(m.month - 1 + (m.stage === 'download' ? 0.8 * m.pct : 0.8 + 0.2 * m.pct)) / m.of})`;
-    });
-    if (load === S.load) { streetsBox(''); await swap(map); }
-  } catch {
-    if (load !== S.load) return;
-    await swap(map); // lo que diera tiempo
-    streetsBox(`<p>No se han podido descargar las calles. El servidor de OpenStreetMap puede estar ocupado: lo ya descargado se queda guardado.</p><div class="row"><button data-streets="retry" class="pri">Reintentar</button><button data-streets="off">Dejarlo</button></div>`);
-  }
 }
 
 /** Cambia los recorridos del periodo sin perder el momento que se estaba viendo ni parar la reproducción */
@@ -99,16 +66,6 @@ async function swap(map: MLMap) {
   setTimelineCut(map, null); setTimelineData(map, S.segs, visits);
   if (S.cur != null) draw(map, 0); else setHead(map, null, 0);
   document.dispatchEvent(new Event('cronos-changed')); // los kilómetros sí
-}
-
-export async function switchStreets(map: MLMap, on: boolean) {
-  setStreets(on); streetsBox('');
-  if (!S.segs.length) return;
-  await swap(map); if (on) await resume(map);
-}
-async function askStreets(map: MLMap) {
-  if (streetsOn() || asked()) return switchStreets(map, !streetsOn());
-  streetsBox(`<b>Tus recorridos, por las calles</b><p>En vez de líneas rectas. Para eso se piden a los servidores de OpenStreetMap las calles de las zonas por las que pasaste: verán los recuadros del mapa, de unos 2 km, pero no tus recorridos ni las fechas.</p><p>Se hará con cada periodo que abras. Si es largo, se preguntará antes.</p><div class="row"><button class="pri" data-streets="on">Descargar calles</button><button data-streets="no">Ahora no</button></div>`);
 }
 
 function warp() { S.W = S.auto ? buildPacedWarp(S.segs, S.pace) : buildWarp(S.segs); S.T = S.W.at(-1)?.[1] ?? 0; }
@@ -124,7 +81,7 @@ function setSpeed(v: string) {
 }
 
 export function closePlayer(map: MLMap) {
-  pause(); S.load++; stopStreets(); streetsBox('');
+  pause(); S.load++; streets.cancel();
   clearCaption();
   Object.assign(S, { segs: [], raw: [], pace: [], W: [], T: 0, pb: 0, cur: null, key: '', mode: null });
   $('#player').hidden = true; showPlaces(map, true);
@@ -229,14 +186,6 @@ export function initPlayer(map: MLMap) {
   setSpeed(speed.value);
   speed.onchange = () => { setSpeed(speed.value); localStorage.setItem(SPEED_KEY, speed.value); };
   $('#pl-follow').onclick = e => { S.follow = !S.follow; (e.currentTarget as HTMLElement).setAttribute('aria-pressed', String(S.follow)); };
-  $('#pl-streets').onclick = () => void askStreets(map);
-  $('#pl-streets').setAttribute('aria-pressed', String(streetsOn()));
-  $('#streets').onclick = e => {
-    const to = (e.target as Element).closest<HTMLElement>('[data-streets]')?.dataset.streets; if (!to) return;
-    if (to === 'no') return streetsBox('');
-    if (to === 'on') { setStreets(true); streetsBox(''); return void resume(map); }
-    if (to === 'off' || to === 'stop') { setStreets(false); streetsBox(''); void swap(map); return; }
-    void rebuild(map); streetsBox(' ');
-  };
+  streets = createStreetsBox({ period: () => S.segs.length ? { from: S.from, to: S.to, load: S.load } : null, swap: () => swap(map) });
   $('#pl-close').onclick = () => closePlayer(map);
 }

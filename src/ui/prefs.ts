@@ -28,7 +28,7 @@ const calmer = matchMedia('(prefers-reduced-motion: reduce)'), stronger = matchM
 export const reducedMotion = () => prefs.calm ?? calmer.matches;
 export const highContrast = () => prefs.contrast ?? stronger.matches;
 
-/** Lo que se arregla solo con CSS. El mapa va aparte: hay que rehacer su estilo (`restyle` en main.ts) */
+/** Lo que se arregla solo con CSS. El mapa va aparte: hay que rehacer su estilo (`restyle` en app/look.ts) */
 export function applyPrefs() {
   const root = document.documentElement;
   root.style.setProperty('--ts', String(prefs.text));

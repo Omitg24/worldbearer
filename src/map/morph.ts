@@ -1,6 +1,6 @@
 import { reducedMotion } from '../ui/prefs';
 import type { Map as MLMap } from 'maplibre-gl';
-import { atMinZoom, fitZoom, framePadding, latShift, lockZoom } from './camera';
+import { atMinZoom, fitZoom, framePadding, latShift, lockZoom } from './framing';
 
 /**
  * Desenrolla el globo en un mapamundi, y al revés. MapLibre ya sabe mezclar las dos proyecciones en la GPU (es lo

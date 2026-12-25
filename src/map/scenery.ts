@@ -1,5 +1,5 @@
 import type { Map as MLMap } from 'maplibre-gl';
-import { globeRadius, globeView } from './camera';
+import { globeRadius, globeView } from './framing';
 import type { Theme } from './themes';
 import { createBackdrop } from './backdrop';
 import { createStatue, type Statue, type View } from './statue';

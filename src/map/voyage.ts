@@ -1,5 +1,6 @@
 import type { Map as MLMap } from 'maplibre-gl';
-import { atMinZoom, framePadding, narrow, reframe } from './camera';
+import { reframe } from './camera';
+import { atMinZoom, framePadding, narrow } from './framing';
 import { enterHall, globeAt, leaveHall, prepareScenery, rest, setPose, type Pose } from './scenery';
 import { createSky, type Sky } from './sky';
 import { preload } from './statue';
