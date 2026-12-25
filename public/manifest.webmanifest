@@ -1,0 +1,17 @@
+{
+  "id": "worldbearer",
+  "name": "Worldbearer",
+  "short_name": "Worldbearer",
+  "description": "Tus viajes y tu cronología de Google Maps en un globo, sin que salgan de tu equipo.",
+  "lang": "es",
+  "start_url": "./",
+  "scope": "./",
+  "display": "standalone",
+  "background_color": "#0b0705",
+  "theme_color": "#0b0705",
+  "categories": ["travel", "navigation"],
+  "icons": [
+    { "src": "icon/titan-192.png", "sizes": "192x192", "type": "image/png" },
+    { "src": "icon/titan-512.png", "sizes": "512x512", "type": "image/png" }
+  ]
+}
