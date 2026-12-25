@@ -818,13 +818,11 @@ test('un corte de red no deja huecos: las teselas que fallan se vuelven a pedir'
 });
 
 test('mientras llega el mapa, el mar es mar y no un rectángulo de tierra', async ({ page }) => {
+  // retenidas desde antes de cargar la página: una tesela de las de lejos que se cuele ya taparía el mar
+  let release = () => {}; const gate = new Promise<void>(r => { release = r; });
+  await page.route('**/*.pbf', async r => { await gate; await r.fulfill({ status: 200, body: '' }); });
   await useTheme(page, 'titan');
-  await page.evaluate(() => {
-    const w = window as any, real = w.fetch.bind(w); let open = () => {};
-    const gate = new Promise<void>(r => { open = r; }); w.release = open;
-    w.fetch = async (url: any, o: any) => { if (String(url).endsWith('.pbf')) await gate; return real(url, o); };
-    w.map.jumpTo({ center: [-30, 40], zoom: 8 }); // en mitad del Atlántico
-  });
+  await page.evaluate(() => (window as any).map.jumpTo({ center: [-30, 40], zoom: 8 })); // en mitad del Atlántico
   const colour = () => page.evaluate(() => new Promise<number[]>(done => {
     const m = (window as any).map;
     m.once('render', () => {
@@ -835,7 +833,7 @@ test('mientras llega el mapa, el mar es mar y no un rectángulo de tierra', asyn
   }));
   await expect.poll(colour).toEqual([82, 63, 40]);
   // al llegar la tesela (aquí vacía, o sea, sin agua) manda ella: su suelo tapa el mar de base
-  await page.evaluate(() => (window as any).release());
+  release();
   await expect.poll(colour).toEqual([150, 121, 79]);
 });
 

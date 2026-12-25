@@ -14,6 +14,8 @@ export default defineConfig({
   use: {
     baseURL: 'http://localhost:1420',
     viewport: { width: 1280, height: 800 },
+    // sin gráfica, la mitad de resolución: la ventana mide lo mismo y hay cuatro veces menos que dibujar
+    deviceScaleFactor: process.env.CI ? 0.5 : 1,
     locale: 'es-ES',
     timezoneId: 'Europe/Madrid',
     // MapLibre necesita WebGL: aquí con la gráfica del equipo; en CI no hay, y se hace por software (satura la CPU)
