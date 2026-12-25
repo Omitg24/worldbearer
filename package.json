@@ -6,8 +6,10 @@
     "dev": "vite",
     "build": "tsc --noEmit && vite build",
     "preview": "vite preview",
-    "typecheck": "tsc --noEmit",
-    "tauri": "tauri"
+    "typecheck": "tsc --noEmit && tsc -p tests",
+    "tauri": "tauri",
+    "test": "vitest run",
+    "test:e2e": "playwright test"
   },
   "author": "Omar Teixeira",
   "license": "MIT",
@@ -15,11 +17,26 @@
     "maplibre-gl": "^5.24.2"
   },
   "devDependencies": {
+    "@playwright/test": "^1.66.1",
     "@tauri-apps/cli": "^2.13.1",
     "@types/geojson": "^7946.0.16",
+    "@types/node": "^26.6.12",
+    "fake-indexeddb": "^6.2.9",
     "typescript": "^7.1.2",
-    "vite": "^8.4.6"
+    "vite": "^8.4.6",
+    "vitest": "^5.1.2"
   },
   "private": true,
-  "type": "module"
+  "type": "module",
+  "repository": {
+    "type": "git",
+    "url": "git+https://github.com/Omitg24/worldbearer.git"
+  },
+  "homepage": "https://github.com/Omitg24/worldbearer#readme",
+  "bugs": {
+    "url": "https://github.com/Omitg24/worldbearer/issues"
+  },
+  "engines": {
+    "node": ">=22.12"
+  }
 }

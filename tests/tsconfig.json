@@ -1,0 +1,5 @@
+{
+  "extends": "../tsconfig.json",
+  "compilerOptions": { "noEmit": true, "types": ["vite/client", "geojson", "node"] },
+  "include": [".", "../playwright.config.ts", "../vite.config.ts"]
+}
