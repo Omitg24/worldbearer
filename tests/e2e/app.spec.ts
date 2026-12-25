@@ -451,6 +451,25 @@ test('Contemplar deja solo el globo, centrado, y Esc lo devuelve todo', async ({
   await expect(page.locator('#hud')).toBeVisible();
 });
 
+test('Contemplar: volver a entrar mientras se sale de la pantalla completa no lo cierra', async ({ page }) => {
+  // una pantalla completa de mentira que avisa tarde, como en un equipo lento
+  await page.evaluate(() => {
+    let el: Element | null = null; const later = (to: Element | null) => new Promise<void>(ok => setTimeout(() => { const was = el; el = to; if (was !== to) document.dispatchEvent(new Event('fullscreenchange')); ok(); }, 300));
+    Object.defineProperty(document, 'fullscreenElement', { get: () => el });
+    document.exitFullscreen = () => later(null); Element.prototype.requestFullscreen = function () { return later(this); };
+  });
+  const full = () => page.evaluate(() => !!document.fullscreenElement), zen = page.locator('body.zen');
+  await page.keyboard.press('f'); await expect.poll(full).toBe(true);
+  await page.keyboard.press('f'); await page.keyboard.press('f');
+  await page.waitForTimeout(900);
+  await expect(zen).toHaveCount(1);
+  await page.evaluate(() => document.exitFullscreen()); // salir por el navegador sí lo cierra
+  await expect(zen).toHaveCount(0);
+  await page.keyboard.press('f'); await page.keyboard.press('f'); // y salir antes de que llegue no la deja puesta
+  await page.waitForTimeout(900);
+  expect(await full()).toBe(false);
+});
+
 test('Ajustes ofrece instalar la app cuando el navegador lo permite', async ({ page }) => {
   await page.click('[data-panel=settings]');
   await expect(page.locator('#b-install')).toHaveCount(0);
