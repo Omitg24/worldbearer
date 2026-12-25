@@ -4,7 +4,7 @@ export default defineConfig({
   testDir: 'tests/e2e',
   fullyParallel: true,
   forbidOnly: !!process.env.CI,
-  // el mapa se dibuja por software: muchos navegadores a la vez se quitan CPU entre sí
+  // muchos navegadores a la vez se quitan recursos entre sí
   workers: process.env.CI ? 2 : 4,
   expect: { timeout: 15_000 },
   timeout: 60_000,
@@ -15,8 +15,8 @@ export default defineConfig({
     viewport: { width: 1280, height: 800 },
     locale: 'es-ES',
     timezoneId: 'Europe/Madrid',
-    // WebGL por software: MapLibre lo necesita y en CI no hay GPU
-    launchOptions: { args: ['--use-angle=swiftshader', '--enable-unsafe-swiftshader'] },
+    // MapLibre necesita WebGL: aquí con la gráfica del equipo; en CI no hay, y se hace por software (satura la CPU)
+    launchOptions: { args: process.env.CI ? ['--use-angle=swiftshader', '--enable-unsafe-swiftshader'] : ['--enable-gpu', ...(process.platform === 'win32' ? ['--use-angle=d3d11'] : [])] },
   },
   webServer: { command: 'npm run dev', url: 'http://localhost:1420', reuseExistingServer: !process.env.CI },
 });

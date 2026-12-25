@@ -8,12 +8,14 @@
     "preview": "vite preview",
     "typecheck": "tsc --noEmit && tsc -p tests",
     "tauri": "tauri",
-    "test": "vitest run",
+    "test": "node scripts/test.mjs",
     "test:e2e": "playwright test"
   },
   "author": "Omar Teixeira",
   "license": "MIT",
   "dependencies": {
+    "@fontsource-variable/cinzel": "^5.3.1",
+    "@fontsource-variable/exo-2": "^5.3.1",
     "maplibre-gl": "^5.24.2"
   },
   "devDependencies": {
@@ -22,6 +24,8 @@
     "@types/geojson": "^7946.0.16",
     "@types/node": "^26.6.12",
     "fake-indexeddb": "^6.2.9",
+    "meshoptimizer": "^1.3.0",
+    "three": "^0.188.0",
     "typescript": "^7.1.2",
     "vite": "^8.4.6",
     "vitest": "^5.1.2"
