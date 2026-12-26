@@ -28,7 +28,7 @@ Estado a 25 de diciembre de 2026 (primera versión del repo).
 - [x] Ajustes de accesibilidad: tamaño del texto, animaciones, contraste y colores para daltonismo.
 - [x] Resumen, Buscar y Contemplar en la columna; el tema y de qué va, bajo el título.
 - [x] La web se instala como app y arranca sin conexión (el mapa de calles sí necesita red).
-- [x] Publicada: la web en `https://omitg24.github.io/worldbearer/`, que se actualiza sola cuando pasa CI, y los instaladores de la `v0.1.0`. Para sacar otra versión, `npm version minor && git push --follow-tags` y publicar el borrador.
+- [x] Publicada: la web en `https://omitg24.github.io/worldbearer/`, que se actualiza sola cuando pasa CI, y los instaladores de la `v0.1.1`. Para sacar otra versión, `npm version minor && git push --follow-tags` y publicar el borrador.
 - [x] Pruebas: Vitest (lógica) y Playwright (interfaz), con integración continua en GitHub Actions.
 - [x] En español, inglés, francés, alemán, italiano y portugués de Brasil (`docs/ARQUITECTURA.md`, apartado Idiomas).
 - [x] Código por capas, con una sección por archivo y una prueba que lo vigila (`docs/ARQUITECTURA.md`).

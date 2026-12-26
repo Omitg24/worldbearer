@@ -1,6 +1,6 @@
 {
   "name": "worldbearer",
-  "version": "0.1.0",
+  "version": "0.1.1",
   "description": "Your travels and your Google Maps timeline on a globe that runs smoothly, entirely on your own computer.",
   "scripts": {
     "dev": "vite",

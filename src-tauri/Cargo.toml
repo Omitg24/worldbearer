@@ -1,6 +1,6 @@
 [package]
 name = "worldbearer"
-version = "0.1.0"
+version = "0.1.1"
 description = "Worldbearer: tus viajes y tu cronología en un globo"
 authors = ["Omar Teixeira"]
 edition = "2021"
