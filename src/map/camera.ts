@@ -16,6 +16,12 @@ let flight: (() => void) | null = null;
 function flying(map: MLMap, again: () => void) { flight = again; map.once('moveend', () => { flight = null; }); }
 
 /**
+ * Mover la cámara cuando se para. Nunca dentro del propio `moveend`: si lo que la para es otro movimiento que
+ * empieza, MapLibre se queda con dos animaciones a la vez y deja de dibujar. Si al volver ya se mueve, no se hace.
+ */
+function onceStill(map: MLMap, then: () => void) { queueMicrotask(() => { if (!map.isMoving()) then(); }); }
+
+/**
  * Recoloca el mapa al abrir o cerrar el panel (o al cambiar el tamaño de la ventana) sin cambiar lo que se
  * está mirando. Si se veía el mundo entero, se vuelve a ajustar al hueco nuevo.
  */
@@ -33,7 +39,8 @@ export function reframe(map: MLMap, duration = 450, whole?: boolean) {
 
 /** Al llegar al tope alejando a mano, el globo vuelve a su sitio para que quepa el escenario */
 export function settleWhole(map: MLMap) {
-  if (!flight && !morphing() && !isFlat(map) && atMinZoom(map) && Math.abs(map.getPadding().bottom! - framePadding(true).bottom) > 1) reframe(map, 500, true);
+  if (flight) return;
+  onceStill(map, () => { if (!flight && !morphing() && !isFlat(map) && atMinZoom(map) && Math.abs(map.getPadding().bottom! - framePadding(true).bottom) > 1) reframe(map, 500, true); });
 }
 
 /** Pone el límite de zoom que toca. Si sube, espera a que acabe el movimiento que viene, para no dar un salto */
@@ -84,7 +91,7 @@ export function descendTo(map: MLMap, at: [number, number], zoom: number) {
   relock(map);
   flying(map, again);
   map.once('moveend', () => { // si por el camino se ha cogido el globo, no se sigue
-    const c = map.getCenter(); if (Math.abs(c.lat - at[1]) < 0.5 && Math.abs(((c.lng - at[0]) % 360 + 540) % 360 - 180) < 0.5) land();
+    const c = map.getCenter(); if (Math.abs(c.lat - at[1]) < 0.5 && Math.abs(((c.lng - at[0]) % 360 + 540) % 360 - 180) < 0.5) onceStill(map, land);
   });
   map.easeTo({ center: at, zoom: fitZoom(map) + latShift(map, at[1]), padding: framePadding(true), bearing: 0, pitch: 0, duration: 1500, easing: t => 1 - (1 - t) ** 3 });
 }
