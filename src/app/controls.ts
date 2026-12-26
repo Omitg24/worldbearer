@@ -19,11 +19,13 @@ export function createControls(map: MLMap) {
   out.onclick = () => { map.zoomOut(); };
   $('#b-in').onclick = () => { map.zoomIn(); };
 
-  const home = () => { hold(false); goHome(map); };
-  $('#b-home').onclick = home;
-
-  const toggleFlat = () => { flat = !flat; $('#b-flat').setAttribute('aria-pressed', String(flat)); morph(map, flat, dimScenery); };
+  const setFlat = (on: boolean, home = false) => { flat = on; $('#b-flat').setAttribute('aria-pressed', String(on)); morph(map, on, dimScenery, home); };
+  const toggleFlat = () => setFlat(!flat);
   $('#b-flat').onclick = toggleFlat;
+
+  /** El globo entero. Desde el mapa plano, se enrolla y se aleja a la vez */
+  const home = () => { hold(false); if (flat) setFlat(false, true); else goHome(map); };
+  $('#b-home').onclick = home;
 
   /** El botón dice si la señal de dónde estás está puesta */
   function showMe() {

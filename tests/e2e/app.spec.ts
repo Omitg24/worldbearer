@@ -425,6 +425,20 @@ test('el globo se desenrolla poco a poco hasta el mapamundi y vuelve', GPU, asyn
   await run('1globe');
 });
 
+test('ver el globo entero desde el mapa plano vuelve al globo, también de cerca', async ({ page }) => {
+  const flat = page.locator('#b-flat'), type = () => page.evaluate(() => (window as any).map.getProjection().type);
+  for (const near of [false, true]) {
+    await flat.click();
+    await expect.poll(type).toBe('mercator');
+    if (near) await page.evaluate(() => (window as any).map.jumpTo({ center: [2, 48], zoom: 9, bearing: 40, pitch: 30 }));
+    await page.click('#b-home');
+    await expect(flat).toHaveAttribute('aria-pressed', 'false');
+    await expect.poll(type).not.toBe('mercator');
+    await expect(page.locator('#b-out')).toBeDisabled(); // tan lejos como se puede
+    await expect.poll(() => page.evaluate(() => { const m = (window as any).map; return [Math.round(m.getCenter().lat), m.getBearing(), m.getPitch()]; })).toEqual([25, 0, 0]);
+  }
+});
+
 test('los controles del mapa no chocan con el reproductor ni con el panel', async ({ page }) => {
   await importTimeline(page);
   await page.click('[data-month="2025-05"]');

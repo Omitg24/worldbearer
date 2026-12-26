@@ -1,6 +1,6 @@
 import { reducedMotion } from '../ui/prefs';
 import type { Map as MLMap } from 'maplibre-gl';
-import { atMinZoom, fitZoom, framePadding, latShift, lockZoom } from './framing';
+import { atMinZoom, fitZoom, framePadding, HOME_LAT, latShift, lockZoom } from './framing';
 
 /**
  * Desenrolla el globo en un mapamundi, y al revés. MapLibre ya sabe mezclar las dos proyecciones en la GPU (es lo
@@ -35,15 +35,16 @@ let end: (() => void) | null = null;
 export function finishMorph() { end?.(); }
 export const morphing = () => !!end;
 
-/** `onFrame` recibe cuánto hay de plano, de 0 (globo) a 1 (mapamundi) */
-export function morph(map: MLMap, flat: boolean, onFrame: (k: number) => void) {
+/** `onFrame` recibe cuánto hay de plano, de 0 (globo) a 1 (mapamundi). `home`: acaba con el globo entero, se mire lo que se mire */
+export function morph(map: MLMap, flat: boolean, onFrame: (k: number) => void, home = false) {
   finishMorph();
   map.stop();
-  const whole = atMinZoom(map), z0 = map.getZoom(), { lng, lat } = map.getCenter();
+  const whole = home || atMinZoom(map), z0 = map.getZoom(), { lng, lat } = map.getCenter(), lat1 = home ? HOME_LAT : lat;
+  const b0 = map.getBearing(), t0 = map.getPitch(), b1 = home ? 0 : b0, t1 = home ? 0 : t0;
   map.setMinZoom(Math.min(map.getMinZoom(), fitZoom(map, true), fitZoom(map, false)));
   if (!flat) map.setProjection({ type: 'globe' });
   // de mundo entero a mundo entero; si se estaba mirando algo de cerca, no se mueve
-  const z1 = !whole ? z0 : flat ? fitZoom(map, true) : fitZoom(map, false) + latShift(map, lat, false);
+  const z1 = !whole ? z0 : flat ? fitZoom(map, true) : fitZoom(map, false) + latShift(map, lat1, false);
 
   const p0 = map.getPadding(), p1 = whole ? framePadding(!flat) : p0;
 
@@ -51,19 +52,22 @@ export function morph(map: MLMap, flat: boolean, onFrame: (k: number) => void) {
   const stop = () => {
     cancelAnimationFrame(raf); end = null;
     if (flat) map.setProjection({ type: 'mercator' }); else drive(map, GLOBE);
-    map.jumpTo({ center: [lng, lat], zoom: z1, padding: p1 });
+    map.jumpTo({ center: [lng, lat1], zoom: z1, bearing: b1, pitch: t1, padding: p1 });
     lockZoom(map);
     onFrame(+flat);
   };
   end = stop;
   if (reducedMotion()) return stop();
 
-  let t0 = 0;
+  // el centro se mueve al ritmo al que se aleja: de cerca, poco a poco, para que el suelo no pase volando
+  const far = 2 ** (z0 - z1) - 1, pan = (z: number, e: number) => Math.abs(far) < 0.01 ? e : (2 ** (z0 - z) - 1) / far;
+
+  let start = 0;
   const step = (now: number) => {
-    t0 ||= now;
-    const x = Math.min(1, (now - t0) / MS), e = x < 0.5 ? 4 * x ** 3 : 1 - (2 - 2 * x) ** 3 / 2, k = flat ? e : 1 - e;
+    start ||= now;
+    const x = Math.min(1, (now - start) / MS), e = x < 0.5 ? 4 * x ** 3 : 1 - (2 - 2 * x) ** 3 / 2, k = flat ? e : 1 - e, z = z0 + (z1 - z0) * e;
     if (x === 1) return stop();
-    map.jumpTo({ center: [lng, lat], zoom: z0 + (z1 - z0) * e, padding: { ...p1, bottom: p0.bottom! + (p1.bottom! - p0.bottom!) * e } });
+    map.jumpTo({ center: [lng, lat + (lat1 - lat) * pan(z, e)], zoom: z, bearing: b0 + (b1 - b0) * e, pitch: t0 + (t1 - t0) * e, padding: { ...p1, bottom: p0.bottom! + (p1.bottom! - p0.bottom!) * e } });
     mix(map, k);
     onFrame(k);
     raf = requestAnimationFrame(step);
