@@ -96,7 +96,7 @@ Hubo un tema Neón (ciudad futurista): Omar lo descartó porque no le convencía
 Dunas es un homenaje a la ciencia ficción del desierto. El gusano y los ornitópteros son modelos de la comunidad (Omar los prefirió a los propios, que quedaban pobres); en la interfaz, ni nombres ni logotipos de ninguna saga. Los adornos del globo están en `decor.ts` y solo se ven de lejos.
 
 ## Icono
-En `public/icon/`, una pareja por tema (`holo` y `titan`): la normal y la `-small`, simplificada para 64 px o menos. La pestaña usa la pequeña: `titan` en los temas cálidos y `holo` en los demás (`setIcon` en `app/look.ts`). La app de escritorio lleva la del holograma: `npx tauri icon <PNG de 1024 px> -o src-tauri/icons` con la normal, y luego la pequeña en `32x32.png`, `64x64.png` y los tamaños pequeños de `icon.ico`.
+El Atlas de bronce de la app, con un globo oscuro en las manos (autor y licencia, en `public/icon/LICENCIA.md`). En `public/icon/`, una pareja por tema (`holo` y `titan`): la normal y la `-small`, más de cerca, para 64 px o menos. La pestaña usa la pequeña: `titan` en los temas cálidos y `holo` en los demás (`setIcon` en `app/look.ts`). La web instalada y la app de escritorio llevan la de Titán: `npx tauri icon <PNG de 1024 px> -o src-tauri/icons` con la normal, y luego la pequeña en `32x32.png`, `64x64.png` y los tamaños pequeños de `icon.ico`.
 
 ## Cambio de tema
 
