@@ -367,6 +367,48 @@ test('marcar un sitio en el mapa le pone la localidad más cercana', async ({ pa
   await expect(page.locator('[data-f=name]')).toHaveValue('París');
 });
 
+test('cerrar el formulario mientras se marca un sitio deja de marcar', async ({ page }) => {
+  await page.click('[data-panel=trips]');
+  await page.click('[data-new=trip]');
+  await page.click('#f-pick');
+  await expect(page.locator('body')).toHaveClass(/picking/);
+  await page.click('#panel-close');
+  await expect(page.locator('body')).not.toHaveClass(/picking/);
+});
+
+test('si una sección se pide dos veces seguidas, queda lo último aunque lo primero tarde más', async ({ page }) => {
+  await page.click('[data-panel=import]');
+  await page.setInputFiles('#f-trips', json([2024, 2025].map(y => ({ id: String(y), k: 'city', name: `viaje${y}`, cc: 'FR', lat: 48, lng: 2, y, m: 5 }))));
+  await page.click('[data-panel=year]');
+  await expect(page.locator('.years b')).toHaveText('2025');
+  // los kilómetros de 2024 tardan en leerse; los de 2025, no
+  await page.evaluate(() => {
+    const get = IDBObjectStore.prototype.get;
+    IDBObjectStore.prototype.get = function (k: any) {
+      const r = get.call(this, k); if (k !== '2024-05') return r;
+      let f: any; Object.defineProperty(r, 'onsuccess', { set(v) { f = v; } });
+      r.addEventListener('success', e => setTimeout(() => f.call(r, e), 500));
+      return r;
+    };
+    const b = document.querySelector<HTMLElement>('[data-recap="2024"]')!, body = document.querySelector('#panel-body')!;
+    const to = document.createElement('button'); to.dataset.recap = '2025'; body.append(to);
+    b.click(); setTimeout(() => to.click(), 100); // el segundo, cuando el primero ya está leyendo
+  });
+  await page.waitForTimeout(900);
+  await expect(page.locator('.years b')).toHaveText('2025');
+  const [file] = await Promise.all([page.waitForEvent('download'), page.click('#b-recap-save')]);
+  expect(file.suggestedFilename()).toBe('worldbearer-2025.png');
+});
+
+test('al salir de Titán se suelta la gráfica de la figura', async ({ page }) => {
+  await expect(page.locator('#scenery-front>canvas')).toHaveClass('on');
+  await page.emulateMedia({ reducedMotion: 'reduce' });
+  const old = await page.evaluateHandle(() => document.querySelector<HTMLCanvasElement>('#scenery-front>canvas')!);
+  for (const t of ['clean', 'titan']) { await page.click('[data-panel=theme]'); await page.click(`#themes [data-theme=${t}]`); await page.click('#panel-close'); }
+  expect(await old.evaluate(c => c.getContext('webgl2')!.isContextLost())).toBe(true);
+  await expect(page.locator('#scenery-front>canvas')).toHaveClass('on'); // y al volver, sale otra vez
+});
+
 test('el globo se desenrolla poco a poco hasta el mapamundi y vuelve', GPU, async ({ page }) => {
   await page.evaluate(() => {
     const m = (window as any).map, seen: number[] = (window as any).seen = [];

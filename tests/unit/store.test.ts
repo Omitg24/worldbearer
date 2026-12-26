@@ -23,7 +23,7 @@ describe('viajes', () => {
   it('acepta el volcado {id, data} por líneas', async () => {
     expect(await importLegacy(file(['a', 'b'].map(id => JSON.stringify({ id, data: city({ name: id }) })).join('\r\n') + '\n'))).toBe(2);
   });
-  it.each([['no es json'], [{ app: 'otra cosa' }], [[]], [[{ k: 'city', cc: 'FR' }]], [[null]]])('rechaza %j sin guardar nada', async x => {
+  it.each([['no es json'], [{ app: 'otra cosa' }], [[]], [[{ k: 'city', cc: 'FR' }]], [[null]], [[city({ name: 'X', lat: '"><b>', lng: 1 })]]])('rechaza %j sin guardar nada', async x => {
     await expect(importLegacy(file(x))).rejects.toThrow();
     expect(await trips()).toEqual([]);
   });
@@ -44,6 +44,23 @@ describe('cronología guardada', () => {
     await db.put('meta', 'timeline', { acts: [], from: '', imported: '', months: { '2020-01': [1, 1, 1] } });
     await save(10);
     expect((await loadIndex())!.months).toEqual({ '2020-01': [1, 1, 1], '2025-05': [0, 0, 2] });
+  });
+});
+
+describe('almacenamiento', () => {
+  it('si algo no se puede guardar, no se queda a medias', async () => {
+    await db.put('trips', 'a', { k: 'city' });
+    await expect(db.change('trips', [['b', { k: 'city' }], ['c', { no: () => 0 }]], ['a'])).rejects.toThrow();
+    await expect(db.save({ months: [['2025-05', {}]], meta: [['timeline', () => 0]] })).rejects.toThrow();
+    expect(await db.all('trips')).toEqual([['a', { k: 'city' }]]);
+    expect(await db.all('months')).toEqual([]);
+  });
+  it('si la base no se abre, la próxima vez se vuelve a intentar', async () => {
+    vi.resetModules();
+    const again = await import('../../src/store/db'), open = vi.spyOn(indexedDB, 'open').mockImplementationOnce(() => { throw new Error('ocupada'); });
+    await expect(again.all('trips')).rejects.toThrow('ocupada');
+    expect(await again.all('trips')).toEqual([]);
+    open.mockRestore();
   });
 });
 

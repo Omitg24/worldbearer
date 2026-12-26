@@ -33,7 +33,7 @@ export function formHtml() {
   </form>`;
 }
 
-/** Conecta el formulario recién pintado. `done` se llama al terminar; con true si se ha guardado algo */
+/** Conecta el formulario recién pintado. `done` se llama al terminar; con true si se ha guardado algo. Devuelve cómo dejar de marcar en el mapa */
 export function bindForm(map: MLMap, say: (s: string) => void, done: (saved: boolean, kind: Kind) => void) {
   const $ = <T extends HTMLElement = HTMLInputElement>(id: string) => document.getElementById(id) as T;
   const form = $<HTMLFormElement>('edit'), q = $('f-q'), res = $('f-res'), err = $('f-err');
@@ -129,4 +129,5 @@ export function bindForm(map: MLMap, say: (s: string) => void, done: (saved: boo
   };
   drawRows();
   if (!D.old.length) q.focus();
+  return stopPick;
 }

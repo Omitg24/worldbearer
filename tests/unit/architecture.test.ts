@@ -3,7 +3,7 @@ import { posix } from 'node:path';
 import { describe, expect, it } from 'vitest';
 
 // Las reglas de docs/ARQUITECTURA.md («Capas»): cada carpeta solo usa las de su altura o más abajo
-const HEIGHT: Record<string, number> = { ui: 0, store: 0, map: 1, osm: 2, timeline: 2, trips: 2, app: 3, panels: 4, 'main.ts': 5 };
+const HEIGHT: Record<string, number> = { lib: 0, ui: 0, store: 0, map: 1, osm: 2, timeline: 2, trips: 2, app: 3, panels: 4, 'main.ts': 5 };
 const files = readdirSync('src', { recursive: true }).map(f => String(f).replaceAll('\\', '/')).filter(f => f.endsWith('.ts'));
 const layer = (f: string) => f.split('/')[0];
 /** Lo que importa cada archivo de los nuestros; sin contar lo que solo son tipos, que no existe al ejecutar */

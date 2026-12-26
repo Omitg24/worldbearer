@@ -1,3 +1,4 @@
+import type { Point } from '../lib/geo';
 import { T } from '../ui/i18n';
 import { MES_CORTO } from '../ui/text';
 import type { Entry, Stored } from './model';
@@ -31,8 +32,14 @@ export function isDailyLife(homes: Home[], e: Entry): boolean {
 }
 
 /** Punto donde pintarla: la ciudad, o el centro de la provincia */
-export function homePoint(h: Home): { lat: number; lng: number } | undefined {
+export function homePoint(h: Home): Point | undefined {
   return h.lat != null && h.lng != null ? { lat: h.lat, lng: h.lng } : h.cc === 'ES' ? province(h.prov) : undefined;
+}
+
+/** Dónde estaba tu casa en ese instante (minutos UTC). De un país entero no se sabe el punto */
+export function homePointAt(homes: Home[], t: number): Point | undefined {
+  const d = new Date(t * 60000), h = homeAt(homes, d.getUTCFullYear(), d.getUTCMonth() + 1);
+  return h && h.lvl !== 'country' ? homePoint(h) : undefined;
 }
 
 const ym = (y: number, m?: number) => (m ? MES_CORTO[m] + ' ' : '') + y;

@@ -46,8 +46,9 @@ export function yearPanel(shell: Shell): Panel {
       const [L, H, idx] = await Promise.all([trips(), homes(), loadIndex()]);
       const years = [...new Set([...L.map(t => t.y), ...Object.keys(idx?.months ?? {}).map(k => +k.slice(0, 4))])].sort((a, b) => b - a);
       if (!years.includes(chosen)) chosen = L.find(t => years.includes(t.y))?.y ?? years[0] ?? 0;
-      recap = await withKm(yearStats(chosen, L, H));
-      return yearHtml(recap, years, canShare(), L);
+      const y = chosen, stats = await withKm(yearStats(y, L, H));
+      if (y === chosen) recap = stats; // si no, ya se ha pedido otro
+      return yearHtml(stats, years, canShare(), L);
     },
     shown() { if (canvas()) drawYear(canvas(), recap, prefs.theme).catch(() => toast(T.year.noDraw)); },
     actions: {

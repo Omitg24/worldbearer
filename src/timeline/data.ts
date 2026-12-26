@@ -1,3 +1,4 @@
+import { runWorker } from '../lib/worker';
 import * as db from '../store/db';
 import { onStreets, signature, type Routes } from '../osm/match';
 import { countsOf, mergeMonth } from './parse';
@@ -19,28 +20,18 @@ async function month(k: string): Promise<MonthDoc | undefined> {
 export async function saveImport(index: TimelineIndex, months: MonthDoc[]): Promise<TimelineIndex> {
   const old = (await loadIndex())?.months ?? {};
   const merged = await Promise.all(months.map(async d => mergeMonth(d.m in old ? await db.get<MonthDoc>('months', d.m) : undefined, d)));
-  await db.putMany('months', merged.map(d => [d.m, d]));
   const out = { ...index, months: { ...old, ...Object.fromEntries(merged.map(d => [d.m, countsOf(d)])) } };
-  await db.put('meta', 'timeline', out);
+  await db.save({ months: merged.map(d => [d.m, d]), meta: [['timeline', out]] }); // juntos: el índice no puede decir otra cosa que los meses
   clearCache();
   return out;
 }
 
 /** Importa un archivo de Google Maps en un worker y lo guarda por meses en IndexedDB. */
-export function importTimeline(file: File, onProgress: (stage: Stage, pct: number) => void): Promise<TimelineIndex> {
-  return new Promise((ok, ko) => {
-    const w = new Worker(new URL('./import.worker.ts', import.meta.url), { type: 'module' });
-    w.onmessage = (e: MessageEvent<ImportMsg>) => {
-      const m = e.data;
-      if (m.type === 'progress') return onProgress(m.stage, m.pct);
-      w.terminate();
-      if (m.type === 'error') return ko(new Error(m.message));
-      onProgress('save', 0.95);
-      saveImport(m.index, m.months).then(ok, ko);
-    };
-    w.onerror = e => { w.terminate(); ko(new Error(e.message || 'worker')); };
-    w.postMessage(file);
-  });
+export async function importTimeline(file: File, onProgress: (stage: Stage, pct: number) => void): Promise<TimelineIndex> {
+  const w = new Worker(new URL('./import.worker.ts', import.meta.url), { type: 'module' });
+  const { index, months } = await runWorker<ImportMsg>(w, file, m => onProgress(m.stage, m.pct));
+  onProgress('save', 0.95);
+  return saveImport(index, months);
 }
 
 /** Meses con datos que tocan un periodo */

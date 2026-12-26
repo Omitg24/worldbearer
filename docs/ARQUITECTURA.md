@@ -42,9 +42,9 @@ Cada carpeta usa solo las de su altura o las de más abajo, y lo comprueba `test
 | `app/` | Lo que rodea a las secciones: panel y columna (`shell.ts`), mapa (`map.ts`), aspecto (`look.ts`), botones del mapa (`controls.ts`), importar (`importer.ts`), atajos (`shortcuts.ts`), contemplar (`zen.ts`), cabecera (`hud.ts`) |
 | `trips/`, `timeline/`, `osm/` | Los datos y su lógica: viajes, cronología y calles |
 | `map/` | Dibujar: estilos, cámara, temas y escenarios |
-| `ui/`, `store/` | Lo básico: textos, iconos, ajustes, avisos; IndexedDB |
+| `ui/`, `store/`, `lib/` | Lo básico: textos, iconos, ajustes, avisos; IndexedDB; distancias (`geo.ts`) y encargos a un worker (`worker.ts`) |
 
-**Añadir una sección**: un archivo en `panels/` que devuelva un `Panel` (contrato en `app/shell.ts`: título, `render` y lo que hace cada botón), registrarlo en `main.ts`, añadir su nombre a `PanelId` y ponerle un botón en `index.html`. Las demás no se tocan. Los botones se atienden por su atributo `data-…`, así que cualquiera puede llevar a otra sección (`data-open="cronos"`, `data-recap="2025"`).
+**Añadir una sección**: un archivo en `panels/` que devuelva un `Panel` (contrato en `app/shell.ts`: título, `render`, lo que hace cada botón y, si deja algo a medias, `left` para soltarlo al irse), registrarlo en `main.ts`, añadir su nombre a `PanelId` y ponerle un botón en `index.html`. Las demás no se tocan. Los botones se atienden por su atributo `data-…`, así que cualquiera puede llevar a otra sección (`data-open="cronos"`, `data-recap="2025"`).
 
 **Lo que una pieza necesita se le pasa** al crearla, en vez de buscarlo: `createLook(map, isFlat, leaving)`, `createStreetsBox(host)`. Así `streets-box.ts` no sabe nada del reproductor, ni el importador de la cabecera.
 
@@ -80,7 +80,7 @@ Modelo igual al del prototipo (entradas que comparten `trip`). `model.ts` agrupa
 `overpass.ts` pide a Overpass las vías de celdas de 0,02° y las guarda en IndexedDB. Cola de una petición a la vez, reintentos y varios servidores. `match.ts` coloca los recorridos sobre ellas y `streets.worker.ts` lo ejecuta por meses, a petición de `timeline/streets.ts` (`MAPA.md`). `data.ts` cambia los tramos al leerlos: mismos tramos y horas, así que el ritmo y los rótulos no se enteran.
 
 ### Almacenamiento (`src/store/db.ts`)
-IndexedDB con almacenes `months`, `meta`, `trips`, `osm`, `routes`. Copia de seguridad = JSON con todo menos los dos últimos, que se vuelven a sacar.
+IndexedDB con almacenes `months`, `meta`, `trips`, `osm`, `routes`. Copia de seguridad = JSON con todo menos los dos últimos, que se vuelven a sacar. Cada escritura es una transacción, o todo o nada, y no se da por hecha hasta que está guardada; al importar, los meses y su índice van en la misma (`save`).
 
 ### Idiomas (`src/ui/i18n.ts` y `src/ui/locales/`)
 

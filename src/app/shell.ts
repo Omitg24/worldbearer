@@ -16,6 +16,8 @@ export interface Panel {
   render(arg?: string): string | Promise<string>;
   /** Con el HTML ya puesto */
   shown?(): void;
+  /** Al irse de ella, o antes de volver a pintarla: para soltar lo que tenga a medias */
+  left?(): void;
   /**
    * Qué hace cada botón: por su atributo `data-…` (y recibe su valor) o por su `#id`. Valen en cualquier sección, así que
    * un botón que lleva a otra se puede poner donde haga falta.
@@ -35,7 +37,7 @@ export interface Shell {
 export function createShell(map: MLMap) {
   const panels = new Map<PanelId, Panel>(), actions = new Map<string, NonNullable<Panel['actions']>[string]>();
   const fields = { typed: new Map<string, Handler>(), changed: new Map<string, Handler>(), entered: new Map<string, Handler>() };
-  let open: PanelId | null = null;
+  let open: PanelId | null = null, turn = 0;
 
   const add = <T>(to: Map<string, T>, from: Record<string, T> = {}) => {
     for (const [k, f] of Object.entries(from)) { if (to.has(k)) throw new Error(`Dos paneles atienden «${k}»`); to.set(k, f); }
@@ -43,7 +45,8 @@ export function createShell(map: MLMap) {
   const showing = (id: PanelId) => open === id;
 
   async function show(id: PanelId | null, arg?: string) {
-    const moved = !open !== !id, panel = id && panels.get(id)!;
+    const mine = ++turn, moved = !open !== !id, panel = id && panels.get(id)!;
+    if (open) panels.get(open)!.left?.();
     open = id;
     for (const b of document.querySelectorAll<HTMLElement>('#dock [data-panel]')) b.setAttribute('aria-pressed', String(!!id && b.dataset.panel === ((panel as Panel).dock ?? id)));
     document.body.classList.toggle('has-panel', !!id);
@@ -52,7 +55,7 @@ export function createShell(map: MLMap) {
     if (!panel) return;
     $('#panel-title').textContent = typeof panel.title === 'string' ? panel.title : panel.title();
     const html = await panel.render(arg);
-    if (open !== id) return; // pudo cambiarse de panel mientras cargaba
+    if (mine !== turn) return; // mientras cargaba se ha pedido otra, o la misma con otra cosa
     $('#panel-body').innerHTML = html;
     panel.shown?.();
   }

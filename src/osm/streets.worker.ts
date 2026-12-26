@@ -3,6 +3,7 @@
  * Los cálculos están en match.ts y las descargas en overpass.ts. Para pararlo basta con terminar el worker: cada mes se
  * guarda al acabarlo, y las calles según llegan.
  */
+import { reply } from '../lib/worker';
 import * as db from '../store/db';
 import { buildSegments, type Segment } from '../timeline/segments';
 import type { MonthDoc } from '../timeline/types';
@@ -10,7 +11,7 @@ import { buildGraph, cellsFor, matchable, matchSegment, pack, signature, type Ro
 import { fetchCells, needed, waysIn } from './overpass';
 
 export type StreetsMsg = { type: 'progress'; month: number; of: number; stage: 'download' | 'match'; pct: number } | { type: 'done' } | { type: 'error'; message: string };
-const post = (m: StreetsMsg) => (self as unknown as Worker).postMessage(m);
+const post = reply<StreetsMsg>;
 /** Celdas por grafo: uno del mes entero podría no caber en memoria */
 const BLOCK = 120;
 

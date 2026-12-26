@@ -23,4 +23,10 @@ const and = new Intl.ListFormat(LOCALE, { type: 'conjunction' });
 export const listOf = (L: string[]) => and.format(L);
 
 const names = new Intl.DisplayNames(LOCALE, { type: 'region' });
-export const countryName = (cc: string) => { try { return names.of(cc.toUpperCase()) ?? cc; } catch { return cc; } };
+const known = new Map<string, string>();
+/** Se recuerdan: el buscador los pide una vez por cada localidad, y al navegador le cuesta */
+export function countryName(cc: string) {
+  let name = known.get(cc);
+  if (name === undefined) { try { name = names.of(cc.toUpperCase()) ?? cc; } catch { name = cc; } known.set(cc, name); }
+  return name;
+}

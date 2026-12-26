@@ -14,7 +14,7 @@ const findHtml = (trips: number) => `<input id="find" type="search" placeholder=
   ${trips ? `<button class="wide" id="b-random">${T.find.random}</button>` : ''}`;
 const resultsHtml = (L: Place[], seen: ReturnType<typeof placesOf>) => L.map(p => {
   const c = seen.find(x => x.cc === p.cc), n = p.k === 'country' ? c?.trips ?? 0 : p.k === 'city' ? c?.places.find(x => norm(x.name) === norm(p.name))?.years.length ?? 0 : 0;
-  return `<div class="trip"><button class="go" ${p.k === 'country' ? `data-country="${esc(p.cc)}"` : `data-at="${p.lat},${p.lng}"`} title="${T.common.seeMap}"><b>${esc(p.name)}</b><small>${esc(p.hint)}${n ? `<span>${T.find.been(plural(n, 'time'))}</span>` : ''}</small></button></div>`;
+  return `<div class="trip"><button class="go" ${p.k === 'country' ? `data-country="${esc(p.cc)}"` : `data-at="${esc(`${p.lat},${p.lng}`)}"`} title="${T.common.seeMap}"><b>${esc(p.name)}</b><small>${esc(p.hint)}${n ? `<span>${T.find.been(plural(n, 'time'))}</span>` : ''}</small></button></div>`;
 }).join('') || `<p class="gap">${T.find.none}</p>`;
 
 export function findPanel(map: MLMap): Panel {

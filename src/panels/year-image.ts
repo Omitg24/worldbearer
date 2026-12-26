@@ -5,8 +5,7 @@ import { fail } from '../ui/errors';
 import { T } from '../ui/i18n';
 import { countryName, noun, num } from '../ui/text';
 
-/** La imagen del año para guardar o compartir. Se dibuja en el equipo. */
-/** Una sola vez, no por fotograma: por eso vale un lienzo 2D */
+/** La imagen del año para guardar o compartir. Se dibuja en el equipo y una sola vez, no por fotograma: por eso vale un lienzo 2D */
 export async function drawYear(c: HTMLCanvasElement, s: YearStats, theme: ThemeId) {
   const [W] = await Promise.all([loadWorld(), Promise.all(['500 100px "Cinzel Variable"', '400 30px "Exo 2 Variable"', '650 30px "Exo 2 Variable"'].map(f => document.fonts.load(f)))]);
   const t = THEMES[theme], g = c.getContext('2d')!, w = c.width, css = getComputedStyle(document.body), v = (n: string) => css.getPropertyValue(n).trim();
@@ -76,6 +75,5 @@ export async function drawYear(c: HTMLCanvasElement, s: YearStats, theme: ThemeI
   g.fillStyle = dim; g.font = `500 28px ${title}`; g.fillText('Worldbearer', X, 1312);
 }
 
-const file = (c: HTMLCanvasElement, y: number) => new Promise<File>((ok, ko) => c.toBlob(b => b ? ok(new File([b], `worldbearer-${y}.png`, { type: 'image/png' })) : ko(fail('image')), 'image/png'));
-export const recapFile = file;
+export const recapFile = (c: HTMLCanvasElement, y: number) => new Promise<File>((ok, ko) => c.toBlob(b => b ? ok(new File([b], `worldbearer-${y}.png`, { type: 'image/png' })) : ko(fail('image')), 'image/png'));
 export const canShare = () => { try { return !!navigator.canShare?.({ files: [new File([], 'a.png', { type: 'image/png' })] }); } catch { return false; } };

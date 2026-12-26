@@ -1,3 +1,4 @@
+import { RAD, type Point } from '../lib/geo';
 import type { Segment, Visit } from './segments';
 import type { Mode } from './types';
 
@@ -6,7 +7,6 @@ import type { Mode } from './types';
  * Cada día (UTC) se clasifica por lo lejos que se llega de casa ese día, y de ahí sale cuánto dura en pantalla.
  */
 export type Pace = 'home' | 'daily' | 'trip';
-export interface Point { lat: number; lng: number }
 
 const HOME_KM = 1.5, TRIP_KM = 40;
 /** Segundos en pantalla de un día entero de rutina, contando recorridos y paradas */
@@ -19,7 +19,6 @@ const FLIGHT = 4;
 /** En un viaje, las paradas se notan; de noche, un poco más */
 const STOP = 0.9, NIGHT = 1.3;
 
-const RAD = Math.PI / 180;
 /** Distancia aproximada, de sobra para decidir si algo está cerca o lejos */
 const km = (a: Point, lng: number, lat: number) => Math.hypot((lat - a.lat), (((lng - a.lng + 540) % 360) - 180) * Math.cos(a.lat * RAD)) * 111.2;
 const dayOf = (t: number) => Math.floor(t / 1440);

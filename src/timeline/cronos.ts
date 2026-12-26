@@ -1,7 +1,7 @@
 import type { Map as MLMap } from 'maplibre-gl';
 import { flyToBounds } from '../map/camera';
 import { framePadding } from '../map/framing';
-import { homeAt, homePoint } from '../trips/homes';
+import { homePointAt } from '../trips/homes';
 import { showPlaces } from '../trips/layer';
 import { homes } from '../trips/model';
 import { $ } from '../ui/dom';
@@ -46,7 +46,7 @@ export async function showPeriod(map: MLMap, from: number, to: number, label: st
   const segs = arcs(raw);
   pause();
   Object.assign(S, { from, to, segs, raw, label, key: segs.length ? key : '', pb: 0, cur: null, mode: null,
-    pace: paceOf(raw, visits, t => { const d = new Date(t * 60000), h = homeAt(H, d.getUTCFullYear(), d.getUTCMonth() + 1); return h && h.lvl !== 'country' ? homePoint(h) : undefined; }) });
+    pace: paceOf(raw, visits, t => homePointAt(H, t)) });
   warp(); startCaptions(raw, S.pace);
   setTimelineData(map, segs, visits);
   setTimelineCut(map, null); setHead(map, null, 0);
@@ -158,9 +158,9 @@ function drawRibbon() {
   const c = $<HTMLCanvasElement>('#pl-ribbon'), w = c.clientWidth, h = c.clientHeight, dpr = devicePixelRatio || 1;
   if (!w || !S.T) return;
   c.width = Math.round(w * dpr); c.height = Math.round(h * dpr);
-  const g = c.getContext('2d')!, css = getComputedStyle(document.body), k = c.width / S.T;
+  const g = c.getContext('2d')!, css = getComputedStyle(document.body), k = c.width / S.T, tint: Partial<Record<Mode, string>> = {};
   S.segs.forEach((s, i) => {
-    g.fillStyle = css.getPropertyValue(`--tr-${s.mode}`);
+    g.fillStyle = tint[s.mode] ??= css.getPropertyValue(`--tr-${s.mode}`); // un año son miles de tramos
     // W tiene dos filas por tramo: su inicio y su fin en tiempo de reproducción
     const a = S.W[2 * i][1] * k, b = S.W[2 * i + 1][1] * k, full = s.mode === 'other' ? 0.35 : 1;
     g.fillRect(a, c.height * (1 - full), Math.max(1, b - a), c.height * full);

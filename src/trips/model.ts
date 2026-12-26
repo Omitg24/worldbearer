@@ -84,8 +84,9 @@ export async function importLegacy(file: File) {
   }
   // el id va también dentro de la entrada, como en el archivo
   const list = rows.map(r => r?.data ? [r.id ?? crypto.randomUUID(), r.data] : [r?.id ?? crypto.randomUUID(), r]) as [string, Entry][];
-  // home no lleva año; el resto lo necesita para ordenarse en la lista
-  if (!list.length || !list.every(([, e]) => typeof e?.k === 'string' && typeof e.cc === 'string' && (e.k === 'home' || Number.isFinite(e.y)))) throw fail('trips');
+  // home no lleva año; el resto lo necesita para ordenarse en la lista. Las coordenadas pueden faltar, pero no ser otra cosa
+  const place = (e: Entry) => [e.lat, e.lng].every(x => x == null || Number.isFinite(x));
+  if (!list.length || !list.every(([, e]) => typeof e?.k === 'string' && typeof e.cc === 'string' && (e.k === 'home' || Number.isFinite(e.y)) && place(e))) throw fail('trips');
   await db.putMany('trips', list);
   return list.length;
 }

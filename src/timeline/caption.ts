@@ -1,3 +1,4 @@
+import { kmApart } from '../lib/geo';
 import { reducedMotion } from '../ui/prefs';
 import { cityAt, loadPlaces, type Place, type Row } from '../trips/places';
 import { LOCALE, T } from '../ui/i18n';
@@ -37,7 +38,7 @@ export function tripDays(segs: Segment[], pace: Pace[]) {
 function nameOf(i: number) {
   if (!S.names.has(i)) {
     const s = S.segs[i], a = s.coords[0], b = s.coords.at(-1)!, at = ([lng, lat]: [number, number]) => cityAt(S.rows!, lat, lng);
-    const far = Math.hypot((b[0] - a[0]) * Math.cos(a[1] * Math.PI / 180), b[1] - a[1]) * 111.2 > FAR, to = at(b), from: Place | undefined = far ? at(a) : undefined;
+    const far = kmApart(...a, ...b) > FAR, to = at(b), from: Place | undefined = far ? at(a) : undefined;
     S.names.set(i, [from && from.name !== to?.name ? from.name : '', to?.name ?? '', to ? countryName(to.cc) : '']);
   }
   return S.names.get(i)!;

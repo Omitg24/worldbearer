@@ -1,3 +1,4 @@
+import { kmApart, RAD } from '../lib/geo';
 import { modeOf, type Mode, type MonthDoc } from './types';
 
 /** Un tramo dibujable: polilínea con su modo, y la hora (minutos UTC) de cada vértice */
@@ -91,7 +92,7 @@ export function positionAt(s: Segment, t: number): { index: number; pos: [number
  * el otro hemisferio), como en los mapas de las aerolíneas. Solo para dibujar: los kilómetros se cuentan sin la curva.
  */
 export function arcs(segs: Segment[]): Segment[] {
-  const R = Math.PI / 180, STEPS = 48;
+  const R = RAD, STEPS = 48;
   return segs.map(s => {
     if (s.mode !== 'flight') return s;
     const coords: [number, number][] = [s.coords[0]], times = [s.times[0]];
@@ -154,13 +155,12 @@ export function playAt(W: [number, number][], t: number) {
 
 /** Kilómetros por modo y días con algún recorrido de un periodo */
 export function summarize(segs: Segment[]) {
-  const km: Record<Mode, number> = { walk: 0, car: 0, train: 0, flight: 0, other: 0 }, days = new Set<number>(), R = Math.PI / 180;
+  const km: Record<Mode, number> = { walk: 0, car: 0, train: 0, flight: 0, other: 0 }, days = new Set<number>();
   for (const s of segs) {
     days.add(Math.floor(s.t0 / 1440));
     for (let i = 1; i < s.coords.length; i++) {
-      const [x0, y0] = s.coords[i - 1], [x1, y1] = s.coords[i];
-      const h = Math.sin((y1 - y0) * R / 2) ** 2 + Math.cos(y0 * R) * Math.cos(y1 * R) * Math.sin((x1 - x0) * R / 2) ** 2;
-      km[s.mode] += 12742 * Math.asin(Math.min(1, Math.sqrt(h)));
+      const a = s.coords[i - 1], b = s.coords[i];
+      km[s.mode] += kmApart(a[0], a[1], b[0], b[1]);
     }
   }
   return { km, days: days.size };

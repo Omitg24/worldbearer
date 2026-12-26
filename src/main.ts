@@ -57,7 +57,7 @@ initVisited(map, async country => { // al pulsar un país, sus lugares
 initSpin(map, () => prefs.rotate && !reducedMotion() && !voyaging() && $('#player').hidden && !document.body.classList.contains('picking'));
 
 async function wipe() {
-  for (const s of db.STORES) await db.clear(s);
+  await db.clear(...db.STORES);
   stopAutoload(); clearCache(); forgetFound(); controls.dropMe(); closePlayer(map);
   void refresh(); toast(T.settings.wiped); void shell.show(null);
 }

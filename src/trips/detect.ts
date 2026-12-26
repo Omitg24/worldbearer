@@ -1,5 +1,6 @@
+import { kmBetween, type Point } from '../lib/geo';
 import type { MonthDoc } from '../timeline/types';
-import { homeAt, homePoint, type Home } from './homes';
+import { homePointAt, type Home } from './homes';
 import type { Stored, Trip } from './model';
 import { cityAt, norm, type Row } from './places';
 
@@ -19,13 +20,7 @@ const BLIND = 2, MOVED = 60;
 /** Dormir en el mismo sitio en tantas escapadas distintas dentro de un año es costumbre, no viaje */
 const HABIT = 5;
 
-interface Point { lat: number; lng: number }
 interface Spot extends Point { t: number; until: number }
-const RAD = Math.PI / 180;
-export const kmBetween = (a: Point, b: Point) => {
-  const h = Math.sin((b.lat - a.lat) * RAD / 2) ** 2 + Math.cos(a.lat * RAD) * Math.cos(b.lat * RAD) * Math.sin((b.lng - a.lng) * RAD / 2) ** 2;
-  return 12742 * Math.asin(Math.min(1, Math.sqrt(h)));
-};
 /** Hora local aproximada por la longitud: basta para saber qué es de noche */
 const local = (t: number, lng: number) => t + lng * 4;
 const localDay = (t: number, lng: number) => Math.floor(local(t, lng) / DAY);
@@ -77,8 +72,7 @@ function homeFinder(N: Night[], known: Spot[], noted: Home[]) {
   let i = 0;
   return (t: number): Point[] => { // las noches se piden en orden
     while (i < known.length - 1 && Math.abs(known[i + 1].t - t) <= Math.abs(known[i].t - t)) i++;
-    const d = new Date(t * 60000), h = homeAt(noted, d.getUTCFullYear(), d.getUTCMonth() + 1);
-    const L = [known[i] && Math.abs(known[i].t - t) < 120 * DAY ? known[i] : undefined, h && h.lvl !== 'country' ? homePoint(h) : undefined].filter(x => x !== undefined);
+    const L = [known[i] && Math.abs(known[i].t - t) < 120 * DAY ? known[i] : undefined, homePointAt(noted, t)].filter(x => x !== undefined);
     return L.length ? L : [usual.get(year(t))].filter(x => x !== undefined);
   };
 }

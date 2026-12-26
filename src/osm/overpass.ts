@@ -27,11 +27,12 @@ export const WALK = 1, CAR = 2, RAIL = 4, FORWARD = 8, BACKWARD = 16; // los dos
 export interface Way { id: number; flags: number; nodes: Float64Array; geom: Int32Array }
 
 const MAIN = 'motorway|trunk|primary|secondary|tertiary|unclassified', RAILS = 'rail|narrow_gauge|subway|light_rail|tram';
+const RAILWAY = new RegExp(`^(${RAILS})$`);
 const CARS = new RegExp(`^((${MAIN}|road)(_link)?|residential|living_street|service)$`), NO_WALK = /^(motorway|trunk)(_link)?$/, NOT_YET = /^(construction|proposed|planned|razed|abandoned|platform|raceway)$/;
 
 export function flagsOf(tags: Record<string, string>) {
   const hw = tags.highway ?? '', road = hw && !NOT_YET.test(hw), one = tags.oneway ?? '';
-  let f = (road && !NO_WALK.test(hw) ? WALK : 0) | (CARS.test(hw) ? CAR : 0) | (new RegExp(`^(${RAILS})$`).test(tags.railway ?? '') ? RAIL : 0);
+  let f = (road && !NO_WALK.test(hw) ? WALK : 0) | (CARS.test(hw) ? CAR : 0) | (RAILWAY.test(tags.railway ?? '') ? RAIL : 0);
   if (f & CAR) f |= one === '-1' ? BACKWARD : /^(yes|true|1)$/.test(one) || (one !== 'no' && (/^(roundabout|circular)$/.test(tags.junction ?? '') || /^motorway/.test(hw))) ? FORWARD : 0;
   return f;
 }
@@ -52,8 +53,8 @@ export function batches(keys: string[]): string[][] {
 }
 
 async function ask(q: string): Promise<any[]> {
-  let last: unknown;
-  for (let attempt = 0; attempt < ENDPOINTS.length * 2; attempt++) {
+  const tries = ENDPOINTS.length * 2; let last: unknown;
+  for (let attempt = 0; attempt < tries; attempt++) {
     try {
       const r = await fetch(ENDPOINTS[attempt % ENDPOINTS.length], { method: 'POST', body: 'data=' + encodeURIComponent(q), headers: { 'Content-Type': 'application/x-www-form-urlencoded' } });
       if (!r.ok) throw new Error('Overpass ocupado: ' + r.status);
@@ -61,7 +62,7 @@ async function ask(q: string): Promise<any[]> {
       // si se le acaba el tiempo o la memoria responde 200 con datos a medias y un aviso: no se guarda
       if (/error/i.test(j.remark ?? '')) throw new Error('Overpass: ' + j.remark);
       return j.elements;
-    } catch (err) { last = err; await new Promise(r => setTimeout(r, 1500 * (attempt + 1))); }
+    } catch (err) { last = err; if (attempt < tries - 1) await new Promise(r => setTimeout(r, 1500 * (attempt + 1))); }
   }
   throw last;
 }

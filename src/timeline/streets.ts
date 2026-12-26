@@ -1,3 +1,4 @@
+import { runWorker } from '../lib/worker';
 import type { StreetsMsg } from '../osm/streets.worker';
 
 /**
@@ -12,16 +13,8 @@ export function setStreets(v: boolean) { on = v; localStorage.setItem(KEY, v ? '
 export function stopStreets() { worker?.terminate(); worker = null; }
 
 /** Reconstruye esos meses. Se resuelve al acabar; si se para antes, no se resuelve nunca y no pasa nada */
-export function rebuildStreets(months: string[], progress: (m: Extract<StreetsMsg, { type: 'progress' }>) => void): Promise<void> {
+export async function rebuildStreets(months: string[], progress: (m: Extract<StreetsMsg, { type: 'progress' }>) => void): Promise<void> {
   stopStreets();
-  return new Promise((ok, ko) => {
-    const w = worker = new Worker(new URL('../osm/streets.worker.ts', import.meta.url), { type: 'module' });
-    const end = () => { w.terminate(); if (worker === w) worker = null; };
-    w.onmessage = (e: MessageEvent<StreetsMsg>) => {
-      if (e.data.type === 'progress') return progress(e.data);
-      end(); if (e.data.type === 'error') ko(new Error(e.data.message)); else ok();
-    };
-    w.onerror = e => { end(); ko(new Error(e.message || 'worker')); };
-    w.postMessage(months);
-  });
+  const w = worker = new Worker(new URL('../osm/streets.worker.ts', import.meta.url), { type: 'module' });
+  await runWorker<StreetsMsg>(w, months, progress).finally(() => { if (worker === w) worker = null; });
 }

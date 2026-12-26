@@ -1,10 +1,10 @@
+import { kmBetween } from '../lib/geo';
 import type { Noun } from '../ui/text';
 import { segments } from '../timeline/data';
 import { summarize } from '../timeline/segments';
 import { streetsOn } from '../timeline/streets';
 import type { Mode } from '../timeline/types';
-import { kmBetween } from './detect';
-import { homeAt, homePoint, type Home } from './homes';
+import { homePointAt, type Home } from './homes';
 import type { Trip } from './model';
 
 /** Las cuentas de un año y las de todos juntos. Cómo se enseñan: panels/year.ts y panels/year-image.ts */
@@ -19,7 +19,7 @@ export function yearStats(y: number, all: Trip[], homes: Home[]): YearStats {
   let far: YearStats['far'];
   for (const t of L) for (const e of t.away) {
     if (e.k !== 'country') places.set(`${e.cc}|${e.name}`, { name: e.name, lat: e.lat, lng: e.lng });
-    const h = homeAt(homes, y, e.m ?? 6), p = h && h.lvl !== 'country' ? homePoint(h) : undefined;
+    const p = homePointAt(homes, Date.UTC(y, (e.m ?? 6) - 1, 15) / 6e4);
     if (p && e.lat != null && e.lng != null) { const km = kmBetween(p, { lat: e.lat, lng: e.lng }); if (km > (far?.km ?? 0)) far = { name: e.name, km }; }
   }
   // «por primera vez» solo tiene sentido si hay años anteriores con los que comparar; donde has vivido no es nuevo

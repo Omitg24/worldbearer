@@ -2,11 +2,12 @@
  * Importa una exportación de Google Maps Timeline sin congelar la interfaz (archivos de 100+ MB).
  * El trabajo de verdad está en parse.ts; aquí solo se lee el archivo y se informa del progreso.
  */
+import { reply } from '../lib/worker';
 import { fail } from '../ui/errors';
 import { parseTimeline } from './parse';
 import type { ImportMsg } from './types';
 
-const post = (m: ImportMsg) => (self as unknown as Worker).postMessage(m);
+const post = reply<ImportMsg>;
 
 self.onmessage = async (e: MessageEvent<File>) => {
   try {

@@ -39,7 +39,7 @@ function placesHtml(L: ReturnType<typeof placesOf>) {
     const n = countryName(c.cc);
     return `<h3 data-g="${esc(n)}">${esc(n)}<small>${plural(c.trips, 'trip')}</small></h3>` + c.places.map(p => {
       const at = p.lat != null && p.lng != null, years = [...new Set(p.years)].sort((a, b) => a - b).join(', ');
-      return `<div class="trip" data-find="${esc(norm(`${p.name} ${n} ${years}`))}"><button class="go" ${at ? `data-at="${p.lat},${p.lng}" title="${T.common.seeMap}"` : 'disabled'}><b>${esc(p.name)}</b><small>${esc(years)}${p.years.length > 1 ? `<span>${plural(p.years.length, 'time')}</span>` : ''}</small></button></div>`;
+      return `<div class="trip" data-find="${esc(norm(`${p.name} ${n} ${years}`))}"><button class="go" ${at ? `data-at="${esc(`${p.lat},${p.lng}`)}" title="${T.common.seeMap}"` : 'disabled'}><b>${esc(p.name)}</b><small>${esc(years)}${p.years.length > 1 ? `<span>${plural(p.years.length, 'time')}</span>` : ''}</small></button></div>`;
     }).join('');
   }).join('') + noMatch;
 }

@@ -30,6 +30,7 @@ function open(): Promise<IDBDatabase> {
       r.onsuccess = () => { r.result.onversionchange = () => { r.result.close(); dbp = null; }; ok(r.result); };
       r.onerror = () => ko(r.error);
     });
+    dbp.catch(() => { dbp = null; }); // la próxima vez se vuelve a intentar
   }
   return dbp;
 }
@@ -47,43 +48,32 @@ export async function get<T>(store: StoreName, key: string): Promise<T | undefin
   return req(db.transaction(store).objectStore(store).get(key));
 }
 
-export async function put(store: StoreName, key: string, value: unknown): Promise<void> {
-  const db = await open();
-  await req(db.transaction(store, 'readwrite').objectStore(store).put(value, key));
+/** Escribe en una sola transacción, o todo o nada, y no acaba hasta que está guardado de verdad */
+async function write(stores: StoreName[], work: (store: (s: StoreName) => IDBObjectStore) => void): Promise<void> {
+  const tx = (await open()).transaction(stores, 'readwrite'), saved = done(tx);
+  try { work(s => tx.objectStore(s)); } catch (err) { saved.catch(() => { /* se cuenta el fallo de verdad */ }); tx.abort(); throw err; }
+  await saved;
 }
 
-/** Escribe muchos valores en una sola transacción (mucho más rápido que put uno a uno). */
-export async function putMany(store: StoreName, entries: [string, unknown][]): Promise<void> {
-  const db = await open();
-  const tx = db.transaction(store, 'readwrite');
-  const os = tx.objectStore(store);
-  for (const [k, v] of entries) os.put(v, k);
-  await done(tx);
-}
-
-/** Guarda y borra en la misma transacción: o todo o nada */
-export async function change(store: StoreName, puts: [string, unknown][], dels: string[]): Promise<void> {
-  const tx = (await open()).transaction(store, 'readwrite'), os = tx.objectStore(store);
-  for (const k of dels) os.delete(k);
-  for (const [k, v] of puts) os.put(v, k);
-  await done(tx);
-}
-
-export async function del(store: StoreName, key: string): Promise<void> {
-  const db = await open();
-  await req(db.transaction(store, 'readwrite').objectStore(store).delete(key));
-}
+type Rows = [key: string, value: unknown][];
+export const put = (store: StoreName, key: string, value: unknown) => write([store], at => { at(store).put(value, key); });
+/** Muchos valores de una vez (mucho más rápido que put uno a uno), también en varios almacenes */
+export const save = (rows: Partial<Record<StoreName, Rows>>) => write(Object.keys(rows) as StoreName[], at => {
+  for (const [s, L] of Object.entries(rows) as [StoreName, Rows][]) for (const [k, v] of L) at(s).put(v, k);
+});
+export const putMany = (store: StoreName, rows: Rows) => save({ [store]: rows });
+/** Guarda y borra a la vez */
+export const change = (store: StoreName, puts: Rows, dels: string[]) => write([store], at => {
+  for (const k of dels) at(store).delete(k);
+  for (const [k, v] of puts) at(store).put(v, k);
+});
+export const clear = (...stores: StoreName[]) => write(stores, at => { for (const s of stores) at(s).clear(); });
 
 export async function all<T>(store: StoreName): Promise<[string, T][]> {
   const db = await open();
   const os = db.transaction(store).objectStore(store);
   const [keys, vals] = await Promise.all([req(os.getAllKeys()), req(os.getAll())]);
   return keys.map((k, i) => [String(k), vals[i] as T]);
-}
-
-export async function clear(store: StoreName): Promise<void> {
-  const db = await open();
-  await req(db.transaction(store, 'readwrite').objectStore(store).clear());
 }
 
 export async function keysOf(store: StoreName): Promise<Set<string>> {
@@ -109,7 +99,5 @@ export async function importAll(file: File): Promise<void> {
   const okEntry = (s: StoreName, e: unknown) => Array.isArray(e) && typeof e[0] === 'string' && !!e[1] && typeof e[1] === 'object'
     && (s !== 'months' || (/^\d{4}-\d{2}$/.test(e[0]) && ['v', 'a', 'p'].every(f => Array.isArray(e[1][f]))));
   if (!stores.length || stores.some(s => !Array.isArray(j.data[s]) || !j.data[s].every((e: unknown) => okEntry(s, e)))) throw fail('damaged');
-  const tx = (await open()).transaction(stores, 'readwrite');
-  for (const s of stores) { const os = tx.objectStore(s); os.clear(); for (const [k, v] of j.data[s]) os.put(v, k); }
-  await done(tx);
+  await write(stores, at => { for (const s of stores) { at(s).clear(); for (const [k, v] of j.data[s]) at(s).put(v, k); } });
 }

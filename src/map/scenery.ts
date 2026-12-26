@@ -46,7 +46,7 @@ export function setScenery(t: Theme, flat = false) {
   light(el.querySelector('.halo')!, 150, [0, 0], HALO[t.scenery] ?? HALO.other!);
   if (t.scenery === 'titan') light(el.querySelector('.ember')!, 150, [0, 0], [[0, [255, 120, 45], .34], [150, [255, 120, 45], 0]]);
   if (t.scenery !== 'titan') {
-    statue = null; front.innerHTML = t.scenery !== 'hologram' ? '<div class="stage"><canvas class="shade"></canvas></div>' : '';
+    dropStatue(); front.innerHTML = t.scenery !== 'hologram' ? '<div class="stage"><canvas class="shade"></canvas></div>' : '';
     const shade = front.querySelector<HTMLCanvasElement>('.shade'), from: [number, number] = t.scenery === 'ukiyo' ? [-36, -44] : [-40, -48];
     if (shade) light(shade, 100, from, SHADE[t.scenery] ?? SHADE.other!, 100);
   }
@@ -54,6 +54,9 @@ export function setScenery(t: Theme, flat = false) {
   if (t.scenery === 'hologram') el.firstElementChild!.prepend(floor ??= drawFloor(document.createElement('canvas')));
   place();
 }
+
+/** Al salir de Titán la figura no vuelve: sin soltarla, su malla, sus texturas y su sombra siguen ocupando la gráfica */
+function dropStatue() { if (coming?.statue === statue) coming = null; statue?.free(); statue = null; }
 
 /** Apaga el escenario según se desenrolla el globo: 0 = globo, 1 = mapamundi (ver morph.ts) */
 export function dimScenery(k: number) { dim = k; last = ''; place(); }
@@ -75,7 +78,7 @@ export function setPose(p: Pose | null) {
   place();
 }
 export const enterHall = () => coming?.hall ?? statue?.enter() ?? Promise.resolve(false);
-export const leaveHall = () => { coming = null; statue?.leave(); place(); };
+export const leaveHall = () => { if (coming && coming.statue !== statue) coming.statue.free(); coming = null; statue?.leave(); place(); };
 
 /** Dónde queda el globo en pantalla sin viaje. La cámara apunta a la superficie: con la vista inclinada, su centro queda más abajo */
 export function rest() {

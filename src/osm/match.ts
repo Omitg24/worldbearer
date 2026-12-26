@@ -1,3 +1,4 @@
+import { RAD } from '../lib/geo';
 import type { Segment } from '../timeline/segments';
 import type { MonthDoc } from '../timeline/types';
 import { BACKWARD, CAR, CELL, cellKey, FORWARD, RAIL, WALK, type Way } from './overpass';
@@ -22,7 +23,7 @@ const CHOICES = 4, NEAR = 20;
 export const FAR = 80_000;
 export const matchable = (s: Segment): s is Segment & { mode: Kind } => s.mode in RULES;
 
-const RAD = Math.PI / 180, M = 111_320;
+const M = 111_320;
 const meters = (x0: number, y0: number, x1: number, y1: number) => Math.hypot((x1 - x0) * Math.cos((y0 + y1) / 2 * RAD), y1 - y0) * M;
 
 /** Celdas de calles que hacen falta para un tramo: todas las vías junto a los puntos y las carreteras de entre medias */

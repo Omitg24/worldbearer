@@ -27,6 +27,8 @@ export interface Statue {
   /** Prepara la sala; false si no se puede (sin WebGL o sin la malla) */
   enter(): Promise<boolean>;
   leave(): void;
+  /** Suelta la gráfica: ya no se puede volver a usar */
+  free(): void;
 }
 
 const SHADOW = 2048, HALL_PIXELS = 2.8e6; // la sala llena la pantalla: en 4K se dibuja a menos resolución
@@ -79,6 +81,7 @@ export function createStatue(canvas: HTMLCanvasElement): Statue {
       } catch (err) { console.warn('No se pudo preparar la sala de Atlas', err); return false; }
     },
     leave() { key = ''; paint?.leave(); },
+    free() { turn++; paint = null; gl?.getExtension('WEBGL_lose_context')?.loseContext(); },
   };
   canvas.addEventListener('webglcontextlost', e => { e.preventDefault(); turn++; paint = null; });
   canvas.addEventListener('webglcontextrestored', start);
