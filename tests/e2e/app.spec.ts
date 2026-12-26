@@ -1133,7 +1133,7 @@ test('el interruptor de las calles está también en Ajustes', async ({ page }) 
 
 test('abrir un panel mientras el globo se recoloca no bloquea el mapa', async ({ page }) => {
   await page.waitForFunction(() => (window as any).map?.loaded());
-  const zoom = await page.evaluate(async () => {
+  await page.evaluate(async () => {
     const map = (window as any).map, frames = async (n: number) => { while (n--) await new Promise(requestAnimationFrame); };
     // como al alejar a mano hasta el tope: el mundo entero, pero con el encuadre de cerca, así que se recoloca solo
     map.jumpTo({ padding: { ...map.getPadding(), bottom: 0 } });
@@ -1143,10 +1143,9 @@ test('abrir un panel mientras el globo se recoloca no bloquea el mapa', async ({
     map.jumpTo({ zoom: 5 }); // si había dos animaciones a la vez, solo se para una y la otra rompe el mapa
     await frames(4);
     map.easeTo({ zoom: 6, duration: 100 });
-    await new Promise(ok => setTimeout(ok, 1000));
-    return map.getZoom();
   });
-  expect(zoom).toBeCloseTo(6);
+  // sin gráfica, un fotograma puede tardar más de un segundo; si el mapa se bloquea, no llega nunca
+  await expect.poll(() => page.evaluate(() => (window as any).map.getZoom())).toBeCloseTo(6);
 });
 
 test('el idioma se cambia en Ajustes: todo cambia, los datos siguen ahí y se recuerda', async ({ page }) => {
