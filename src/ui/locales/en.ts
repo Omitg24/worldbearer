@@ -2,7 +2,7 @@ import type { Messages } from '../i18n';
 
 export default {
   page: {
-    trips: 'Trips', cronos: 'Cronos', year: 'Recap', find: 'Search', add: 'Add', zen: 'Gaze', theme: 'Theme', settings: 'Settings',
+    trips: 'Trips', cronos: 'Cronos', year: 'Recap', find: 'Search', add: 'Add', zen: 'Gaze', theme: 'Theme', settings: 'Settings', support: 'Support', supportTip: 'Support the project with a donation',
     sections: 'Sections', findTip: 'Find a place', zenTip: 'Just the globe, full screen', close: 'Close', back: 'Back',
     controls: 'Map controls', out: 'Zoom out', in: 'Zoom in', me: 'Where am I', meOff: 'Remove my location', home: 'See the whole globe', flat: 'Flat map',
     player: 'Cronos player', play: 'Play', pause: 'Pause', seek: 'Position', speed: 'Speed',

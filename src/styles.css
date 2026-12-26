@@ -92,9 +92,9 @@ body:is([data-theme="navigator"],[data-theme="aurora"],[data-theme="dunes"]) #ve
 #rail{position:fixed;z-index:3;right:0;top:0;bottom:0;width:var(--rail);background:var(--panel);border-left:1px solid var(--line)}
 #dock{display:flex;flex-direction:column;height:100%}
 #dock [data-panel=import]{border-top:1px solid var(--line)}
-#dock #b-zen{margin-top:auto}
-:is(#rail,#mapc) button{border:0;border-radius:0;background:none;color:var(--dim);display:grid;justify-items:center;align-content:center;gap:5px;padding:0}
-#dock button{flex:0 1 72px;min-height:44px;font-size:11.5px;position:relative}
+#dock #b-support{margin-top:auto;text-decoration:none}#dock #b-support svg{width:22px;height:22px;color:var(--hot)}
+:is(#rail,#mapc) :is(button,a){border:0;border-radius:0;background:none;color:var(--dim);display:grid;justify-items:center;align-content:center;gap:5px;padding:0}
+#dock :is(button,a){flex:0 1 72px;min-height:44px;font-size:11.5px;position:relative}
 /* actúan sobre el mapa, no abren secciones: al otro lado de la columna y tumbados, en dos grupos (cerca o lejos; dónde mirar) */
 #mapc{position:fixed;z-index:1;left:20px;bottom:44px;display:flex;gap:8px}
 #mapc div{display:flex;background:var(--panel);border:1px solid var(--line);border-radius:var(--r);overflow:hidden}
@@ -103,10 +103,10 @@ body:is([data-theme="navigator"],[data-theme="aurora"],[data-theme="dunes"]) #ve
 /* con el reproductor abierto van encima de él; si caben los dos en fila, a su lado */
 body:has(#player:not([hidden])) #mapc{bottom:118px}
 :is(#rail,#mapc) button:disabled{opacity:.35;cursor:default}
-:is(#rail,#mapc) button:hover:not(:disabled){color:var(--fg);background:var(--raise)}
+:is(#rail,#mapc) :is(button,a):hover:not(:disabled){color:var(--fg);background:var(--raise)}
 :is(#rail,#mapc) button:is([aria-pressed="true"],[aria-expanded="true"]){color:var(--hot);background:var(--raise)}
 #dock [data-panel=cronos][aria-pressed="true"]{color:var(--time)}
-:is(#rail,#mapc) button:focus-visible{outline-offset:-3px}
+:is(#rail,#mapc) :is(button,a):focus-visible{outline-offset:-3px}
 
 
 /* panel: empuja el globo (ver map/camera.ts), no lo tapa */
@@ -293,7 +293,7 @@ body.contrast #backdrop canvas.on{opacity:.45}
   :root,.has-panel{--free:0px}
   #hud{left:16px;top:14px;right:16px;max-width:310px}#hud h1{font-size:34px}
   #rail{top:auto;left:0;width:auto;height:64px;border-left:0;border-top:1px solid var(--line)}
-  #dock{flex-direction:row}#dock button{flex:1;min-height:63px}#dock [data-panel=import]{border:0}#dock #b-zen{display:none}#dock button{min-width:0;font-size:min(11px,3.1vw/var(--ts))}#dock button svg{width:20px;height:20px}
+  #dock{flex-direction:row}#dock button{flex:1;min-height:63px}#dock [data-panel=import]{border:0}#dock :is(#b-zen,#b-support){display:none}#dock button{min-width:0;font-size:min(11px,3.1vw/var(--ts))}#dock button svg{width:20px;height:20px}
   #mapc{left:8px;bottom:112px}body:has(#player:not([hidden])) #mapc{bottom:246px}
   #caption{left:16px;right:16px;top:60px;text-align:left}#caption b{font-size:26px}#caption span{font-size:14px}
   /* en Cronos, bajo el título va el rótulo del viaje en vez del tema y las cuentas */

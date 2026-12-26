@@ -2,7 +2,7 @@ import type { Messages } from '../i18n';
 
 export default {
   page: {
-    trips: 'Reisen', cronos: 'Cronos', year: 'Rückblick', find: 'Suchen', add: 'Neu', zen: 'Betrachten', theme: 'Design', settings: 'Optionen',
+    trips: 'Reisen', cronos: 'Cronos', year: 'Rückblick', find: 'Suchen', add: 'Neu', zen: 'Betrachten', theme: 'Design', settings: 'Optionen', support: 'Spenden', supportTip: 'Das Projekt mit einer Spende unterstützen',
     sections: 'Bereiche', findTip: 'Einen Ort suchen', zenTip: 'Nur der Globus, im Vollbild', close: 'Schließen', back: 'Zurück',
     controls: 'Kartensteuerung', out: 'Verkleinern', in: 'Vergrößern', me: 'Wo bin ich', meOff: 'Meinen Standort entfernen', home: 'Den ganzen Globus zeigen', flat: 'Flache Karte',
     player: 'Cronos-Player', play: 'Abspielen', pause: 'Pausieren', seek: 'Position', speed: 'Geschwindigkeit',

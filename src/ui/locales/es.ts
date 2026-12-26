@@ -5,7 +5,7 @@
 export default {
   /** Lo que siempre está en la página (index.html) */
   page: {
-    trips: 'Viajes', cronos: 'Cronos', year: 'Resumen', find: 'Buscar', add: 'Añadir', zen: 'Contemplar', theme: 'Tema', settings: 'Ajustes',
+    trips: 'Viajes', cronos: 'Cronos', year: 'Resumen', find: 'Buscar', add: 'Añadir', zen: 'Contemplar', theme: 'Tema', settings: 'Ajustes', support: 'Apoyar', supportTip: 'Apoyar el proyecto con una donación',
     sections: 'Secciones', findTip: 'Buscar un lugar', zenTip: 'Solo el globo, a pantalla completa', close: 'Cerrar', back: 'Volver',
     controls: 'Controles del mapa', out: 'Alejar', in: 'Acercar', me: 'Dónde estoy', meOff: 'Quitar mi posición', home: 'Ver el globo entero', flat: 'Mapa plano',
     player: 'Reproductor de Cronos', play: 'Reproducir', pause: 'Pausar', seek: 'Posición', speed: 'Velocidad',

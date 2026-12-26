@@ -33,7 +33,7 @@ Estado a 25 de diciembre de 2026 (primera versión del repo).
 - [x] En español, inglés, francés, alemán, italiano y portugués de Brasil (`docs/ARQUITECTURA.md`, apartado Idiomas).
 - [x] Código por capas, con una sección por archivo y una prueba que lo vigila (`docs/ARQUITECTURA.md`).
 - [x] Automatizado: búsqueda de datos personales en cada push, dependencias al día y la versión en un solo sitio.
-- [x] Donaciones voluntarias con GitHub Sponsors, sin nada a cambio: botón del repo (`.github/FUNDING.yml`) y enlace en Ajustes (`src/ui/support.ts`).
+- [x] Donaciones voluntarias con GitHub Sponsors, sin nada a cambio: botón del repo (`.github/FUNDING.yml`) corazón en la columna y enlace en Ajustes (`src/ui/support.ts`).
 
 ## Siguiente (por orden)
 

@@ -29,6 +29,8 @@ export function createMap() {
   window.addEventListener('resize', () => { if (map.getPixelRatio() !== sharp()) map.setPixelRatio(sharp()); }); // al pasar a otra pantalla
   // a la izquierda: a la derecha la taparía el panel, y es obligatorio que se vea
   map.addControl(new maplibregl.AttributionControl({ compact: true }), 'bottom-left');
+  // se lee al abrir y a los cinco segundos se recoge en su «i», que es lo que permite OpenStreetMap
+  map.once('style.load', () => setTimeout(() => document.querySelector('.maplibregl-ctrl-attrib')?.classList.remove('maplibregl-compact-show'), 5000));
   retryTiles(map);
   calmCamera(map);
   map.setPadding(framePadding(true));

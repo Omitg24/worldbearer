@@ -188,6 +188,8 @@ test('la atribución de OpenStreetMap se ve aunque haya un panel y el reproducto
   await page.click('[data-month="2025-05"]');
   await expect(page.locator('#player')).toBeVisible();
   const a = page.locator('.maplibregl-ctrl-attrib a', { hasText: 'OpenStreetMap' });
+  await expect(a).toBeHidden(); // a los cinco segundos se recoge
+  await page.click('.maplibregl-ctrl-attrib-button');
   await expect(a).toBeVisible();
   await a.click({ trial: true }); // falla si algo la tapa
 });
@@ -1148,9 +1150,14 @@ test('abrir un panel mientras el globo se recoloca no bloquea el mapa', async ({
   await expect.poll(() => page.evaluate(() => (window as any).map.getZoom())).toBeCloseTo(6);
 });
 
-test('en Ajustes hay un enlace para apoyar el proyecto', async ({ page }) => {
+test('apoyar el proyecto: en la columna y en Ajustes; en el móvil, solo en Ajustes', async ({ page }) => {
+  const heart = page.locator('#b-support');
+  await expect(heart).toHaveText('Apoyar');
+  await expect(heart).toHaveAttribute('href', 'https://github.com/sponsors/Omitg24');
   await page.click('[data-panel=settings]');
   await expect(page.locator('#panel-body a[href="https://github.com/sponsors/Omitg24"]')).toHaveText('apoyarlo en GitHub Sponsors');
+  await page.setViewportSize({ width: 390, height: 800 });
+  await expect(heart).toBeHidden();
 });
 
 test('el idioma se cambia en Ajustes: todo cambia, los datos siguen ahí y se recuerda', async ({ page }) => {

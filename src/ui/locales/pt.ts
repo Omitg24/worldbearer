@@ -3,7 +3,7 @@ import type { Messages } from '../i18n';
 /** Portugués de Brasil */
 export default {
   page: {
-    trips: 'Viagens', cronos: 'Cronos', year: 'Resumo', find: 'Buscar', add: 'Adicionar', zen: 'Contemplar', theme: 'Tema', settings: 'Ajustes',
+    trips: 'Viagens', cronos: 'Cronos', year: 'Resumo', find: 'Buscar', add: 'Adicionar', zen: 'Contemplar', theme: 'Tema', settings: 'Ajustes', support: 'Apoiar', supportTip: 'Apoiar o projeto com uma doação',
     sections: 'Seções', findTip: 'Buscar um lugar', zenTip: 'Só o globo, em tela cheia', close: 'Fechar', back: 'Voltar',
     controls: 'Controles do mapa', out: 'Afastar', in: 'Aproximar', me: 'Onde estou', meOff: 'Remover minha posição', home: 'Ver o globo inteiro', flat: 'Mapa plano',
     player: 'Reprodutor do Cronos', play: 'Reproduzir', pause: 'Pausar', seek: 'Posição', speed: 'Velocidade',

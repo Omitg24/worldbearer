@@ -16,6 +16,7 @@ const check = (id: string, on: boolean, name: string, more = '', off = false) =>
 
 const settingsHtml = (p: Prefs, calm: boolean, contrast: boolean, streets: boolean) => `
   <button class="wide pick" data-open="language"><span>${T.settings.language}</span><b>${LANGS[LANG]}</b></button>
+  ${supportHtml()}
   <h3>${T.settings.access}</h3>
   <fieldset class="seg"><legend>${T.settings.size}</legend>${TEXT_SIZES.map((v, i) => `<label><input type="radio" name="p-text" value="${v}" ${p.text === v ? 'checked' : ''}><span>${T.settings.sizes[i]}</span></label>`).join('')}</fieldset>
   ${check('p-calm', calm, T.settings.calm, T.settings.calmNote)}
@@ -29,8 +30,7 @@ const settingsHtml = (p: Prefs, calm: boolean, contrast: boolean, streets: boole
   ${installHtml()}
   <h3>${T.settings.keyboard}</h3>
   <dl class="keys">${T.settings.keys.map(([k, does]) => `<dt>${k}</dt><dd>${does}</dd>`).join('')}</dl>
-  <h3>${T.settings.data}</h3><button id="b-wipe" class="danger">${T.settings.wipe}</button>
-  ${supportHtml()}`;
+  <h3>${T.settings.data}</h3><button id="b-wipe" class="danger">${T.settings.wipe}</button>`;
 
 /** `wipe`: borra todos los datos y deja la app como recién instalada */
 export function settingsPanel(map: MLMap, shell: Shell, look: Look, wipe: () => Promise<void>): Panel {
