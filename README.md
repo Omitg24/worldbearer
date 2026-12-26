@@ -11,6 +11,8 @@ Your travels and your Google Maps Timeline on a living globe, entirely on your o
 [![CI](https://github.com/Omitg24/worldbearer/actions/workflows/ci.yml/badge.svg)](https://github.com/Omitg24/worldbearer/actions/workflows/ci.yml)
 [![License: MIT](https://img.shields.io/badge/license-MIT-c9963f)](LICENSE)
 
+**[Open the app](https://omitg24.github.io/worldbearer/)** · **[Download](https://github.com/Omitg24/worldbearer/releases/latest)**
+
 [Features](#features) · [Install](#install) · [Bring your data](#bring-your-data) · [Privacy](#privacy) · [Development](#development) · [Documentación en español](docs/)
 
 <img src="docs/img/titan.png" alt="The Titan theme: a bronze Atlas holding a globe carved in stone, with the visited countries lit up">
@@ -54,7 +56,19 @@ Inside the app the globe is called **Atlas**, after the titan who holds up the w
 
 ## Install
 
-There is no public release yet, so for now you run it from the source code. You need [Node.js](https://nodejs.org/) 22.12 or later:
+**In the browser.** Open **[omitg24.github.io/worldbearer](https://omitg24.github.io/worldbearer/)**: nothing to install. To keep it as an app that also starts offline, choose "Install" in the Chrome or Edge menu, or "Add to Home Screen" in Safari. Street maps still need a connection.
+
+**On your desktop.** Get it from the [latest release](https://github.com/Omitg24/worldbearer/releases/latest):
+
+| System | File |
+|---|---|
+| Windows | `x64-setup.exe` or `.msi` |
+| macOS (Intel and Apple silicon) | `universal.dmg` |
+| Linux | `.AppImage`, `.deb` or `.rpm` |
+
+The installers are not signed, so your system will warn you the first time. On Windows, choose "More info" and then "Run anyway"; on macOS, allow it in System Settings > Privacy & Security. The macOS and Linux versions have not been tested yet: if something fails, please [open an issue](https://github.com/Omitg24/worldbearer/issues).
+
+**From the source code.** You need [Node.js](https://nodejs.org/) 22.12 or later:
 
 ```bash
 git clone https://github.com/Omitg24/worldbearer.git
@@ -69,9 +83,7 @@ To get a desktop app, install [Rust](https://rustup.rs/) and the [Tauri prerequi
 npm run tauri build  # installers in src-tauri/target/release/bundle/
 ```
 
-The installers are not signed, so your system will warn you the first time.
-
-`npm run build` creates a static site in `dist/` that works on any host. Opened from there, browsers can install it as an app that also starts offline; street maps still need a connection.
+`npm run build` creates a static site in `dist/` that works on any host.
 
 ## Bring your data
 

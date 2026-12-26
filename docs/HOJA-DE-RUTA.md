@@ -28,7 +28,7 @@ Estado a 25 de diciembre de 2026 (primera versión del repo).
 - [x] Ajustes de accesibilidad: tamaño del texto, animaciones, contraste y colores para daltonismo.
 - [x] Resumen, Buscar y Contemplar en la columna; el tema y de qué va, bajo el título.
 - [x] La web se instala como app y arranca sin conexión (el mapa de calles sí necesita red).
-- [x] Flujos de GitHub preparados para publicar la web y los instaladores (sin estrenar).
+- [x] Publicada: la web en `https://omitg24.github.io/worldbearer/`, que se actualiza sola cuando pasa CI, y los instaladores de la `v0.1.0`. Para sacar otra versión, `npm version minor && git push --follow-tags` y publicar el borrador.
 - [x] Pruebas: Vitest (lógica) y Playwright (interfaz), con integración continua en GitHub Actions.
 - [x] En español, inglés, francés, alemán, italiano y portugués de Brasil (`docs/ARQUITECTURA.md`, apartado Idiomas).
 - [x] Código por capas, con una sección por archivo y una prueba que lo vigila (`docs/ARQUITECTURA.md`).
@@ -39,13 +39,9 @@ Estado a 25 de diciembre de 2026 (primera versión del repo).
 
 1. **Visto bueno de Omar al rediseño** (`docs/TEMAS.md`, apartado Interfaz).
 2. **Cronos fino**: filtros por modo y tooltip de visitas.
-3. **Instaladores**: probar los de macOS y Linux, y decidir si se firman (el certificado cuesta dinero; sin él, el sistema avisa al instalar).
-4. **GPU**: en el equipo de Omar, la app de escritorio usa la dedicada. Falta probar en un portátil con dos gráficas y avisar en la interfaz si el navegador dibuja por software (aceleración desactivada).
-5. **Publicar**, sin dominio propio ni coste:
-   1. Hacer público el repo (GitHub Pages gratis lo exige) y elegir «GitHub Actions» en Settings > Pages > Source.
-   2. Subir `main`: cuando pasa CI, la web queda en `https://omitg24.github.io/worldbearer/`.
-   3. Subir la etiqueta `v0.1.0` (las siguientes, con `npm version minor && git push --follow-tags`) y publicar el borrador de release con los instaladores.
-   - Con el repo privado, la alternativa es Cloudflare Pages o Netlify, con `npm run build` y la carpeta `dist`.
+3. **Instaladores**: probar los de macOS y Linux (el de Windows va bien), y decidir si se firman (el certificado cuesta dinero; sin él, el sistema avisa al instalar).
+4. **MapLibre 6**: migrar; con él la app aún no compila.
+5. **GPU**: en el equipo de Omar, la app de escritorio usa la dedicada. Falta probar en un portátil con dos gráficas y avisar en la interfaz si el navegador dibuja por software (aceleración desactivada).
 
 ## Ideas sueltas
 - Ciudades con su nombre en francés, alemán, italiano y portugués: ahora salen con el internacional (`public/ciudades.tsv` solo trae además el español).
