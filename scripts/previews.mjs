@@ -1,11 +1,13 @@
 // Capturas de los temas para el panel Tema (src/assets/themes/*.webp). Con la web en marcha (npm run dev):
 //   node scripts/previews.mjs [tema…]
 // Sin datos de nadie: navegador limpio y private/ tapado.
-import { mkdirSync, writeFileSync } from 'node:fs';
+import { existsSync, mkdirSync, writeFileSync } from 'node:fs';
 import { chromium } from '@playwright/test';
 
 const OUT = new URL('../src/assets/themes/', import.meta.url), W = 1280, H = 720, w = W - 72, h = Math.round(w * 9 / 16);
 const themes = process.argv.slice(2).length ? process.argv.slice(2) : ['titan', 'hologram', 'clean', 'navigator', 'forge', 'ukiyo', 'aurora', 'dunes'];
+// la miniatura se publica: no puede llevar los modelos privados
+if (themes.includes('dunes') && existsSync(new URL('../private/props/worm.bin', import.meta.url))) throw new Error('Para la miniatura de Dunas, aparta antes private/props/ y reinicia npm run dev');
 mkdirSync(OUT, { recursive: true });
 const browser = await chromium.launch({ args: ['--enable-gpu', ...(process.platform === 'win32' ? ['--use-angle=d3d11'] : [])] });
 const shots = await Promise.all(themes.map(async theme => {

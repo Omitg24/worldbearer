@@ -10,8 +10,8 @@ const test = base.extend<{ page: Page }>({
     await page.route(u => u.hostname !== 'localhost', r => r.request().url().endsWith('/planet')
       ? r.fulfill({ json: { tilejson: '3.0.0', tiles: ['https://tiles.openfreemap.org/t/{z}/{x}/{y}.pbf'], minzoom: 0, maxzoom: 14 } })
       : r.fulfill({ status: 200, body: '' }));
-    // en el equipo de quien desarrolla, private/ tiene datos reales: aquí no se leen nunca
-    await page.route('**/private/**', r => r.fulfill({ contentType: 'text/html', body: '' }));
+    // en el equipo de quien desarrolla, private/ tiene datos reales: aquí no se leen nunca (private/props/ son modelos 3D)
+    await page.route(/\/private\/(?!props\/)/, r => r.fulfill({ contentType: 'text/html', body: '' }));
     await page.goto('/');
     await page.waitForFunction(() => (window as any).map.getLayer('tl-line'));
     await use(page);
@@ -1143,7 +1143,7 @@ test('la primera vez sale el idioma del navegador; quien ya la usaba sigue en es
   for (const [prefs, lang, trips] of [[false, 'de', 'Reisen'], [true, 'es', 'Viajes']] as const) {
     const context = await browser.newContext({ locale: 'de-DE' }), page = await context.newPage();
     await page.route(u => u.hostname !== 'localhost', r => r.abort());
-    await page.route('**/private/**', r => r.fulfill({ contentType: 'text/html', body: '' }));
+    await page.route(/\/private\/(?!props\/)/, r => r.fulfill({ contentType: 'text/html', body: '' }));
     if (prefs) await page.addInitScript(() => localStorage.setItem('worldbearer-prefs', '{}'));
     await page.goto('/');
     await expect(page.locator('html')).toHaveAttribute('lang', lang);
