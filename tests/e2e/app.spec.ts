@@ -1148,6 +1148,11 @@ test('abrir un panel mientras el globo se recoloca no bloquea el mapa', async ({
   await expect.poll(() => page.evaluate(() => (window as any).map.getZoom())).toBeCloseTo(6);
 });
 
+test('en Ajustes hay un enlace para apoyar el proyecto', async ({ page }) => {
+  await page.click('[data-panel=settings]');
+  await expect(page.locator('#panel-body a[href="https://github.com/sponsors/Omitg24"]')).toHaveText('apoyarlo en GitHub Sponsors');
+});
+
 test('el idioma se cambia en Ajustes: todo cambia, los datos siguen ahí y se recuerda', async ({ page }) => {
   await importTimeline(page);
   await page.click('[data-panel=settings]');

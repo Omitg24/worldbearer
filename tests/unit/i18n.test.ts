@@ -8,7 +8,7 @@ const all = Object.fromEntries(await Promise.all(Object.keys(LANGS).map(async l 
 /** Cada texto con su camino; las frases con huecos, rellenas con 71, 72… */
 function flat(o: unknown, at = ''): [string, string][] {
   if (typeof o === 'string') return [[at, o]];
-  if (typeof o === 'function') return [[at, at === '.install.also' ? o((s: string) => `<a>${s}</a>`) : o(71, 72, 73, 74)]];
+  if (typeof o === 'function') return [[at, ['.install.also', '.support.note'].includes(at) ? o((s: string) => `<a>${s}</a>`) : o(71, 72, 73, 74)]];
   return Object.entries(o as object).flatMap(([k, v]) => flat(v, `${at}.${k}`));
 }
 const holes = (s: string) => (s.match(/7[1-4]|<\/?\w+>/g) ?? []).sort();

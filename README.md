@@ -124,6 +124,10 @@ To add a language, copy `src/ui/locales/en.ts`, translate it and list it in `src
 
 Never commit a real timeline, not even in a test: use made-up data.
 
+## Support
+
+Worldbearer is free and unlocks nothing for donors. If you like it, you can [support it on GitHub Sponsors](https://github.com/sponsors/Omitg24).
+
 ## Credits and license
 
 The code is [MIT](LICENSE) © 2026 Omar Teixeira: use it, change it, share it. Maps, data and 3D models belong to their authors and keep their own licenses, listed in [CREDITOS.md](CREDITOS.md). The bronze Atlas is [*Atlas holding the Earth*](https://sketchfab.com/3d-models/atlas-holding-the-earth-32002a1de62b4b3face6dd55043b6cf6) by Wabbaboy (CC BY 4.0), and the map is © [OpenMapTiles](https://openmaptiles.org/) and [OpenStreetMap contributors](https://www.openstreetmap.org/copyright).

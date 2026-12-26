@@ -33,6 +33,7 @@ Estado a 25 de diciembre de 2026 (primera versión del repo).
 - [x] En español, inglés, francés, alemán, italiano y portugués de Brasil (`docs/ARQUITECTURA.md`, apartado Idiomas).
 - [x] Código por capas, con una sección por archivo y una prueba que lo vigila (`docs/ARQUITECTURA.md`).
 - [x] Automatizado: búsqueda de datos personales en cada push, dependencias al día y la versión en un solo sitio.
+- [x] Donaciones voluntarias con GitHub Sponsors, sin nada a cambio: botón del repo (`.github/FUNDING.yml`) y enlace en Ajustes (`src/ui/support.ts`).
 
 ## Siguiente (por orden)
 
@@ -45,7 +46,6 @@ Estado a 25 de diciembre de 2026 (primera versión del repo).
    2. Subir `main`: cuando pasa CI, la web queda en `https://omitg24.github.io/worldbearer/`.
    3. Subir la etiqueta `v0.1.0` (las siguientes, con `npm version minor && git push --follow-tags`) y publicar el borrador de release con los instaladores.
    - Con el repo privado, la alternativa es Cloudflare Pages o Netlify, con `npm run build` y la carpeta `dist`.
-6. **Donaciones**: decidir dónde (GitHub Sponsors, Ko-fi, Liberapay…). Voluntarias y sin dar nada a cambio.
 
 ## Ideas sueltas
 - Ciudades con su nombre en francés, alemán, italiano y portugués: ahora salen con el internacional (`public/ciudades.tsv` solo trae además el español).

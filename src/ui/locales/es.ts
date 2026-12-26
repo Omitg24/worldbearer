@@ -124,6 +124,10 @@ export default {
     how: 'Para tenerla como una app: en Chrome o Edge, menú del navegador e «Instalar»; en Safari, «Añadir al Dock» o «Añadir a pantalla de inicio».',
     also: (link: (text: string) => string) => `También hay ${link('programa para Windows, macOS y Linux')}.`, done: 'Worldbearer ya está instalada',
   },
+  support: {
+    title: 'Apoyar el proyecto',
+    note: (link: (text: string) => string) => `Worldbearer es gratis. Si te gusta, puedes ${link('apoyarlo en GitHub Sponsors')}.`,
+  },
   credits: {
     title: 'Autores de los modelos 3D', what: { atlas: 'Atlas', stand: 'Soporte del globo', anvil: 'Yunque', hammer: 'Martillo', torii: 'Torii' },
     item: (what: string, theme: string, title: string, by: string) => `${what} de ${theme}: ${title}, de ${by}`,

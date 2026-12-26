@@ -8,6 +8,7 @@ import { showVisited } from '../trips/visited';
 import { $, toast } from '../ui/dom';
 import { LANG, LANGS, T } from '../ui/i18n';
 import { initInstall, install, installHtml } from '../ui/install';
+import { supportHtml } from '../ui/support';
 import { applyPrefs, highContrast, prefs, reducedMotion, savePrefs, TEXT_SIZES, type Prefs } from '../ui/prefs';
 
 const check = (id: string, on: boolean, name: string, more = '', off = false) =>
@@ -28,7 +29,8 @@ const settingsHtml = (p: Prefs, calm: boolean, contrast: boolean, streets: boole
   ${installHtml()}
   <h3>${T.settings.keyboard}</h3>
   <dl class="keys">${T.settings.keys.map(([k, does]) => `<dt>${k}</dt><dd>${does}</dd>`).join('')}</dl>
-  <h3>${T.settings.data}</h3><button id="b-wipe" class="danger">${T.settings.wipe}</button>`;
+  <h3>${T.settings.data}</h3><button id="b-wipe" class="danger">${T.settings.wipe}</button>
+  ${supportHtml()}`;
 
 /** `wipe`: borra todos los datos y deja la app como recién instalada */
 export function settingsPanel(map: MLMap, shell: Shell, look: Look, wipe: () => Promise<void>): Panel {
