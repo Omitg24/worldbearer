@@ -51,16 +51,17 @@ Delante del paisaje y detrás del globo, en un segundo lienzo (`props.ts`) que c
 | Navegante | El globo, en un soporte antiguo de madera y latón con los grados marcados; candelabros, brújula y un barco sobre la mesa | Sketchfab y Poly Haven |
 | Forja | El globo descansa en un yunque sobre su tocón, con un martillo al lado | Sketchfab |
 | Ukiyo-e | Un torii y el barco de Navegante, en tintas planas con trazo | Sketchfab y Poly Haven |
-| Dunas | Un gusano gigante y ornitópteros | Sketchfab |
+| Dunas | En la versión pública, ninguno: solo el desierto | Hay dos privados (ver abajo) |
 | Espacio | Un agujero negro que gira | Propio (`hole.ts`) |
 
 - Holograma y Aurora no llevan: no les hacen falta.
 - **Qué modelo elegir**: hecho por alguien que sepa, con texturas de color, relieve y rugosidad, y realista de cerca. Nada de piezas de pocos polígonos ni hechas a mano en código: se probaron y quedaban pobres.
-- **Licencias**, en `CREDITOS.md`: CC0, dominio público o CC BY (permite cobrar, pero hay que nombrar al autor, también en la app: `src/ui/credits.ts`). Nada de NC ni ND. Dos de Dunas son de aficionados sobre una película: cambiarlos antes de ganar dinero con la app.
+- **Licencias**, en `CREDITOS.md`: CC0, dominio público o CC BY (permite cobrar, pero hay que nombrar al autor, también en la app: `src/ui/credits.ts`). Nada de NC ni ND. Tampoco piezas basadas en películas, juegos o marcas: su autor no puede dar permiso sobre el diseño original.
 - **Cómo se dibujan** (`props.ts`): materiales físicos con color, relieve, rugosidad y metal; un entorno calculado que se refleja en el metal, distinto en cada tema; sombra propia (un mapa por pieza, que solo se rehace si gira) y la luz ambiente guardada en la malla. En Navegante y Forja, el globo tapa la luz y se refleja en lo que tiene al lado.
 - **De dónde salen**: `node scripts/props.mjs <carpeta>` simplifica y deja un `.bin` (malla) y un `.webp` (todas sus texturas juntas) por modelo. Son unos 8 MB en total, pero cada tema solo descarga los suyos. La imagen se sube por franjas, para no parar la animación.
 - **El agujero negro** (`hole.ts`) sigue de verdad la luz que se curva junto a él; por eso el disco se ve también por encima y por debajo. El gas gira más deprisa cuanto más cerca, el lado que viene hacia aquí brilla más y el punto de vista sube y baja despacio.
-- **El gusano** se mece, se queda un minuto y se hunde en la arena; vuelve a salir al rato. Sale de un cráter que forma parte del terreno (`nest` en `scenes.ts`): si se mueve uno, hay que mover el otro.
+- **Modelos privados**: los dos de Dunas parten del diseño de una película y no se publican. Si `worm.bin`, `worm.webp` y `flyer.bin` están en `private/props/` al compilar, salen; si no, el tema es solo el desierto. GitHub no los tiene, así que ni la web ni los instaladores publicados los llevan. **Un `npm run build` o `npm run tauri build` en un equipo que los tenga sí los incluye: eso no se reparte.**
+- **El gusano** (privado) se mece, se queda un minuto y se hunde en la arena; vuelve a salir al rato. Sale de un cráter que forma parte del terreno (`nest` en `scenes.ts`): si se mueve uno, hay que mover el otro.
 - **El soporte de Navegante** se mide por el globo (radio 1, centro en el origen), así que crece con él al acercarse. Va detrás del mapa: el arco rodea el globo por fuera y no hace falta dibujar nada delante.
 
 ## Holograma (`hologram`)
@@ -93,7 +94,7 @@ Todo se dibuja con código: ni fotos ni imágenes de otros. El globo usa los col
 
 Hubo un tema Neón (ciudad futurista): Omar lo descartó porque no le convencía, y para ese aire ya está Holograma. También quitó del Espacio la estación y el telescopio.
 
-Dunas es un homenaje a la ciencia ficción del desierto. El gusano y los ornitópteros son modelos de la comunidad (Omar los prefirió a los propios, que quedaban pobres); en la interfaz, ni nombres ni logotipos de ninguna saga. Los adornos del globo están en `decor.ts` y solo se ven de lejos.
+Dunas es un homenaje a la ciencia ficción del desierto. El gusano y los ornitópteros son modelos de la comunidad que solo se ven en el equipo de Omar; en la interfaz, ni nombres ni logotipos de ninguna saga. Los adornos del globo están en `decor.ts` y solo se ven de lejos.
 
 ## Icono
 El Atlas de bronce de la app, con un globo oscuro en las manos (autor y licencia, en `public/icon/LICENCIA.md`). En `public/icon/`, una pareja por tema (`holo` y `titan`): la normal y la `-small`, más de cerca, para 64 px o menos. La pestaña usa la pequeña: `titan` en los temas cálidos y `holo` en los demás (`setIcon` en `app/look.ts`). La web instalada y la app de escritorio llevan la de Titán: `npx tauri icon <PNG de 1024 px> -o src-tauri/icons` con la normal, y luego la pequeña en `32x32.png`, `64x64.png` y los tamaños pequeños de `icon.ico`.

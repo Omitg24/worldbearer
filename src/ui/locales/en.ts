@@ -120,7 +120,7 @@ export default {
     also: link => `There is also a ${link('program for Windows, macOS and Linux')}.`, done: 'Worldbearer is now installed',
   },
   credits: {
-    title: 'Authors of the 3D models', what: { atlas: 'Atlas', stand: 'Globe stand', anvil: 'Anvil', hammer: 'Hammer', torii: 'Torii', worm: 'Worm', flyer: 'Ornithopter' },
+    title: 'Authors of the 3D models', what: { atlas: 'Atlas', stand: 'Globe stand', anvil: 'Anvil', hammer: 'Hammer', torii: 'Torii' },
     item: (what, theme, title, by) => `${what} in ${theme}: ${title}, by ${by}`,
     license: (cc, haven) => `Licensed under ${cc}, adapted for the app. Ship, candlesticks and compass: ${haven} (CC0).`,
   },

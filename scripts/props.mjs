@@ -1,5 +1,6 @@
 /**
  * Prepara los modelos 3D de los temas (los dibuja src/map/props.ts): glTF -> src/assets/props/<nombre>.bin y .webp
+ * (los marcados con private, en private/props/: no se suben al repo)
  *   node scripts/props.mjs <carpeta con los modelos> [nombre…]
  * De dónde sale cada uno y su licencia, en CREDITOS.md; aquí abajo, el archivo que se espera de cada uno.
  *
@@ -41,12 +42,12 @@ const MODELS = {
   // Ukiyo-e
   torii: { file: 'e12d2fa1.glb', tex: 1024 },
   // Dunas
-  worm: { file: '8d4fe90e.glb', tex: 1024, smooth: 50, sand: true, mirror: true, tris: 70_000 },
-  flyer: { file: '2167c358.glb', size: 'max', paint: { '[Gg]lass|[Ww]indow|[Cc]anopy': [.03, .035, .04, 0, .10], '[Ll]ight': [1, .85, .6, 0, .5, 1], '[Ww]ing|[Bb]lade': [.50, .43, .34, .3, .45], '': [.33, .28, .22, .7, .45] } },
+  worm: { private: true, file: '8d4fe90e.glb', tex: 1024, smooth: 50, sand: true, mirror: true, tris: 70_000 },
+  flyer: { private: true, file: '2167c358.glb', size: 'max', paint: { '[Gg]lass|[Ww]indow|[Cc]anopy': [.03, .035, .04, 0, .10], '[Ll]ight': [1, .85, .6, 0, .5, 1], '[Ww]ing|[Bb]lade': [.50, .43, .34, .3, .45], '': [.33, .28, .22, .7, .45] } },
 };
-const [dir, ...only] = process.argv.slice(2), ROOT = new URL('..', import.meta.url), THREE = new URL('node_modules/three/', ROOT), OUT = new URL('src/assets/props/', ROOT);
+const [dir, ...only] = process.argv.slice(2), ROOT = new URL('..', import.meta.url), THREE = new URL('node_modules/three/', ROOT), outOf = name => new URL(MODELS[name].private ? 'private/props/' : 'src/assets/props/', ROOT);
 if (!dir) throw new Error('Falta la carpeta de los modelos');
-mkdirSync(OUT, { recursive: true });
+for (const name of Object.keys(MODELS)) mkdirSync(outOf(name), { recursive: true });
 await Promise.all([MeshoptSimplifier.ready, MeshoptEncoder.ready]);
 
 const browser = await chromium.launch(), page = await browser.newPage();
@@ -159,7 +160,7 @@ async function convert(name) {
   const [remap, n] = MeshoptEncoder.reorderMesh(tri, true, true), p = new Float32Array(n * 3), a = new Float32Array(n * A);
   for (let i = 0; i < remap.length; i++) if (remap[i] !== 0xffffffff) { p.set(pos.subarray(i * 3, i * 3 + 3), remap[i] * 3); a.set(att.subarray(i * A, i * A + A), remap[i] * A); }
   pack(name, p, a, A, tri, ambient(p, a, A, tri), n);
-  if (got.image) writeFileSync(new URL(name + '.webp', OUT), Buffer.from(got.image, 'base64'));
+  if (got.image) writeFileSync(new URL(name + '.webp', outOf(name)), Buffer.from(got.image, 'base64'));
   console.log(name, 'triángulos', idx.length / 3, '->', tri.length / 3, 'vértices', n, 'error', err.toFixed(4), 'texturas', got.rows, got.image ? (got.image.length * .75 / 1e3).toFixed(0) + ' kB' : '');
   if (got.flames.length) { // las llamas no van en la malla: solo dónde están
     const Q = []; for (let i = 0; i < got.flames.length; i += 3) { const q = [0, 1, 2].map(k => (got.flames[i + k] - mid[k]) * s), f = Q.find(f => Math.hypot(f[0] - q[0], f[2] - q[2]) < 0.05); if (f) f[1] = Math.min(f[1], q[1]); else Q.push(q); }
@@ -272,7 +273,7 @@ function pack(name, p, a, A, tri, light, n) {
   for (let k = 0; k < 2; k++) planes(delta(i => half(a[i * A + 10 + k]), 0xffff), 2);
   const dz = new Uint32Array(tri.length); for (let i = 0, prev = 0; i < tri.length; i++) { const d = tri[i] - prev; prev = tri[i]; dz[i] = d << 1 ^ d >> 31; } planes(dz, 4);
   const bin = deflateSync(Buffer.concat(out), { level: 9 });
-  writeFileSync(new URL(name + '.bin', OUT), bin);
+  writeFileSync(new URL(name + '.bin', outOf(name)), bin);
   console.log(name + '.bin', 'desde', lo.map(x => x.toFixed(2)).join(' '), 'tamaño', sz.map(x => x.toFixed(2)).join(' '), (bin.length / 1e3).toFixed(0), 'kB');
 }
 for (const name of only.length ? only : Object.keys(MODELS)) await convert(name);

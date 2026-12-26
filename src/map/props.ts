@@ -7,16 +7,20 @@ import type { Theme } from './themes';
 
 /**
  * Los modelos 3D de los temas, delante del paisaje y detrás del globo: el soporte del globo, los candelabros, la brújula
- * y el barco del camarote; el yunque y el martillo de la Forja; el barco y el torii del Ukiyo-e; el
- * gusano y los ornitópteros de Dunas, y el agujero negro del Espacio (hole.ts). (El Atlas de Titán va
- * aparte, en statue.ts.)
+ * y el barco del camarote; el yunque y el martillo de la Forja; el barco y el torii del Ukiyo-e, y el agujero negro del
+ * Espacio (hole.ts). (El Atlas de Titán va aparte, en statue.ts.)
+ *
+ * Los de Dunas no son públicos: solo salen si al compilar están en private/props/, que git ignora. Sin ellos, el tema
+ * es solo el desierto.
  *
  * Los prepara scripts/props.mjs, con sus texturas. Se dibujan con materiales físicos (color, relieve, rugosidad y metal),
  * lo que reflejan del sitio, la luz ambiente guardada en la malla y la sombra que se hacen a sí mismos. Se colocan en los
  * mismos puntos que el paisaje (scenes.ts): x desde el centro del globo, y de 0 (abajo) a 1, y z hacia quien mira.
  */
-const FILES = import.meta.glob<string>('../assets/props/*.bin', { query: '?url', import: 'default', eager: true });
-const SKINS = import.meta.glob<string>('../assets/props/*.webp', { query: '?url', import: 'default', eager: true });
+const FILES = import.meta.glob<string>(['../assets/props/*.bin', '../../private/props/{worm,flyer}.bin'], { query: '?url', import: 'default', eager: true });
+const SKINS = import.meta.glob<string>(['../assets/props/*.webp', '../../private/props/{worm,flyer}.webp'], { query: '?url', import: 'default', eager: true });
+const find = (all: Record<string, string>, name: string): string | undefined => all[`../assets/props/${name}`] ?? all[`../../private/props/${name}`];
+const PRIVATE: Partial<Record<Theme['scenery'], string[]>> = { dunes: ['worm', 'flyer'] };
 
 export interface Stage { size: [number, number]; globe: readonly [number, number, number]; time: number }
 
@@ -135,8 +139,8 @@ interface Pose { at: V3; scale: number; turn: number[]; tint?: V3; fog?: [number
 const SHADE = 1024;
 async function kit(gl: WebGL2RenderingContext, files: string[]) {
   const body = program(gl, VERT, FRAG), shade = program(gl, SHADE_VERT, SHADE_FRAG), puff = program(gl, PUFF_VERT, PUFF_FRAG), none = gl.createVertexArray();
-  const skinOf = (f: string) => SKINS[`../assets/props/${f}.webp`];
-  const [meshes, skins] = await Promise.all([Promise.all(files.map(f => loadProp(FILES[`../assets/props/${f}.bin`]))), Promise.all(files.map(f => skinOf(f) ? loadSkin(gl, skinOf(f)) : null)), linked(gl, [body, shade, puff])]);
+  const skinOf = (f: string) => find(SKINS, f + '.webp');
+  const [meshes, skins] = await Promise.all([Promise.all(files.map(f => loadProp(find(FILES, f + '.bin')!))), Promise.all(files.map(f => { const url = skinOf(f); return url ? loadSkin(gl, url) : null; })), linked(gl, [body, shade, puff])]);
   // lo que no tiene texturas usa una de un punto
   const plain = gl.createTexture(); gl.bindTexture(gl.TEXTURE_2D_ARRAY, plain); gl.texImage3D(gl.TEXTURE_2D_ARRAY, 0, gl.RGBA8, 1, 1, 3, 0, gl.RGBA, gl.UNSIGNED_BYTE, new Uint8Array(12).fill(255));
   const parts = Object.fromEntries(files.map((f, i) => {
@@ -292,8 +296,8 @@ const SCENES: Partial<Record<Theme['scenery'], Scene>> = {
   },
 };
 
-/** Los temas que tienen piezas */
-export const hasProps = (kind: Theme['scenery']) => kind in SCENES;
+/** Los temas que tienen piezas, y sus archivos si no son públicos */
+export const hasProps = (kind: Theme['scenery']) => kind in SCENES && (PRIVATE[kind] ?? []).every(f => find(FILES, f + '.bin'));
 
 export async function createProps(gl: WebGL2RenderingContext, kind: Theme['scenery'], globeIn: (gl: WebGL2RenderingContext, v: View) => readonly [number, number, number]) {
   const scene = await SCENES[kind]!(gl);

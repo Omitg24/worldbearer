@@ -8,8 +8,6 @@ const MODELS: [keyof Messages['credits']['what'], ThemeId, string, string, strin
   ['anvil', 'forge', 'Asset02 Medieval Anvil', 'Margot D.', 'https://sketchfab.com/3d-models/asset02-medieval-anvil-f6123f83e46345ccac727e35d91392ee'],
   ['hammer', 'forge', 'Old blacksmith hammers', 'CgRam', 'https://sketchfab.com/3d-models/old-blacksmith-hammers-8d2655738b2641d7b138b10d067ed7a7'],
   ['torii', 'ukiyo', 'Japanese Torii gate Game Asset', 'Bazylonator', 'https://sketchfab.com/3d-models/japanese-torii-gate-game-asset-e12d2fa1b2b94928b8b87cb7787e2462'],
-  ['worm', 'dunes', 'Dune Sandworm', 'Wavebe', 'https://sketchfab.com/3d-models/dune-sandworm-8d4fe90ed22f4e4293b8cdfeb4968c0f'],
-  ['flyer', 'dunes', 'Denis Villeneuve DUNE ornithopter + UV + rigged', 'razzie_mbessai', 'https://sketchfab.com/3d-models/denis-villeneuve-dune-ornithopter-uv-rigged-2167c358e08143aa83f44c626e54c881'],
 ];
 const link = (href: string, text: string) => `<a href="${href}" target="_blank" rel="noopener noreferrer">${text}</a>`;
 

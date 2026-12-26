@@ -120,7 +120,7 @@ export default {
     also: link => `Il existe aussi un ${link('programme pour Windows, macOS et Linux')}.`, done: 'Worldbearer est installée',
   },
   credits: {
-    title: 'Auteurs des modèles 3D', what: { atlas: 'Atlas', stand: 'Support du globe', anvil: 'Enclume', hammer: 'Marteau', torii: 'Torii', worm: 'Ver', flyer: 'Ornithoptère' },
+    title: 'Auteurs des modèles 3D', what: { atlas: 'Atlas', stand: 'Support du globe', anvil: 'Enclume', hammer: 'Marteau', torii: 'Torii' },
     item: (what, theme, title, by) => `${what} de ${theme} : ${title}, par ${by}`,
     license: (cc, haven) => `Sous licence ${cc}, adaptés pour l’app. Navire, chandeliers et boussole : ${haven} (CC0).`,
   },

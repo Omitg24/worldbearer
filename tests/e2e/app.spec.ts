@@ -722,11 +722,11 @@ test('al cambiar de tema, el fondo nuevo ya está listo cuando se pone: no se co
     const real = WebGL2RenderingContext.prototype.linkProgram;
     WebGL2RenderingContext.prototype.linkProgram = function (p) { if ((this.canvas as HTMLElement).closest('#backdrop')) w.linked.push(document.body.dataset.theme); return real.call(this, p); };
   });
-  await pickTheme(page, 'dunes');
+  await pickTheme(page, 'forge');
   await landed(page);
   const linked = await page.evaluate(() => (window as any).linked as string[]);
   expect(linked.length).toBeGreaterThan(2);
-  expect(linked).not.toContain('dunes'); // todo se pidió con el tema de antes todavía puesto
+  expect(linked).not.toContain('forge'); // todo se pidió con el tema de antes todavía puesto
 });
 
 /** Cuánto pinta el lienzo de los modelos 3D (en miles de puntos) y qué ha pintado */
@@ -736,7 +736,7 @@ const props = (page: Page) => page.evaluate(() => new Promise<{ solid: number; p
   gl.clearColor = (...a) => { real.apply(gl, a); gl.clearColor = real; queueMicrotask(read); }; // al acabar este fotograma, antes de que se borre
 }));
 
-for (const t of ['navigator', 'forge', 'ukiyo', 'dunes', 'clean']) {
+for (const t of ['navigator', 'forge', 'ukiyo', 'clean']) {
   test(`${t}: sus modelos 3D cargan, se ven y se mueven`, async ({ page }) => {
     const bad: string[] = [];
     page.on('console', m => { if (m.type() === 'warning') bad.push(m.text()); });
@@ -781,7 +781,7 @@ test('el panel Tema nombra a los autores de los modelos 3D, con su licencia', as
   await page.getByText('Autores de los modelos 3D').click();
   const box = page.locator('.credits');
   await expect(box.locator('li').first()).toBeVisible();
-  for (const by of ['Matthew Collings', 'Wavebe', 'CgRam', 'Wabbaboy']) await expect(box).toContainText(by);
+  for (const by of ['Matthew Collings', 'Bazylonator', 'CgRam', 'Wabbaboy']) await expect(box).toContainText(by);
   await expect(box.locator('a[href*="creativecommons.org/licenses/by/4.0"]')).toBeVisible();
 });
 
@@ -789,7 +789,7 @@ test('un tema sin modelos no gasta un lienzo en ellos, y al volver a uno que sí
   await useTheme(page, 'aurora');
   await expect(page.locator('#backdrop canvas').first()).toHaveClass('on');
   await expect(page.locator('#backdrop canvas').nth(1)).toBeHidden();
-  await useTheme(page, 'dunes');
+  await useTheme(page, 'forge');
   await expect(page.locator('#backdrop canvas').nth(1)).toHaveClass('on');
 });
 

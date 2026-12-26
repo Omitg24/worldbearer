@@ -11,8 +11,6 @@ Worldbearer es MIT, pero estos materiales tienen su propia licencia:
 | `src/assets/props/anvil`: Yunque (Forja) | [Asset02 Medieval Anvil](https://sketchfab.com/3d-models/asset02-medieval-anvil-f6123f83e46345ccac727e35d91392ee), de Margot D.. Texturas reducidas | [CC BY 4.0](https://creativecommons.org/licenses/by/4.0/) |
 | `src/assets/props/hammer`: Martillo (Forja) | [Old blacksmith hammers](https://sketchfab.com/3d-models/old-blacksmith-hammers-8d2655738b2641d7b138b10d067ed7a7), de CgRam. Solo uno de los dos | [CC BY 4.0](https://creativecommons.org/licenses/by/4.0/) |
 | `src/assets/props/torii`: Torii (Ukiyo-e) | [Japanese Torii gate Game Asset](https://sketchfab.com/3d-models/japanese-torii-gate-game-asset-e12d2fa1b2b94928b8b87cb7787e2462), de Bazylonator. Dibujado en tintas planas | [CC BY 4.0](https://creativecommons.org/licenses/by/4.0/) |
-| `src/assets/props/worm`: Gusano (Dunas) | [Dune Sandworm](https://sketchfab.com/3d-models/dune-sandworm-8d4fe90ed22f4e4293b8cdfeb4968c0f), de Wavebe. Sin la duna ni la figura, del revés y simplificado | [CC BY 4.0](https://creativecommons.org/licenses/by/4.0/) |
-| `src/assets/props/flyer`: Ornitóptero (Dunas) | [Denis Villeneuve DUNE ornithopter + UV + rigged](https://sketchfab.com/3d-models/denis-villeneuve-dune-ornithopter-uv-rigged-2167c358e08143aa83f44c626e54c881), de razzie_mbessai. Con materiales nuevos | [CC BY 4.0](https://creativecommons.org/licenses/by/4.0/) |
 | `public/earth/` (la Tierra, tema Espacio) | NASA Earth Observatory, [Blue Marble Next Generation](https://science.nasa.gov/earth/earth-observatory/blue-marble-next-generation/), agosto de 2004 | Dominio público |
 | `public/stone/` (el mundo de piedra, tema Titán) | [Natural Earth](https://www.naturalearthdata.com/): tierra, lagos y relieve sombreado 1:50m | Dominio público |
 | `public/ocean.json` (el mar de base, bajo las teselas que aún no han llegado) | [Natural Earth](https://www.naturalearthdata.com/): océano 1:50m, simplificado con `scripts/ocean.py` | Dominio público |
@@ -30,5 +28,5 @@ Hasta diciembre de 2026 la figura era un escaneo del *Atlas Farnesio* de [Scan t
 ## Sobre los modelos CC BY
 
 - Se pueden usar, también en una app de pago o con donaciones, **a condición de nombrar al autor**, enlazar la licencia y decir qué se ha cambiado. Por eso salen también dentro de la app, al final del panel Tema (`src/ui/credits.ts`). Al añadir o quitar un modelo, cambia los dos sitios.
-- El autor de un modelo solo puede dar permiso sobre lo suyo. El gusano y el ornitóptero de Dunas están hechos por aficionados a partir de una película, y el diseño original es de sus dueños: para un proyecto personal no suele dar problemas, pero **antes de vender la app o pedir dinero con ella, cámbialos o pide permiso**.
+- El autor de un modelo solo puede dar permiso sobre lo suyo: nada de piezas basadas en películas, juegos o marcas, aunque su licencia sea CC BY.
 - Los de Sketchfab se bajaron de la copia pública de [Objaverse](https://huggingface.co/datasets/allenai/objaverse); la licencia se comprobó en la página de cada uno en diciembre de 2026.
