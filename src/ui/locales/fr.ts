@@ -3,6 +3,7 @@ import type { Messages } from '../i18n';
 export default {
   page: {
     trips: 'Voyages', cronos: 'Cronos', year: 'Bilan', find: 'Chercher', add: 'Ajouter', zen: 'Contempler', theme: 'Thème', settings: 'Réglages', support: 'Soutenir', supportTip: 'Soutenir le projet par un don',
+    demoNote: 'Exemple avec des données inventées', demoOff: 'Quitter l’exemple',
     sections: 'Sections', findTip: 'Chercher un lieu', zenTip: 'Le globe seul, en plein écran', close: 'Fermer', back: 'Retour',
     controls: 'Commandes de la carte', out: 'Dézoomer', in: 'Zoomer', me: 'Où suis-je', meOff: 'Retirer ma position', home: 'Voir le globe entier', flat: 'Carte plate',
     player: 'Lecteur de Cronos', play: 'Lire', pause: 'Mettre en pause', seek: 'Position', speed: 'Vitesse',
@@ -28,7 +29,8 @@ export default {
     sure: 'Vraiment ? Appuyez encore', recapOf: y => `Bilan de ${y}`,
     addTrip: 'Ajouter un voyage', addHome: 'Ajouter un domicile', importTimeline: 'Importer mes trajets',
   },
-  hud: { months: n => `${n} de trajets`, intro: 'Vos voyages et vos trajets Google Maps, sur le monde entier.' },
+  hud: { months: n => `${n} de trajets`, intro: 'Worldbearer place vos voyages et vos trajets Google Maps sur un globe, et les rejoue. Gratuit, sans compte, et rien ne quitte votre appareil.' },
+  demo: { see: 'Voir un exemple', failed: 'Impossible de charger l’exemple. Vérifiez la connexion' },
   trips: {
     places: 'Lieux', homes: 'Domiciles', show: 'Que voir', noMatch: 'Aucun résultat pour cette recherche.',
     none: 'Aucun voyage pour l’instant. Si vous avez un fichier qui les contient, importez-le.', importTrips: 'Importer des voyages',
@@ -66,9 +68,17 @@ export default {
     noTrips: 'Aucun voyage n’a de lieu avec des coordonnées', failed: 'Impossible de charger la liste des lieux.', country: 'Pays', region: 'Province',
   },
   import: {
-    timeline: 'Trajets', pick: 'Choisir le fichier', pickNote: 'Le fichier .json exporté par Google Maps. Vous pouvez aussi le déposer dans la fenêtre.',
+    timeline: 'Trajets', pick: 'Choisir le fichier', pickNote: 'Le fichier .json fourni par Google.', dropNote: 'Vous pouvez aussi le déposer dans la fenêtre.',
     how: 'Comment l’obtenir sur le téléphone',
-    steps: ['Ouvrez Google Maps, touchez votre photo puis <b>Vos trajets</b>.', 'Ouvrez le menu ⋮ puis <b>Paramètres de localisation et de confidentialité</b>.', 'Touchez <b>Exporter les données Vos trajets</b> et envoyez le fichier sur cet appareil.'],
+    android: ['Ouvrez les <b>Paramètres</b> du téléphone, pas Google Maps, puis <b>Localisation</b>.', 'Touchez <b>Services de localisation</b>, puis <b>Vos trajets</b>.', 'Touchez <b>Exporter Vos trajets</b>, <b>Continuer</b> et <b>Enregistrer</b>.'],
+    ios: ['Ouvrez <b>Google Maps</b>, touchez votre photo puis <b>Paramètres</b>.', 'Dans <b>Contenu personnel</b>, touchez <b>Exporter les données de Vos trajets</b>.', 'Choisissez <b>Enregistrer dans Fichiers</b> et touchez <b>Enregistrer</b>.'],
+    here: 'Revenez ici et choisissez le fichier avec ce bouton.', send: 'Envoyez le fichier sur cet ordinateur et choisissez-le avec ce bouton.',
+    changes: 'Les noms varient un peu selon le téléphone.', help: 'Aide Google',
+    inside: x => `Vous êtes dans le navigateur de ${x}`, insideNote: 'Ce que vous importez ici n’apparaîtra pas dans votre navigateur habituel, et le choix du fichier peut ne pas fonctionner. Mieux vaut ouvrir la page ailleurs.',
+    openOut: 'Ouvrir dans mon navigateur', openMenu: 'Ouvrez le menu ⋯ en haut et choisissez d’ouvrir la page dans le navigateur, ou copiez le lien et collez-le dans Safari.', copyLink: 'Copier le lien', copied: 'Lien copié',
+    forgets: 'Safari peut effacer vos données',
+    forgetsPhone: 'Il le fait après 7 jours d’utilisation sans ouvrir ce site. Pour l’éviter, touchez Partager puis « Sur l’écran d’accueil », ouvrez Worldbearer depuis là et importez ensuite. Sinon, enregistrez une sauvegarde ci-dessous.',
+    forgetsMac: 'Il le fait après 7 jours d’utilisation sans ouvrir ce site. Pour l’éviter, choisissez Fichier puis « Ajouter au Dock », ouvrez Worldbearer depuis là et importez ensuite. Sinon, enregistrez une sauvegarde ci-dessous.',
     local: 'Tout est traité ici. Vos trajets ne sont envoyés nulle part.', file: 'Fichier de voyages et domiciles', exportTrips: 'Exporter les voyages',
     fileNote: 'Le fichier exporté a le même format que celui que vous importez, avec tout ce que vous avez ajouté ou corrigé.',
     backup: 'Sauvegarde', save: 'Enregistrer', restore: 'Restaurer',
@@ -76,7 +86,7 @@ export default {
     stages: { read: 'Lecture du fichier', sort: 'Tri par mois', timeline: 'Lecture des trajets', points: 'Lecture des points GPS', save: 'Enregistrement sur votre appareil' },
   },
   errors: {
-    json: 'le fichier n’est pas un JSON valide ou il est incomplet', unknown: 'fichier non reconnu. Exportez vos trajets depuis Google Maps sur le téléphone',
+    json: 'le fichier n’est pas un JSON valide ou il est incomplet', unknown: 'fichier non reconnu. La section Ajouter explique comment exporter vos trajets depuis le téléphone',
     empty: 'le fichier ne contient aucun trajet', trips: 'ce n’est pas un fichier de voyages de Worldbearer', copy: 'ce n’est pas une sauvegarde de Worldbearer', damaged: 'la sauvegarde est endommagée',
     save: 'impossible d’enregistrer', worker: 'une erreur est survenue pendant le traitement', image: 'impossible de créer l’image',
   },

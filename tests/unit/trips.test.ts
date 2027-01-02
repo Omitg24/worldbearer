@@ -3,7 +3,7 @@ import { beforeEach, expect, test } from 'vitest';
 import * as db from '../../src/store/db';
 import { homeAt, homePoint, homeWhen, isDailyLife, type Home } from '../../src/trips/homes';
 import { exportTrips, homes, importLegacy, placesOf, saveEntries, trips, type Stored } from '../../src/trips/model';
-import { nearestPlace, parsePlaces, searchPlaces } from '../../src/trips/places';
+import { AIRPORT_KM, cityAt, nearestPlace, parsePlaces, searchPlaces } from '../../src/trips/places';
 
 // Datos inventados: de la provincia de Soria a la ciudad de Lyon y vuelta
 const H: Home[] = [
@@ -43,6 +43,12 @@ test('exportar da el mismo contenido que se importó', async () => {
   const rows = [E({ name: 'Niza', trip: 'a', y: 2021, m: 5, d: 2, note: 'ñ', t: 1 }), ...H.map((h, i) => ({ ...h, t: 2 + i }))];
   await importLegacy(new File([JSON.stringify(rows)], 'x.json'));
   expect(JSON.parse(await (await exportTrips()).text())).toEqual(rows);
+});
+
+test('en un aeropuerto cuenta la ciudad a la que se vuela, no el pueblo de al lado', () => {
+  const rows = parsePlaces('Paris\tFR\t48.853\t2.349\t\t\tParís\nRoissy\tFR\t49.004\t2.517'), CDG = [49.0097, 2.5479] as const;
+  expect(cityAt(rows, ...CDG)?.name).toBe('Roissy');
+  expect(cityAt(rows, ...CDG, AIRPORT_KM)?.name).toBe('París');
 });
 
 test('busca lugares por cualquiera de sus nombres y sin tildes', () => {

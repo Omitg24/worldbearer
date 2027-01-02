@@ -87,9 +87,14 @@ npm run tauri build  # installers in src-tauri/target/release/bundle/
 
 ## Bring your data
 
-1. On your phone, open Google Maps, tap your picture and choose **Your Timeline**.
-2. Open the ⋮ menu, then **Location & privacy settings**, and tap **Export Timeline data**.
-3. Send the file to your computer and drop it on the Worldbearer window.
+Just curious? Press **See an example** on the first screen: a made-up year of trips that never mixes with your data.
+
+Your timeline lives on your phone, so export it there:
+
+- **Android**: open the phone's **Settings** (not Google Maps), then **Location** > **Location services** > **Timeline** > **Export Timeline data**.
+- **iPhone**: open Google Maps, tap your picture, then **Settings** > **Personal content** > **Export Timeline data**.
+
+Then open Worldbearer on the same phone and choose the file, or send it to your computer and drop it on the window. Names change a little between phones; [Google's help page](https://support.google.com/maps/answer/6258979) has the current steps.
 
 Android and iOS exports work, and so does the old `Records.json` from Google Takeout. Importing again adds the new months without losing the old ones. No timeline? Add your trips by hand.
 

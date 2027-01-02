@@ -5,8 +5,8 @@ import { bindForm, editHome, editTrip, formHtml, formTitle } from '../trips/form
 import { forgetFound } from '../trips/found';
 import { toast } from '../ui/dom';
 
-/** Apuntar o corregir un viaje o una casa. `saved`: qué hacer cuando se ha guardado algo */
-export function editPanel(map: MLMap, shell: Shell, saved: () => Promise<void>): Panel {
+/** Apuntar o corregir un viaje o una casa. `own`: antes de apuntar algo tuyo; `saved`: qué hacer cuando se ha guardado algo */
+export function editPanel(map: MLMap, shell: Shell, own: () => Promise<void>, saved: () => Promise<void>): Panel {
   let stopPick = () => {};
   return {
     title: formTitle, dock: 'trips',
@@ -18,6 +18,6 @@ export function editPanel(map: MLMap, shell: Shell, saved: () => Promise<void>):
       });
     },
     left: () => stopPick(), // si no, el siguiente clic en el mapa apuntaría un sitio en un formulario que ya no se ve
-    actions: { new: what => { if (what === 'home') editHome(); else editTrip(); return shell.show('edit'); } },
+    actions: { new: async what => { await own(); if (what === 'home') editHome(); else editTrip(); return shell.show('edit'); } },
   };
 }

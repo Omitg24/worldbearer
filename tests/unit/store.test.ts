@@ -9,6 +9,20 @@ import { importLegacy, trips } from '../../src/trips/model';
 const file = (x: unknown) => new File([typeof x === 'string' ? x : JSON.stringify(x)], 'x.json');
 beforeEach(async () => { for (const s of db.STORES) await db.clear(s); });
 
+describe('el ejemplo, en memoria', () => {
+  it('ni lee ni escribe los datos de verdad, y al quitarlo siguen como estaban', async () => {
+    await db.put('trips', 'mio', { k: 'city' });
+    db.useMemory({ trips: [['demo', { k: 'city' }]] });
+    expect([...await db.keysOf('trips')]).toEqual(['demo']);
+    await db.change('trips', [['otro', 1]], ['demo']); await db.put('meta', 'x', 1);
+    expect(await db.all('trips')).toEqual([['otro', 1]]);
+    await db.clear(...db.STORES);
+    db.useMemory(null);
+    expect([...await db.keysOf('trips')]).toEqual(['mio']);
+    expect(await db.get('meta', 'x')).toBeUndefined();
+  });
+});
+
 describe('viajes', () => {
   const city = (o: object) => ({ k: 'city', cc: 'FR', y: 2025, m: 5, ...o });
   it('agrupa por viaje, ordena y deja fuera las casas', async () => {

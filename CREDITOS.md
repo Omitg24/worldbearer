@@ -18,6 +18,7 @@ Worldbearer es MIT, pero estos materiales tienen su propia licencia:
 | Nombres en español de `public/ciudades.tsv` | [Natural Earth](https://www.naturalearthdata.com/): lugares poblados 1:10m (`scripts/names.py`) | Dominio público |
 | `public/ciudades.tsv` (buscador de lugares) | [GeoNames](https://www.geonames.org/), `cities5000`, reducido a nombre, país, coordenadas, provincia y otros nombres | [CC BY 4.0](https://creativecommons.org/licenses/by/4.0/) |
 | Mapa | [OpenFreeMap](https://openfreemap.org/), [OpenMapTiles](https://openmaptiles.org/) y [colaboradores de OpenStreetMap](https://www.openstreetmap.org/copyright) | ODbL |
+| Recorridos de `public/demo.json` (el ejemplo; la vida que cuenta es inventada) | Calles de [colaboradores de OpenStreetMap](https://www.openstreetmap.org/copyright), calculadas una vez con [OSRM](https://routing.openstreetmap.de/) en `scripts/demo.mjs` | ODbL |
 | Agujero negro (`src/map/hole.ts`) | Hecho para Worldbearer | MIT |
 | Letras Cinzel y Exo 2 | Vía [Fontsource](https://fontsource.org/) | SIL OFL 1.1 |
 

@@ -1,7 +1,9 @@
 import '@fontsource-variable/cinzel/index.css';
 import '@fontsource-variable/exo-2/index.css';
 import './styles.css';
+import { bindBack } from './app/back';
 import { createControls } from './app/controls';
+import { createDemo } from './app/demo';
 import { refreshData } from './app/hud';
 import { createImporter } from './app/importer';
 import { createLook } from './app/look';
@@ -45,7 +47,7 @@ const refresh = () => refreshData(map);
 const controls = createControls(map);
 // la señal de dónde estás es del mundo que se deja, y Cronos no debe llevarse la cámara a mitad de viaje
 const look = createLook(map, controls.isFlat, () => { controls.dropMe(); pausePlayer(); });
-const shell = createShell(map), setZen = createZen(map, shell), importer = createImporter(shell, refresh);
+const shell = createShell(map), setZen = createZen(map, shell), demo = createDemo(map, shell, refresh), importer = createImporter(shell, demo, refresh);
 
 initPlayer(map);
 initPlaceTooltip(map);
@@ -57,6 +59,7 @@ initVisited(map, async country => { // al pulsar un país, sus lugares
 initSpin(map, () => prefs.rotate && !reducedMotion() && !voyaging() && $('#player').hidden && !document.body.classList.contains('picking'));
 
 async function wipe() {
+  await demo.leave(); // lo que se borra es lo de verdad
   await db.clear(...db.STORES);
   stopAutoload(); clearCache(); forgetFound(); controls.dropMe(); closePlayer(map);
   void refresh(); toast(T.settings.wiped); void shell.show(null);
@@ -65,11 +68,11 @@ async function wipe() {
 shell.register({
   trips: tripsPanel(map, shell),
   found: foundPanel(map, shell, refresh),
-  edit: editPanel(map, shell, refresh),
-  cronos: cronosPanel(map, shell),
+  edit: editPanel(map, shell, demo.leave, refresh),
+  cronos: cronosPanel(map, shell, demo.start),
   year: yearPanel(shell),
   find: findPanel(map, shell),
-  import: importPanel(importer),
+  import: importPanel(importer, demo.leave),
   theme: themePanel(look, shell),
   language: languagePanel(),
   settings: settingsPanel(map, shell, look, wipe),
@@ -81,6 +84,14 @@ bindShortcuts({
   g: controls.home, u: controls.findMe, m: controls.toggleFlat, f: () => setZen(true), escape: () => shell.show(null),
 }, setZen);
 
-$('#hud').addEventListener('click', e => { if ((e.target as Element).closest('#b-start')) void shell.show('import'); });
+$('#hud').addEventListener('click', e => {
+  const b = (e.target as Element).closest('button');
+  if (b?.id === 'b-start') void shell.show('import'); else if (b?.id === 'b-demo') void demo.start();
+});
+const panel = $('#panel'), player = $('#player');
+bindBack([
+  { open: () => !panel.hidden, close: () => void shell.show(null) },
+  { open: () => !player.hidden, close: () => { if (db.inMemory()) void demo.leave(); else closePlayer(map); } },
+], [panel, player]);
 void refresh();
 if (langChanged()) void shell.show('language'); // se vuelve a donde se estaba

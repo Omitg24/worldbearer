@@ -3,6 +3,7 @@ import type { Messages } from '../i18n';
 export default {
   page: {
     trips: 'Trips', cronos: 'Cronos', year: 'Recap', find: 'Search', add: 'Add', zen: 'Gaze', theme: 'Theme', settings: 'Settings', support: 'Support', supportTip: 'Support the project with a donation',
+    demoNote: 'Example with made-up data', demoOff: 'Exit example',
     sections: 'Sections', findTip: 'Find a place', zenTip: 'Just the globe, full screen', close: 'Close', back: 'Back',
     controls: 'Map controls', out: 'Zoom out', in: 'Zoom in', me: 'Where am I', meOff: 'Remove my location', home: 'See the whole globe', flat: 'Flat map',
     player: 'Cronos player', play: 'Play', pause: 'Pause', seek: 'Position', speed: 'Speed',
@@ -28,7 +29,8 @@ export default {
     sure: 'Are you sure? Press again', recapOf: y => `${y} recap`,
     addTrip: 'Add trip', addHome: 'Add home', importTimeline: 'Import timeline',
   },
-  hud: { months: n => `${n} of timeline`, intro: 'Your trips and your Google Maps Timeline, across the whole world.' },
+  hud: { months: n => `${n} of timeline`, intro: 'Worldbearer puts your trips and your Google Maps Timeline on a globe, and plays them back. Free, no account, and nothing leaves your device.' },
+  demo: { see: 'See an example', failed: 'The example could not be loaded. Check your connection' },
   trips: {
     places: 'Places', homes: 'Homes', show: 'What to show', noMatch: 'Nothing matches your search.',
     none: 'No trips yet. If you have a file with them, import it.', importTrips: 'Import trips',
@@ -66,9 +68,17 @@ export default {
     noTrips: 'None of your trips has places with coordinates', failed: 'The list of places could not be loaded.', country: 'Country', region: 'Province',
   },
   import: {
-    timeline: 'Timeline', pick: 'Choose timeline', pickNote: 'The .json file that Google Maps exports. You can also drop it on the window.',
+    timeline: 'Timeline', pick: 'Choose timeline', pickNote: 'The .json file you get from Google.', dropNote: 'You can also drop it on the window.',
     how: 'How to get it on your phone',
-    steps: ['Open Google Maps, tap your picture and choose <b>Your Timeline</b>.', 'Open the ⋮ menu and <b>Location & privacy settings</b>.', 'Tap <b>Export Timeline data</b> and send the file to this computer.'],
+    android: ['Open your phone’s <b>Settings</b>, not Google Maps, and go to <b>Location</b>.', 'Tap <b>Location services</b>, then <b>Timeline</b>.', 'Tap <b>Export Timeline data</b>, <b>Continue</b> and <b>Save</b>.'],
+    ios: ['Open <b>Google Maps</b>, tap your picture and go to <b>Settings</b>.', 'In <b>Location & Privacy</b>, tap <b>Export Timeline data</b>.', 'Choose <b>Save to Files</b> and tap <b>Save</b>.'],
+    here: 'Come back here and choose the file with this button.', send: 'Send the file to this computer and choose it with this button.',
+    changes: 'Names vary a little from phone to phone.', help: 'Google Help',
+    inside: x => `You are in ${x}’s browser`, insideNote: 'Anything you import here will not show up in your usual browser, and choosing a file may not work. Better open it outside.',
+    openOut: 'Open in my browser', openMenu: 'Open the ⋯ menu at the top and choose to open it in the browser, or copy the link and paste it in Safari.', copyLink: 'Copy link', copied: 'Link copied',
+    forgets: 'Safari may delete your data',
+    forgetsPhone: 'It does so after 7 days of use without opening this site. To avoid it, tap Share and “Add to Home Screen”, open Worldbearer from there and import then. Otherwise, save a backup below.',
+    forgetsMac: 'It does so after 7 days of use without opening this site. To avoid it, choose File and “Add to Dock”, open Worldbearer from there and import then. Otherwise, save a backup below.',
     local: 'Everything is processed here. Your timeline is not uploaded anywhere.', file: 'Trips and homes file', exportTrips: 'Export trips',
     fileNote: 'The exported file has the same format as the one you import, with everything you have added or corrected.',
     backup: 'Backup', save: 'Save backup', restore: 'Restore backup',
@@ -76,7 +86,7 @@ export default {
     stages: { read: 'Reading the file', sort: 'Sorting by month', timeline: 'Reading the timeline', points: 'Reading GPS points', save: 'Saving to your computer' },
   },
   errors: {
-    json: 'The file is not valid JSON or is incomplete', unknown: 'This file is not recognised. Export the timeline from Google Maps on your phone',
+    json: 'The file is not valid JSON or is incomplete', unknown: 'This file is not recognised. Add explains how to export the timeline from your phone',
     empty: 'The file has no timeline data', trips: 'This is not a Worldbearer trips file', copy: 'This is not a Worldbearer backup', damaged: 'The backup is damaged',
     save: 'It could not be saved', worker: 'Something went wrong while processing the data', image: 'The image could not be created',
   },

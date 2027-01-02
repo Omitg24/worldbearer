@@ -4,6 +4,7 @@ import type { Messages } from '../i18n';
 export default {
   page: {
     trips: 'Viagens', cronos: 'Cronos', year: 'Resumo', find: 'Buscar', add: 'Adicionar', zen: 'Contemplar', theme: 'Tema', settings: 'Ajustes', support: 'Apoiar', supportTip: 'Apoiar o projeto com uma doação',
+    demoNote: 'Exemplo com dados inventados', demoOff: 'Sair do exemplo',
     sections: 'Seções', findTip: 'Buscar um lugar', zenTip: 'Só o globo, em tela cheia', close: 'Fechar', back: 'Voltar',
     controls: 'Controles do mapa', out: 'Afastar', in: 'Aproximar', me: 'Onde estou', meOff: 'Remover minha posição', home: 'Ver o globo inteiro', flat: 'Mapa plano',
     player: 'Reprodutor do Cronos', play: 'Reproduzir', pause: 'Pausar', seek: 'Posição', speed: 'Velocidade',
@@ -29,7 +30,8 @@ export default {
     sure: 'Tem certeza? Pressione de novo', recapOf: y => `Resumo de ${y}`,
     addTrip: 'Adicionar viagem', addHome: 'Adicionar casa', importTimeline: 'Importar linha do tempo',
   },
-  hud: { months: n => `${n} de linha do tempo`, intro: 'Suas viagens e sua linha do tempo do Google Maps, sobre o mundo inteiro.' },
+  hud: { months: n => `${n} de linha do tempo`, intro: 'O Worldbearer coloca suas viagens e sua linha do tempo do Google Maps em um globo, e as reproduz. Grátis, sem conta e sem que nada saia do seu aparelho.' },
+  demo: { see: 'Ver um exemplo', failed: 'Não foi possível carregar o exemplo. Verifique a conexão' },
   trips: {
     places: 'Lugares', homes: 'Casas', show: 'O que ver', noMatch: 'Nada corresponde à busca.',
     none: 'Ainda não há viagens. Se você tem um arquivo com elas, importe-o.', importTrips: 'Importar viagens',
@@ -67,9 +69,17 @@ export default {
     noTrips: 'Nenhuma viagem tem lugares com coordenadas', failed: 'Não foi possível carregar a lista de lugares.', country: 'País', region: 'Província',
   },
   import: {
-    timeline: 'Linha do tempo', pick: 'Escolher linha do tempo', pickNote: 'O arquivo .json que o Google Maps exporta. Você também pode soltá-lo na janela.',
+    timeline: 'Linha do tempo', pick: 'Escolher linha do tempo', pickNote: 'O arquivo .json que o Google entrega.', dropNote: 'Você também pode soltá-lo na janela.',
     how: 'Como conseguir no celular',
-    steps: ['Abra o Google Maps, toque na sua foto e entre em <b>Sua linha do tempo</b>.', 'Abra o menu ⋮ e <b>Configurações de local e privacidade</b>.', 'Toque em <b>Exportar dados da Linha do tempo</b> e passe o arquivo para este aparelho.'],
+    android: ['Abra as <b>Configurações</b> do celular, não o Google Maps, e entre em <b>Local</b>.', 'Toque em <b>Serviços de localização</b> e depois em <b>Linha do Tempo</b>.', 'Toque em <b>Exportar dados da Linha do Tempo</b>, <b>Continuar</b> e <b>Salvar</b>.'],
+    ios: ['Abra o <b>Google Maps</b>, toque na sua foto e entre em <b>Configurações</b>.', 'Em <b>Conteúdo pessoal</b>, toque em <b>Exportar dados da Linha do Tempo</b>.', 'Escolha <b>Salvar em Arquivos</b> e toque em <b>Salvar</b>.'],
+    here: 'Volte aqui e escolha o arquivo com este botão.', send: 'Passe o arquivo para este computador e escolha-o com este botão.',
+    changes: 'Os nomes mudam um pouco de um celular para outro.', help: 'Ajuda do Google',
+    inside: x => `Você está no navegador do ${x}`, insideNote: 'O que você importar aqui não vai aparecer no seu navegador de sempre, e talvez não dê para escolher o arquivo. Melhor abrir fora.',
+    openOut: 'Abrir no meu navegador', openMenu: 'Abra o menu ⋯ no alto e escolha abrir no navegador, ou copie o link e cole no Safari.', copyLink: 'Copiar link', copied: 'Link copiado',
+    forgets: 'O Safari pode apagar seus dados',
+    forgetsPhone: 'Ele faz isso após 7 dias de uso sem abrir este site. Para evitar, toque em Compartilhar e “Adicionar à Tela de Início”, abra o Worldbearer por ali e só então importe. Senão, salve uma cópia abaixo.',
+    forgetsMac: 'Ele faz isso após 7 dias de uso sem abrir este site. Para evitar, escolha Arquivo e “Adicionar ao Dock”, abra o Worldbearer por ali e só então importe. Senão, salve uma cópia abaixo.',
     local: 'Tudo é processado aqui. Sua linha do tempo não é enviada a lugar nenhum.', file: 'Arquivo de viagens e casas', exportTrips: 'Exportar viagens',
     fileNote: 'O arquivo exportado tem o mesmo formato do que você importa, com tudo o que adicionou ou corrigiu.',
     backup: 'Cópia de segurança', save: 'Salvar cópia', restore: 'Restaurar cópia',
@@ -77,7 +87,7 @@ export default {
     stages: { read: 'Lendo o arquivo', sort: 'Ordenando por meses', timeline: 'Lendo a linha do tempo', points: 'Lendo pontos GPS', save: 'Salvando no seu aparelho' },
   },
   errors: {
-    json: 'o arquivo não é um JSON válido ou está incompleto', unknown: 'arquivo não reconhecido. Exporte a linha do tempo do Google Maps no celular',
+    json: 'o arquivo não é um JSON válido ou está incompleto', unknown: 'arquivo não reconhecido. Em Adicionar explico como exportar a linha do tempo pelo celular',
     empty: 'o arquivo não contém dados de linha do tempo', trips: 'não é um arquivo de viagens do Worldbearer', copy: 'não é uma cópia do Worldbearer', damaged: 'a cópia está danificada',
     save: 'não foi possível salvar', worker: 'algo deu errado ao processar os dados', image: 'não foi possível criar a imagem',
   },

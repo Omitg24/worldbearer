@@ -3,6 +3,7 @@ import type { Messages } from '../i18n';
 export default {
   page: {
     trips: 'Reisen', cronos: 'Cronos', year: 'Rückblick', find: 'Suchen', add: 'Neu', zen: 'Betrachten', theme: 'Design', settings: 'Optionen', support: 'Spenden', supportTip: 'Das Projekt mit einer Spende unterstützen',
+    demoNote: 'Beispiel mit erfundenen Daten', demoOff: 'Beispiel beenden',
     sections: 'Bereiche', findTip: 'Einen Ort suchen', zenTip: 'Nur der Globus, im Vollbild', close: 'Schließen', back: 'Zurück',
     controls: 'Kartensteuerung', out: 'Verkleinern', in: 'Vergrößern', me: 'Wo bin ich', meOff: 'Meinen Standort entfernen', home: 'Den ganzen Globus zeigen', flat: 'Flache Karte',
     player: 'Cronos-Player', play: 'Abspielen', pause: 'Pausieren', seek: 'Position', speed: 'Geschwindigkeit',
@@ -28,7 +29,8 @@ export default {
     sure: 'Sicher? Noch einmal drücken', recapOf: y => `Rückblick ${y}`,
     addTrip: 'Reise hinzufügen', addHome: 'Wohnort hinzufügen', importTimeline: 'Zeitachse importieren',
   },
-  hud: { months: n => `${n} Zeitachse`, intro: 'Deine Reisen und deine Google-Maps-Zeitachse, auf der ganzen Welt.' },
+  hud: { months: n => `${n} Zeitachse`, intro: 'Worldbearer zeigt deine Reisen und deine Google-Maps-Zeitachse auf einem Globus und spielt sie ab. Kostenlos, ohne Konto, und nichts verlässt dein Gerät.' },
+  demo: { see: 'Beispiel ansehen', failed: 'Das Beispiel konnte nicht geladen werden. Prüfe die Verbindung' },
   trips: {
     places: 'Orte', homes: 'Wohnorte', show: 'Was zeigen', noMatch: 'Nichts passt zu deiner Suche.',
     none: 'Noch keine Reisen. Wenn du eine Datei damit hast, importiere sie.', importTrips: 'Reisen importieren',
@@ -66,9 +68,17 @@ export default {
     noTrips: 'Keine Reise hat Orte mit Koordinaten', failed: 'Die Ortsliste konnte nicht geladen werden.', country: 'Land', region: 'Provinz',
   },
   import: {
-    timeline: 'Zeitachse', pick: 'Zeitachse auswählen', pickNote: 'Die .json-Datei, die Google Maps exportiert. Du kannst sie auch ins Fenster ziehen.',
+    timeline: 'Zeitachse', pick: 'Zeitachse auswählen', pickNote: 'Die .json-Datei, die du von Google bekommst.', dropNote: 'Du kannst sie auch ins Fenster ziehen.',
     how: 'So bekommst du sie auf dem Handy',
-    steps: ['Öffne Google Maps, tippe auf dein Bild und dann auf <b>Meine Zeitachse</b>.', 'Öffne das Menü ⋮ und <b>Einstellungen für Standort und Datenschutz</b>.', 'Tippe auf <b>Zeitachsendaten exportieren</b> und übertrage die Datei auf dieses Gerät.'],
+    android: ['Öffne die <b>Einstellungen</b> des Handys, nicht Google Maps, und dann <b>Standort</b>.', 'Tippe auf <b>Standortdienste</b> und dann auf <b>Zeitachse</b>.', 'Tippe auf <b>Zeitachsendaten exportieren</b>, <b>Weiter</b> und <b>Speichern</b>.'],
+    ios: ['Öffne <b>Google Maps</b>, tippe auf dein Bild und dann auf <b>Einstellungen</b>.', 'Tippe unter <b>Persönliche Inhalte</b> auf <b>Zeitachsendaten exportieren</b>.', 'Wähle <b>In Dateien speichern</b> und tippe auf <b>Speichern</b>.'],
+    here: 'Komm hierher zurück und wähle die Datei mit dieser Schaltfläche.', send: 'Übertrage die Datei auf diesen Computer und wähle sie mit dieser Schaltfläche.',
+    changes: 'Die Namen können je nach Handy etwas abweichen.', help: 'Google-Hilfe',
+    inside: x => `Du bist im Browser von ${x}`, insideNote: 'Was du hier importierst, erscheint nicht in deinem üblichen Browser, und vielleicht lässt sich keine Datei auswählen. Öffne die Seite besser außerhalb.',
+    openOut: 'In meinem Browser öffnen', openMenu: 'Öffne oben das Menü ⋯ und wähle, die Seite im Browser zu öffnen, oder kopiere den Link und füge ihn in Safari ein.', copyLink: 'Link kopieren', copied: 'Link kopiert',
+    forgets: 'Safari kann deine Daten löschen',
+    forgetsPhone: 'Das passiert, wenn du es 7 Tage nutzt, ohne diese Seite zu öffnen. Um das zu vermeiden, tippe auf „Teilen“ und „Zum Home-Bildschirm“, öffne Worldbearer von dort und importiere erst dann. Sonst sichere unten eine Kopie.',
+    forgetsMac: 'Das passiert, wenn du es 7 Tage nutzt, ohne diese Seite zu öffnen. Um das zu vermeiden, wähle „Ablage“ und „Zum Dock hinzufügen“, öffne Worldbearer von dort und importiere erst dann. Sonst sichere unten eine Kopie.',
     local: 'Alles wird hier verarbeitet. Deine Zeitachse wird nirgendwohin hochgeladen.', file: 'Datei mit Reisen und Wohnorten', exportTrips: 'Reisen exportieren',
     fileNote: 'Die exportierte Datei hat dasselbe Format wie die importierte, mit allem, was du ergänzt oder korrigiert hast.',
     backup: 'Sicherung', save: 'Sichern', restore: 'Wiederherstellen',
@@ -76,7 +86,7 @@ export default {
     stages: { read: 'Datei wird gelesen', sort: 'Nach Monaten sortieren', timeline: 'Zeitachse wird gelesen', points: 'GPS-Punkte werden gelesen', save: 'Wird auf deinem Gerät gespeichert' },
   },
   errors: {
-    json: 'Die Datei ist kein gültiges JSON oder unvollständig', unknown: 'Datei nicht erkannt. Exportiere die Zeitachse in Google Maps auf dem Handy',
+    json: 'Die Datei ist kein gültiges JSON oder unvollständig', unknown: 'Datei nicht erkannt. Unter „Hinzufügen“ steht, wie du die Zeitachse auf dem Handy exportierst',
     empty: 'Die Datei enthält keine Zeitachsendaten', trips: 'Das ist keine Reisedatei von Worldbearer', copy: 'Das ist keine Sicherung von Worldbearer', damaged: 'Die Sicherung ist beschädigt',
     save: 'Speichern nicht möglich', worker: 'Beim Verarbeiten der Daten ist etwas schiefgegangen', image: 'Das Bild konnte nicht erstellt werden',
   },

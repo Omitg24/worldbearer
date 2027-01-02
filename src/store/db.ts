@@ -19,6 +19,11 @@ export type StoreName = (typeof STORES)[number];
 
 let dbp: Promise<IDBDatabase> | null = null;
 
+/** Con el ejemplo puesto (app/demo.ts), todo se lee y se escribe aquí y la base de datos no se toca. Los workers no lo ven */
+let memory: Map<StoreName, Map<string, unknown>> | null = null;
+export const inMemory = () => !!memory;
+export function useMemory(rows: Partial<Record<StoreName, [string, unknown][]>> | null) { memory = rows && new Map(STORES.map(s => [s, new Map(rows[s])])); }
+
 function open(): Promise<IDBDatabase> {
   if (!dbp) {
     dbp = new Promise((ok, ko) => {
@@ -44,12 +49,15 @@ function done(tx: IDBTransaction): Promise<void> {
 }
 
 export async function get<T>(store: StoreName, key: string): Promise<T | undefined> {
+  if (memory) return memory.get(store)!.get(key) as T | undefined;
   const db = await open();
   return req(db.transaction(store).objectStore(store).get(key));
 }
 
+type Writer = { put(value: unknown, key: string): unknown; delete(key: string): unknown; clear(): unknown };
 /** Escribe en una sola transacción, o todo o nada, y no acaba hasta que está guardado de verdad */
-async function write(stores: StoreName[], work: (store: (s: StoreName) => IDBObjectStore) => void): Promise<void> {
+async function write(stores: StoreName[], work: (store: (s: StoreName) => Writer) => void): Promise<void> {
+  if (memory) { const at = memory; return work(s => { const m = at.get(s)!; return { put: (v, k) => m.set(k, v), delete: k => m.delete(k), clear: () => m.clear() }; }); }
   const tx = (await open()).transaction(stores, 'readwrite'), saved = done(tx);
   try { work(s => tx.objectStore(s)); } catch (err) { saved.catch(() => { /* se cuenta el fallo de verdad */ }); tx.abort(); throw err; }
   await saved;
@@ -70,6 +78,7 @@ export const change = (store: StoreName, puts: Rows, dels: string[]) => write([s
 export const clear = (...stores: StoreName[]) => write(stores, at => { for (const s of stores) at(s).clear(); });
 
 export async function all<T>(store: StoreName): Promise<[string, T][]> {
+  if (memory) return [...memory.get(store)!] as [string, T][];
   const db = await open();
   const os = db.transaction(store).objectStore(store);
   const [keys, vals] = await Promise.all([req(os.getAllKeys()), req(os.getAll())]);
@@ -77,6 +86,7 @@ export async function all<T>(store: StoreName): Promise<[string, T][]> {
 }
 
 export async function keysOf(store: StoreName): Promise<Set<string>> {
+  if (memory) return new Set(memory.get(store)!.keys());
   return new Set((await req((await open()).transaction(store).objectStore(store).getAllKeys())).map(String));
 }
 

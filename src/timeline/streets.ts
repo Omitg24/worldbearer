@@ -1,4 +1,5 @@
 import { runWorker } from '../lib/worker';
+import { inMemory } from '../store/db';
 import type { StreetsMsg } from '../osm/streets.worker';
 
 /**
@@ -7,7 +8,8 @@ import type { StreetsMsg } from '../osm/streets.worker';
  */
 const KEY = 'worldbearer-streets';
 let on = localStorage.getItem(KEY) === 'on', worker: Worker | null = null;
-export const streetsOn = () => on;
+/** En el ejemplo no: sus recorridos ya van por las calles, y el worker miraría los datos de verdad */
+export const streetsOn = () => on && !inMemory();
 export const asked = () => localStorage.getItem(KEY) !== null;
 export function setStreets(v: boolean) { on = v; localStorage.setItem(KEY, v ? 'on' : 'off'); if (!v) stopStreets(); }
 export function stopStreets() { worker?.terminate(); worker = null; }
