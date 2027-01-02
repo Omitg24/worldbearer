@@ -6,7 +6,7 @@ export default {
     sections: 'Bereiche', findTip: 'Einen Ort suchen', zenTip: 'Nur der Globus, im Vollbild', close: 'Schließen', back: 'Zurück',
     controls: 'Kartensteuerung', out: 'Verkleinern', in: 'Vergrößern', me: 'Wo bin ich', meOff: 'Meinen Standort entfernen', home: 'Den ganzen Globus zeigen', flat: 'Flache Karte',
     player: 'Cronos-Player', play: 'Abspielen', pause: 'Pausieren', seek: 'Position', speed: 'Geschwindigkeit',
-    speedTip: 'Automatisch: Tage zu Hause vergehen wie im Flug, Reisen in aller Ruhe',
+    speedTip: 'Automatisch: Tage zu Hause vergehen wie im Flug; auf Reisen gehen Fahrten schnell und Spaziergänge in aller Ruhe',
     auto: 'Automatisch', autoSlow: 'Auto, langsam', autoMid: 'Auto', autoFast: 'Auto, schnell', constant: 'Konstant',
     streets: 'Entlang der Straßen', follow: 'Der Strecke folgen', remove: 'Von der Karte entfernen', drop: 'Zeitachse oder Reisen hier ablegen',
   },
