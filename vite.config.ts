@@ -12,7 +12,7 @@ const offline = () => { let dir = 'dist'; return {
       .map(f => `${f.parentPath}/${f.name}`.replaceAll('\\', '/').slice(dir.length + 1)).sort();
     const hash = createHash('sha256'); for (const f of files) hash.update(f).update(readFileSync(`${dir}/${f}`));
     // de entrada, la app con el tema por defecto; los demás temas se guardan al verlos
-    const core = files.filter(f => /^(stone\/|[^/]+\.(json|tsv|webmanifest)$|assets\/(atlas-|.*\.(js|css)$|(cinzel|exo-2)-latin-))|^icon\/.*(titan-small|192)/.test(f));
+    const core = files.filter(f => f !== 'demo.json' && /^(stone\/|[^/]+\.(json|tsv|webmanifest)$|assets\/(atlas-|.*\.(js|css)$|(cinzel|exo-2)-latin-))|^icon\/.*(titan-small|192)/.test(f));
     writeFileSync(`${dir}/sw.js`, readFileSync('scripts/sw.js', 'utf8').replace('__VERSION__', hash.digest('hex').slice(0, 12)).replace('__CORE__', JSON.stringify(['./', ...core])));
   },
 }; };

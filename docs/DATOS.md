@@ -4,7 +4,12 @@
 
 ## 1. Exportaciones de Google Maps Timeline
 
-Desde 2024 la cronología vive en el móvil y se exporta desde Google Maps → tu perfil → Cronología → ⋮ → Ajustes de ubicación y privacidad → Exportar datos de Cronología.
+Desde 2024 la cronología vive en el móvil y se exporta desde él ([ayuda de Google](https://support.google.com/maps/answer/6258979)):
+
+- **Android**: Ajustes del móvil (no Google Maps) → Ubicación → Servicios de ubicación → Cronología → Exportar datos de la cronología.
+- **iPhone**: Google Maps → tu foto → Ajustes → Contenido personal → Exportar datos de la cronología.
+
+En Latinoamérica, la Cronología se llama «Rutas». Si Google cambia los pasos, hay que tocar también `import.android` e `import.ios` en los seis idiomas y el `README.md`.
 
 ### Android (`Timeline.json`, en español `Cronología.json`)
 ```json

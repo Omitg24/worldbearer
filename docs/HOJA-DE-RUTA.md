@@ -34,6 +34,7 @@ Estado a 25 de diciembre de 2026 (primera versión del repo).
 - [x] Código por capas, con una sección por archivo y una prueba que lo vigila (`docs/ARQUITECTURA.md`).
 - [x] Automatizado: búsqueda de datos personales en cada push, dependencias al día y la versión en un solo sitio.
 - [x] Donaciones voluntarias con GitHub Sponsors, sin nada a cambio: botón del repo (`.github/FUNDING.yml`) corazón en la columna y enlace en Ajustes (`src/ui/support.ts`).
+- [x] Primera visita: qué es la app y un ejemplo inventado en la portada, guía para exportar en Android y iPhone, avisos de navegador interno y de Safari, y el botón atrás cierra lo abierto.
 
 ## Siguiente (por orden)
 

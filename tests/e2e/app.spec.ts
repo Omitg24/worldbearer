@@ -1266,3 +1266,98 @@ test('la primera vez sale el idioma del navegador; quien ya la usaba sigue en es
     await context.close();
   }
 });
+
+// ---------- quien llega por primera vez ----------
+const stored = (page: Page) => page.evaluate(() => new Promise<number>(ok => {
+  const r = indexedDB.open('worldbearer'); r.onsuccess = () => {
+    const db = r.result; if (!db.objectStoreNames.length) { db.close(); return ok(0); }
+    const q = ['months', 'trips', 'meta'].map(s => db.transaction(s).objectStore(s).count());
+    Promise.all(q.map(c => new Promise<number>(f => { c.onsuccess = () => f(c.result); }))).then(n => { db.close(); ok(n.reduce((a, b) => a + b)); });
+  };
+}));
+
+test('el ejemplo se reproduce solo, no guarda nada y se quita con un clic', async ({ page }) => {
+  await expect(page.locator('#hud-theme')).toBeHidden(); // primero, qué es esto
+  await page.click('#b-demo');
+  await expect(page.locator('#player')).toBeVisible();
+  await expect(page.locator('#demo')).toBeVisible();
+  await expect(page.locator('#pl-play')).toHaveAttribute('aria-label', 'Pausar');
+  await expect(page.locator('#caption b')).toHaveText('Lisboa → París'); // la ciudad, no el pueblo del aeropuerto
+  await expect(page.locator('#hud-stats')).toHaveText('4 viajes4 países12 meses de cronología');
+  expect(await stored(page)).toBe(0);
+  await page.click('#b-demo-off');
+  await expect(page.locator('#player')).toBeHidden(); await expect(page.locator('#demo')).toBeHidden();
+  await expect(page.locator('#b-demo')).toBeVisible();
+  expect(await stored(page)).toBe(0);
+});
+
+test('al importar lo tuyo desde el ejemplo, el ejemplo desaparece', async ({ page }) => {
+  await page.click('[data-panel=cronos]');
+  await page.click('#panel [data-demo]');
+  await expect(page.locator('#player')).toBeVisible();
+  await importTimeline(page);
+  await expect(page.locator('#demo')).toBeHidden();
+  await expect(page.locator('#hud-stats')).toHaveText('1 mes de cronología');
+  await expect(page.locator('[data-month]')).toHaveCount(1);
+  await page.reload();
+  await expect(page.locator('#hud-stats')).toHaveText('1 mes de cronología');
+});
+
+test('apuntar un viaje desde el ejemplo lo guarda de verdad', async ({ page }) => {
+  await page.click('#b-demo');
+  await expect(page.locator('#demo')).toBeVisible();
+  await page.click('[data-panel=import]'); await page.click('#panel [data-new=trip]');
+  await expect(page.locator('#demo')).toBeHidden();
+  await page.fill('#f-q', 'florencia'); await page.locator('#f-res button').first().click();
+  await page.fill('#f-y', '2023'); await page.click('#edit .pri');
+  await expect(page.locator('.trip b')).toHaveText('Florencia');
+  await page.reload();
+  await expect(page.locator('#hud-stats')).toHaveText('1 viaje1 país');
+});
+
+test('la guía cambia entre Android y iPhone', async ({ page }) => {
+  await page.click('[data-panel=import]');
+  await expect(page.locator('[data-steps=android]')).toContainText('Servicios de ubicación');
+  await expect(page.locator('[data-steps=ios]')).toBeHidden();
+  await page.locator('.seg label', { hasText: 'iPhone' }).click();
+  await expect(page.locator('[data-steps=ios]')).toContainText('Contenido personal');
+  await expect(page.locator('[data-steps=android]')).toBeHidden();
+  await expect(page.locator('.note')).toHaveCount(0); // en un ordenador con Chrome no hay nada que avisar
+});
+
+test.describe('en un móvil con Android, dentro de Instagram', () => {
+  test.use({ viewport: { width: 390, height: 844 }, hasTouch: true, isMobile: true, userAgent: 'Mozilla/5.0 (Linux; Android 15; Pixel 8) AppleWebKit/537.36 (KHTML, like Gecko) Version/4.0 Chrome/131.0 Mobile Safari/537.36 Instagram 360.0.0.0 Android' });
+  test('avisa de que es mejor abrirla fuera, y dice cómo', async ({ page }) => {
+    await page.tap('#b-start');
+    await expect(page.locator('.note')).toContainText('navegador de Instagram');
+    expect(await page.locator('.note a').getAttribute('href')).toMatch(/^intent:\/\/localhost:1420\/#Intent;scheme=http;/);
+    await expect(page.locator('[data-steps=android] li').last()).toContainText('Vuelve aquí');
+    expect(await page.locator('#f-tl').getAttribute('accept')).toBeNull(); // algunos gestores no reconocen los .json
+  });
+  test('«atrás» cierra el panel, luego Cronos, y solo entonces sale', async ({ page }) => {
+    await page.goto('about:blank'); await page.goto('/');
+    await page.waitForFunction(() => (window as any).map?.getLayer('tl-line'));
+    await page.tap('#b-demo');
+    await expect(page.locator('#player')).toBeVisible();
+    await page.tap('[data-panel=trips]');
+    await expect(page.locator('#panel')).toBeVisible();
+    await page.evaluate(() => history.back());
+    await expect(page.locator('#panel')).toBeHidden(); await expect(page.locator('#player')).toBeVisible();
+    await page.evaluate(() => history.back());
+    await expect(page.locator('#player')).toBeHidden(); await expect(page.locator('#demo')).toBeHidden();
+    await page.tap('[data-panel=find]'); await page.tap('#panel-close'); // cerrado con la cruz, «atrás» no se queda sin hacer nada
+    await page.evaluate(() => history.back());
+    await expect.poll(() => page.url()).toBe('about:blank');
+  });
+});
+
+test.describe('en un iPhone', () => {
+  test.use({ viewport: { width: 390, height: 844 }, hasTouch: true, isMobile: true, userAgent: 'Mozilla/5.0 (iPhone; CPU iPhone OS 18_1 like Mac OS X) AppleWebKit/605.1.15 (KHTML, like Gecko) Version/18.1 Mobile/15E148 Safari/604.1' });
+  test('salen sus pasos y el aviso de los 7 días de Safari', async ({ page }) => {
+    await page.addInitScript(() => Object.defineProperty(Navigator.prototype, 'vendor', { get: () => 'Apple Computer, Inc.' }));
+    await page.reload();
+    await page.tap('#b-start');
+    await expect(page.locator('[data-steps=ios]')).toBeVisible();
+    await expect(page.locator('.note')).toContainText('7 días');
+  });
+});

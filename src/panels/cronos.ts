@@ -15,7 +15,7 @@ type Summary = { label: string; km: Record<Mode, number>; days: number } | null;
 function cronosHtml(idx: TimelineIndex | undefined, sel: string, sum: Summary, homes: Home[]) {
   const who = [...new Set(homes.map(h => h.name))], tint = (h?: Home) => h ? `--h:var(--home-${who.indexOf(h.name) % 3 + 1})` : '';
   const ks = Object.keys(idx?.months ?? {}).filter(k => /^\d{4}-\d{2}$/.test(k)).sort();
-  if (!idx || !ks.length) return `<p>${T.cronos.empty}</p><button class="wide pri" data-open="import">${T.common.importTimeline}</button>`;
+  if (!idx || !ks.length) return `<p>${T.cronos.empty}</p><button class="wide pri" data-open="import">${T.common.importTimeline}</button><button class="wide" data-demo>${T.demo.see}</button>`;
   // intensidad por cantidad de datos, en escala logarítmica: unos pocos meses tienen muchísimos puntos
   const amount = (k: string) => { const c = idx.months[k]; return c ? Math.log1p(c[0] + c[1] + c[2]) : 0; }, max = Math.max(...ks.map(amount));
   const first = +ks[0].slice(0, 4), last = +ks.at(-1)!.slice(0, 4);
@@ -41,7 +41,8 @@ function summaryHtml(s: Summary) {
     `<dt>${T.modes[m]}</dt><dd><i class="tr-${m}" style="width:${Math.max(1, s.km[m] / max * 100).toFixed(1)}%"></i></dd><dd>${num(s.km[m])} km</dd>`).join('')}</dl>`;
 }
 
-export function cronosPanel(map: MLMap, shell: Shell): Panel {
+/** `demo` enseña la cronología de ejemplo */
+export function cronosPanel(map: MLMap, shell: Shell, demo: () => Promise<void>): Panel {
   // si mientras cargaba se cambió de panel, no se le devuelve a este
   const refresh = () => { if (shell.showing('cronos')) void shell.show('cronos'); };
   document.addEventListener('cronos-changed', refresh);
@@ -53,6 +54,7 @@ export function cronosPanel(map: MLMap, shell: Shell): Panel {
     title: T.page.cronos,
     async render() { const [idx, H] = await Promise.all([loadIndex(), homes()]), p = shownPeriod(); return cronosHtml(idx, p.key, p.summary, H); },
     actions: {
+      demo,
       month: k => { const [y, m] = k.split('-').map(Number); return show(Date.UTC(y, m - 1, 1), Date.UTC(y, m, 1), monthYear(y, m), k); },
       year: k => show(Date.UTC(+k, 0, 1), Date.UTC(+k + 1, 0, 1), k, k),
     },

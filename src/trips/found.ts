@@ -16,7 +16,7 @@ const DISMISSED = 'dismissed';
 const dismissed = async () => (await db.get<{ keys: string[] }>('meta', DISMISSED))?.keys ?? [];
 
 export async function foundTrips(): Promise<{ list: Proposal[]; usual: string[] }> {
-  if (!(await db.get('meta', 'timeline'))) return { list: [], usual: [] };
+  if (db.inMemory() || !(await db.get('meta', 'timeline'))) return { list: [], usual: [] };
   const mine = search ??= run();
   mine.catch(() => { if (search === mine) search = null; }); // la próxima vez se vuelve a intentar
   const [{ trips: found, usual }, L, no] = await Promise.all([mine, trips(), dismissed()]);

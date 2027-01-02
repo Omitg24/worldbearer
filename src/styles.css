@@ -86,7 +86,12 @@ body:is([data-theme="navigator"],[data-theme="aurora"],[data-theme="dunes"]) #ve
 #hud-theme{margin-top:7px;font-size:14px;line-height:1.4}#hud-theme b{display:block;font:500 18px/1.25 var(--title)}
 #hud-stats{margin-top:12px;color:var(--fg)}
 #hud-stats p{display:flex;flex-wrap:wrap;gap:0 16px;font-variant-numeric:tabular-nums}
-#hud-stats .pri{margin-top:14px}
+#hud .start{display:flex;flex-wrap:wrap;gap:10px;margin-top:14px}
+/* quien llega sin nada no sabe aún qué es esto: primero, qué hace; el tema puede esperar */
+.empty #hud-theme{display:none}.empty #hud-stats>p{font-size:17px;line-height:1.4}
+#demo{display:flex;align-items:center;gap:12px;margin-top:14px;font-size:14px}#demo button{flex:none;border-color:var(--time)}
+/* en el ejemplo los recorridos ya van por las calles */
+.demo #pl-streets{display:none}
 
 /* columna de herramientas */
 #rail{position:fixed;z-index:3;right:0;top:0;bottom:0;width:var(--rail);background:var(--panel);border-left:1px solid var(--line)}
@@ -202,6 +207,11 @@ button.link{justify-self:start;min-height:0;padding:0;border:0;background:none;c
 .prog div{position:absolute;inset:0 auto 0 0;background:color-mix(in srgb,var(--time) 45%,transparent);transition:width .2s}
 .prog span{position:relative;padding:0 10px;font-size:13px;line-height:30px}
 
+/* lo que hay que saber antes de importar */
+.note{display:grid;gap:10px;padding:14px 15px;margin-bottom:16px;border:1px solid var(--hot);border-radius:var(--r)}
+a.button{display:grid;place-items:center;min-height:38px;padding:7px 12px;border-radius:var(--r);background:var(--time);color:var(--on);font-weight:650;text-decoration:none}
+#panel-body .help{margin:-2px 0 16px;font-size:13px}
+
 /* ajustes */
 .chk{display:flex;gap:10px;align-items:flex-start;padding:6px 0;cursor:pointer}.chk input{width:18px;height:18px;margin:2px 0 0;flex:none;accent-color:var(--hot)}
 .chk small{display:block;font-size:13px;color:var(--dim)}.chk:has(:disabled){opacity:.5;cursor:default}
@@ -299,6 +309,8 @@ body.contrast #backdrop canvas.on{opacity:.45}
   #mapc{left:8px;bottom:112px}body:has(#player:not([hidden])) #mapc{bottom:246px}
   #caption{left:16px;right:16px;top:60px;text-align:left}#caption b{font-size:26px}#caption span{font-size:14px}
   /* en Cronos, bajo el título va el rótulo del viaje en vez del tema y las cuentas */
+  /* salir del ejemplo, siempre a mano: arriba a la derecha */
+  #demo{position:fixed;right:10px;top:14px;margin:0}#demo span{display:none}
   .has-panel :is(#caption,#hud-theme,#hud-stats),body:has(#caption:not([hidden])) :is(#hud-theme,#hud-stats){display:none}
   #streets{right:8px;bottom:246px}
   .has-panel #mapc,.has-panel #player,.has-panel #streets{display:none}

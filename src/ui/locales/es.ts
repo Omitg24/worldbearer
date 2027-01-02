@@ -6,6 +6,7 @@ export default {
   /** Lo que siempre está en la página (index.html) */
   page: {
     trips: 'Viajes', cronos: 'Cronos', year: 'Resumen', find: 'Buscar', add: 'Añadir', zen: 'Contemplar', theme: 'Tema', settings: 'Ajustes', support: 'Apoyar', supportTip: 'Apoyar el proyecto con una donación',
+    demoNote: 'Ejemplo, con datos inventados', demoOff: 'Salir del ejemplo',
     sections: 'Secciones', findTip: 'Buscar un lugar', zenTip: 'Solo el globo, a pantalla completa', close: 'Cerrar', back: 'Volver',
     controls: 'Controles del mapa', out: 'Alejar', in: 'Acercar', me: 'Dónde estoy', meOff: 'Quitar mi posición', home: 'Ver el globo entero', flat: 'Mapa plano',
     player: 'Reproductor de Cronos', play: 'Reproducir', pause: 'Pausar', seek: 'Posición', speed: 'Velocidad',
@@ -32,7 +33,8 @@ export default {
     sure: '¿Seguro? Pulsa otra vez', recapOf: (y: string | number) => `Resumen de ${y}`,
     addTrip: 'Añadir viaje', addHome: 'Añadir casa', importTimeline: 'Importar cronología',
   },
-  hud: { months: (n: string) => `${n} de cronología`, intro: 'Tus viajes y tu cronología de Google Maps, sobre el mundo entero.' },
+  hud: { months: (n: string) => `${n} de cronología`, intro: 'Worldbearer pone tus viajes y tu cronología de Google Maps en un globo, y los reproduce. Gratis, sin cuenta y sin que salgan de tu equipo.' },
+  demo: { see: 'Ver un ejemplo', failed: 'No se pudo cargar el ejemplo. Comprueba la conexión' },
   trips: {
     places: 'Lugares', homes: 'Casas', show: 'Qué ver', noMatch: 'Nada coincide con la búsqueda.',
     none: 'Aún no hay viajes apuntados. Si tienes un archivo con ellos, impórtalo.', importTrips: 'Importar viajes',
@@ -70,9 +72,17 @@ export default {
     noTrips: 'Ningún viaje tiene lugares con coordenadas', failed: 'No se pudo cargar la lista de lugares.', country: 'País', region: 'Provincia',
   },
   import: {
-    timeline: 'Cronología', pick: 'Elegir cronología', pickNote: 'El archivo .json que exporta Google Maps. También puedes soltarlo en la ventana.',
+    timeline: 'Cronología', pick: 'Elegir cronología', pickNote: 'El archivo .json que te da Google.', dropNote: 'También puedes soltarlo en la ventana.',
     how: 'Cómo conseguirla en el móvil',
-    steps: ['Abre Google Maps, toca tu foto y entra en <b>Tu cronología</b>.', 'Abre el menú ⋮ y <b>Ajustes de ubicación y privacidad</b>.', 'Toca <b>Exportar datos de Cronología</b> y pasa el archivo a este equipo.'],
+    android: ['Abre los <b>Ajustes</b> del móvil, no Google Maps, y entra en <b>Ubicación</b>.', 'Toca <b>Servicios de ubicación</b> y luego <b>Cronología</b>.', 'Toca <b>Exportar datos de la cronología</b>, <b>Continuar</b> y <b>Guardar</b>.'],
+    ios: ['Abre <b>Google Maps</b>, toca tu foto y entra en <b>Ajustes</b>.', 'En <b>Contenido personal</b>, toca <b>Exportar datos de la cronología</b>.', 'Elige <b>Guardar en Archivos</b> y pulsa <b>Guardar</b>.'],
+    here: 'Vuelve aquí y elige el archivo con este botón.', send: 'Pasa el archivo a este ordenador y elígelo con este botón.',
+    changes: 'Los nombres cambian un poco según el móvil. En Latinoamérica, la Cronología se llama «Rutas».', help: 'Ayuda de Google',
+    inside: (x: string) => `Estás en el navegador de ${x}`, insideNote: 'Lo que importes aquí no aparecerá en tu navegador de siempre, y puede que no te deje elegir el archivo. Mejor ábrela fuera.',
+    openOut: 'Abrir en mi navegador', openMenu: 'Abre el menú ⋯ de arriba y elige abrirla en el navegador, o copia el enlace y pégalo en Safari.', copyLink: 'Copiar enlace', copied: 'Enlace copiado',
+    forgets: 'Safari puede borrar tus datos',
+    forgetsPhone: 'Lo hace si pasas 7 días usándolo sin abrir esta web. Para evitarlo, toca Compartir y «Añadir a pantalla de inicio», abre Worldbearer desde ahí e importa entonces. Si no, guarda una copia abajo.',
+    forgetsMac: 'Lo hace si pasas 7 días usándolo sin abrir esta web. Para evitarlo, elige Archivo y «Añadir al Dock», abre Worldbearer desde ahí e importa entonces. Si no, guarda una copia abajo.',
     local: 'Todo se procesa aquí. Tu cronología no se sube a ningún sitio.', file: 'Archivo de viajes y casas', exportTrips: 'Exportar viajes',
     fileNote: 'El archivo exportado tiene el mismo formato que el que importas, con todo lo que hayas añadido o corregido.',
     backup: 'Copia de seguridad', save: 'Guardar copia', restore: 'Restaurar copia',
@@ -81,7 +91,7 @@ export default {
   },
   /** Lo que puede fallar, por su código (ui/errors.ts) */
   errors: {
-    json: 'El archivo no es un JSON válido o está incompleto', unknown: 'No reconozco este archivo. Exporta la cronología desde Google Maps en el móvil',
+    json: 'El archivo no es un JSON válido o está incompleto', unknown: 'No reconozco este archivo. En Añadir explico cómo exportar la cronología desde el móvil',
     empty: 'El archivo no contiene ningún dato de cronología', trips: 'No es un archivo de viajes de Worldbearer', copy: 'No es una copia de Worldbearer', damaged: 'La copia está dañada',
     save: 'No se pudo guardar', worker: 'Algo ha fallado al procesar los datos', image: 'No se pudo crear la imagen',
   },

@@ -7,7 +7,7 @@ import { T } from './i18n';
 interface InstallEvent extends Event { prompt(): Promise<void>; userChoice: Promise<{ outcome: 'accepted' | 'dismissed' }> }
 let ask: InstallEvent | null = null;
 const desktop = '__TAURI_INTERNALS__' in window;
-const installed = () => desktop || matchMedia('(display-mode: standalone)').matches;
+export const installed = () => desktop || matchMedia('(display-mode: standalone)').matches;
 const RELEASES = 'https://github.com/Omitg24/worldbearer/releases/latest';
 
 export function initInstall(changed: () => void) {

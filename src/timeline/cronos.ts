@@ -172,6 +172,8 @@ function drawRibbon() {
 /** Qué periodo se está viendo y su resumen, para el panel */
 export const shownPeriod = () => ({ key: S.key, summary: S.segs.length ? { label: S.label, ...summarize(S.raw) } : null });
 
+/** Ponerlo en marcha, si no lo está ya */
+export function playNow() { if (!S.raf) togglePlay(); }
 export function togglePlay() { if (S.segs.length) $('#pl-play').click(); }
 
 export function initPlayer(map: MLMap) {

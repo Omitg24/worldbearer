@@ -82,6 +82,12 @@ Modelo igual al del prototipo (entradas que comparten `trip`). `model.ts` agrupa
 ### Almacenamiento (`src/store/db.ts`)
 IndexedDB con almacenes `months`, `meta`, `trips`, `osm`, `routes`. Copia de seguridad = JSON con todo menos los dos últimos, que se vuelven a sacar. Cada escritura es una transacción, o todo o nada, y no se da por hecha hasta que está guardada; al importar, los meses y su índice van en la misma (`save`).
 
+**El ejemplo** (`src/app/demo.ts`): `useMemory()` cambia IndexedDB por una copia en memoria con `public/demo.json`, así que nada de lo que se haga en él llega a los datos de verdad, y al salir o recargar desaparece. Los workers abren la base de datos por su cuenta y no lo ven: por eso en el ejemplo no se buscan viajes ni se usa «Por las calles». Importar o restaurar una copia sale antes de él. El archivo lo genera `scripts/demo.mjs`.
+
+### Primera visita
+- `app/back.ts`: en pantallas táctiles, el botón atrás cierra el panel, luego el reproductor, y solo después sale de la web.
+- `ui/browser.ts`: qué navegador es. Los de dentro de otra app (Instagram y demás) guardan los datos aparte y pueden no dejar elegir archivos; Safari borra los de una web sin visitar en 7 días, salvo si está instalada. La sección Añadir avisa de las dos cosas.
+
 ### Idiomas (`src/ui/i18n.ts` y `src/ui/locales/`)
 
 - `T` son los textos del idioma puesto. `es.ts` es el de partida y va siempre con la app; los demás se cargan solo si se usan. Todos cumplen el mismo tipo, así que si falta una frase no compila.

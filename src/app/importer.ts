@@ -6,6 +6,7 @@ import { importLegacy } from '../trips/model';
 import { $, toast } from '../ui/dom';
 import { errorText, T } from '../ui/i18n';
 import { plural } from '../ui/text';
+import type { Demo } from './demo';
 import type { Shell } from './shell';
 
 /** Meter archivos en la app: desde el panel Añadir, soltándolos en la ventana o, en desarrollo, de private/ */
@@ -18,12 +19,14 @@ const failed = (err: unknown) => toast(T.import.failed(errorText(err)));
 /** Lo que se suelta puede ser la cronología o el archivo de viajes: se mira cómo empieza */
 const isTrips = async (f: File) => /"k"\s*:\s*"(city|country|region|home)"/.test(await f.slice(0, 4000).text());
 
-/** `saved`: qué hacer cuando hay datos nuevos */
-export function createImporter(shell: Shell, saved: () => Promise<void>): Importer {
+/** `saved`: qué hacer cuando hay datos nuevos. Lo que se mete es de verdad: si se ve el ejemplo, se quita antes */
+export function createImporter(shell: Shell, demo: Demo, saved: () => Promise<void>): Importer {
   async function trips(f: File) {
-    try { toast(plural(await importLegacy(f), 'entry')); keepData(); await saved(); } catch (err) { failed(err); }
+    const free = await demo.block();
+    try { toast(plural(await importLegacy(f), 'entry')); keepData(); await saved(); } catch (err) { failed(err); } finally { free(); }
   }
   async function timeline(f: File, progress: (stage: Stage, done: number) => void) {
+    const free = await demo.block();
     try {
       const { months } = await importTimeline(f, progress);
       keepData(); forgetFound();
@@ -31,7 +34,7 @@ export function createImporter(shell: Shell, saved: () => Promise<void>): Import
       void shell.show('cronos');
       void foundTrips().then(({ list }) => { if (list.length && !shell.showing('found')) toast(T.import.offer(plural(list.length, 'found'))); }, () => {});
       return true;
-    } catch (err) { failed(err); return false; }
+    } catch (err) { failed(err); return false; } finally { free(); }
   }
 
   const drop = $('#drop');
@@ -46,7 +49,8 @@ export function createImporter(shell: Shell, saved: () => Promise<void>): Import
   privateFiles().then(async files => {
     if (files.trips) await trips(files.trips);
     if (!files.timeline) return;
-    const { months } = await importTimeline(files.timeline, s => toast(T.import.stages[s]));
+    const free = await demo.block();
+    const { months } = await importTimeline(files.timeline, s => toast(T.import.stages[s])).finally(free);
     forgetFound(); toast(T.import.done(plural(Object.keys(months).length, 'month'))); void saved();
   }).catch(failed);
 
