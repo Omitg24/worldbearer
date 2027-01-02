@@ -60,13 +60,16 @@ export function nearestPlace(rows: Row[], lat: number, lng: number): Place | und
   return best;
 }
 
+/** Con un aeropuerto se mira más lejos: se vuela a París, no a Roissy */
+export const AIRPORT_KM = 45;
+
 /**
- * La ciudad en la que se diría que estás: la más poblada a menos de 8 km y, si no hay ninguna, la más cercana.
+ * La ciudad en la que se diría que estás: la más poblada a menos de `km` y, si no hay ninguna, la más cercana.
  * Así un hotel de las afueras sale con el nombre de la ciudad y no con el del barrio.
  */
-export function cityAt(rows: Row[], lat: number, lng: number): Place | undefined {
-  const kx = Math.cos(lat * Math.PI / 180), near = (8 / 111.2) ** 2; // vienen ordenadas por habitantes: vale la primera
-  return rows.find(({ place: p }) => p.k === 'city' && Math.abs(p.lat! - lat) < 0.08 && (p.lat! - lat) ** 2 + (((p.lng! - lng + 540) % 360 - 180) * kx) ** 2 < near)?.place ?? nearestPlace(rows, lat, lng);
+export function cityAt(rows: Row[], lat: number, lng: number, km = 8): Place | undefined {
+  const kx = Math.cos(lat * Math.PI / 180), near = (km / 111.2) ** 2; // vienen ordenadas por habitantes: vale la primera
+  return rows.find(({ place: p }) => p.k === 'city' && Math.abs(p.lat! - lat) < km / 111 && (p.lat! - lat) ** 2 + (((p.lng! - lng + 540) % 360 - 180) * kx) ** 2 < near)?.place ?? nearestPlace(rows, lat, lng);
 }
 
 let rows: Promise<Row[]> | null = null;
