@@ -6,6 +6,7 @@ import { facts, lifeStats, withKm, yearStats, type YearStats } from '../trips/ye
 import { $, download, toast } from '../ui/dom';
 import { prefs } from '../ui/prefs';
 import { LOCALE, T } from '../ui/i18n';
+import { count } from '../ui/usage';
 import { countryName, esc, listOf, noun, num, plural } from '../ui/text';
 import { canShare, drawYear, recapFile } from './year-image';
 
@@ -53,9 +54,9 @@ export function yearPanel(shell: Shell): Panel {
     shown() { if (canvas()) drawYear(canvas(), recap, prefs.theme).catch(() => toast(T.year.noDraw)); },
     actions: {
       recap: year => shell.show('year', year),
-      '#b-recap-save': async () => download(await recapFile(canvas(), recap.y), `worldbearer-${recap.y}.png`),
+      '#b-recap-save': async () => { download(await recapFile(canvas(), recap.y), `worldbearer-${recap.y}.png`); count('recap'); },
       async '#b-recap-share'() {
-        await navigator.share({ files: [await recapFile(canvas(), recap.y)] }).catch(err => { if ((err as Error).name !== 'AbortError') toast(T.year.noShare); });
+        await navigator.share({ files: [await recapFile(canvas(), recap.y)] }).then(() => count('recap'), err => { if ((err as Error).name !== 'AbortError') toast(T.year.noShare); });
       },
     },
   };

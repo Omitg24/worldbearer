@@ -122,6 +122,7 @@ export default {
     keyboard: 'Tastiera',
     keys: [['V C N A', 'Viaggi, Cronos, Aggiungi, Opzioni'], ['R B', 'Riepilogo, Cerca'], ['F', 'Contempla il globo a schermo intero'], ['Spazio', 'Riproduci o metti in pausa'], ['T', 'Cambia tema'],
       ['U', 'Mostra dove sono'], ['G', 'Mostra tutto il globo'], ['M', 'Passa dal globo alla mappa piana'], ['Esc', 'Chiudi il pannello']],
+    count: 'Conta che uso il sito', countNote: 'Conta solo se si apre, si guarda l’esempio, si importa, si riproduce o si salva il riepilogo. Mai i tuoi luoghi, date o file. Senza cookie, con GoatCounter.',
     data: 'Dati', wipe: 'Elimina tutti i miei dati da questo dispositivo', wiped: 'Dati eliminati',
   },
   install: {

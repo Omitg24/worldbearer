@@ -100,12 +100,15 @@ Android and iOS exports work, and so does the old `Records.json` from Google Tak
 
 ## Privacy
 
-There is no server and no account. Your timeline is read, stored and drawn on your computer, and you can export or erase it whenever you want. Only two things go out to the internet:
+There is no account, and your data never reaches any server. Your timeline is read, stored and drawn on your computer, and you can export or erase it whenever you want. Only this goes out to the internet:
 
 | What | Where | What they can see |
 |---|---|---|
 | Map tiles | [OpenFreeMap](https://openfreemap.org/) | The area of the map you are looking at |
 | Streets, only if you turn on "Follow the streets" | [Overpass](https://overpass-api.de/) and mirrors | Squares of about 2 km along your routes, never the routes or their dates |
+| Usage count, only on the website | [GoatCounter](https://www.goatcounter.com/help/privacy) | One of five words: `open`, `demo`, `import`, `play` or `recap`. Never places, dates or file names |
+
+The usage count tells me whether anyone finds this useful. It uses no cookies or identifiers. Like any website, GoatCounter receives your IP address and browser; it keeps them in memory for up to 8 hours, to avoid counting a visit twice, and does not store the IP. Turn it off in **Settings > Data**; it starts off if your browser sends Do Not Track or Global Privacy Control. The desktop app does not count anything.
 
 ## Development
 

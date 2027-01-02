@@ -29,7 +29,7 @@ export default {
     sure: 'Sicher? Noch einmal drücken', recapOf: y => `Rückblick ${y}`,
     addTrip: 'Reise hinzufügen', addHome: 'Wohnort hinzufügen', importTimeline: 'Zeitachse importieren',
   },
-  hud: { months: n => `${n} Zeitachse`, intro: 'Worldbearer zeigt deine Reisen und deine Google-Maps-Zeitachse auf einem Globus und spielt sie ab. Kostenlos, ohne Konto, und nichts verlässt dein Gerät.' },
+  hud: { months: n => `${n} Zeitachse`, intro: 'Worldbearer zeigt deine Reisen und deine Google-Maps-Zeitachse auf einem Globus und spielt sie ab. Kostenlos, ohne Konto, und sie verlassen dein Gerät nie.' },
   demo: { see: 'Beispiel ansehen', failed: 'Das Beispiel konnte nicht geladen werden. Prüfe die Verbindung' },
   trips: {
     places: 'Orte', homes: 'Wohnorte', show: 'Was zeigen', noMatch: 'Nichts passt zu deiner Suche.',
@@ -122,6 +122,7 @@ export default {
     keyboard: 'Tastatur',
     keys: [['V C N A', 'Reisen, Cronos, Neu, Optionen'], ['R B', 'Rückblick, Suchen'], ['F', 'Den Globus im Vollbild betrachten'], ['Leertaste', 'Abspielen oder pausieren'], ['T', 'Design wechseln'],
       ['U', 'Zeigen, wo ich bin'], ['G', 'Den ganzen Globus zeigen'], ['M', 'Zwischen Globus und flacher Karte wechseln'], ['Esc', 'Bereich schließen']],
+    count: 'Mitzählen, dass ich die Website nutze', countNote: 'Gezählt wird nur: öffnen, Beispiel ansehen, importieren, abspielen oder den Rückblick speichern. Nie deine Orte, Daten oder Dateien. Ohne Cookies, mit GoatCounter.',
     data: 'Daten', wipe: 'Alle meine Daten von diesem Gerät löschen', wiped: 'Daten gelöscht',
   },
   install: {

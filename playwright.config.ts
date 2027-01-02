@@ -23,5 +23,6 @@ export default defineConfig({
     // MapLibre necesita WebGL: aquí con la gráfica del equipo; en CI no hay, y se hace por software (satura la CPU)
     launchOptions: { args: process.env.CI ? ['--use-angle=swiftshader', '--enable-unsafe-swiftshader'] : ['--enable-gpu', ...(process.platform === 'win32' ? ['--use-angle=d3d11'] : [])] },
   },
-  webServer: { command: 'npm run dev', url: 'http://localhost:1420', reuseExistingServer: !process.env.CI },
+  // el contador de uso, a una dirección que no existe: las pruebas no salen a la red
+  webServer: { command: 'npm run dev', env: { VITE_USAGE_URL: 'https://usage.invalid/count' }, url: 'http://localhost:1420', reuseExistingServer: !process.env.CI },
 });

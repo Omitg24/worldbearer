@@ -29,7 +29,7 @@ export default {
     sure: 'Are you sure? Press again', recapOf: y => `${y} recap`,
     addTrip: 'Add trip', addHome: 'Add home', importTimeline: 'Import timeline',
   },
-  hud: { months: n => `${n} of timeline`, intro: 'Worldbearer puts your trips and your Google Maps Timeline on a globe, and plays them back. Free, no account, and nothing leaves your device.' },
+  hud: { months: n => `${n} of timeline`, intro: 'Worldbearer puts your trips and your Google Maps Timeline on a globe, and plays them back. Free, no account, and they never leave your device.' },
   demo: { see: 'See an example', failed: 'The example could not be loaded. Check your connection' },
   trips: {
     places: 'Places', homes: 'Homes', show: 'What to show', noMatch: 'Nothing matches your search.',
@@ -122,6 +122,7 @@ export default {
     keyboard: 'Keyboard',
     keys: [['V C N A', 'Trips, Cronos, Add, Settings'], ['R B', 'Recap, Search'], ['F', 'Gaze at the globe in full screen'], ['Space', 'Play or pause'], ['T', 'Change the theme'],
       ['U', 'See where I am'], ['G', 'See the whole globe'], ['M', 'Switch between globe and flat map'], ['Esc', 'Close the panel']],
+    count: 'Count that I use the website', countNote: 'It only counts opening it, seeing the example, importing, playing or saving the recap. Never your places, dates or files. No cookies, with GoatCounter.',
     data: 'Data', wipe: 'Delete all my data from this computer', wiped: 'Data deleted',
   },
   install: {

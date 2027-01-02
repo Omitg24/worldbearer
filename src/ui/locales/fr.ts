@@ -29,7 +29,7 @@ export default {
     sure: 'Vraiment ? Appuyez encore', recapOf: y => `Bilan de ${y}`,
     addTrip: 'Ajouter un voyage', addHome: 'Ajouter un domicile', importTimeline: 'Importer mes trajets',
   },
-  hud: { months: n => `${n} de trajets`, intro: 'Worldbearer place vos voyages et vos trajets Google Maps sur un globe, et les rejoue. Gratuit, sans compte, et rien ne quitte votre appareil.' },
+  hud: { months: n => `${n} de trajets`, intro: 'Worldbearer place vos voyages et vos trajets Google Maps sur un globe, et les rejoue. Gratuit, sans compte, et ils ne quittent jamais votre appareil.' },
   demo: { see: 'Voir un exemple', failed: 'Impossible de charger l’exemple. Vérifiez la connexion' },
   trips: {
     places: 'Lieux', homes: 'Domiciles', show: 'Que voir', noMatch: 'Aucun résultat pour cette recherche.',
@@ -122,6 +122,7 @@ export default {
     keyboard: 'Clavier',
     keys: [['V C N A', 'Voyages, Cronos, Ajouter, Réglages'], ['R B', 'Bilan, Chercher'], ['F', 'Contempler le globe en plein écran'], ['Espace', 'Lire ou mettre en pause'], ['T', 'Changer de thème'],
       ['U', 'Voir où je suis'], ['G', 'Voir le globe entier'], ['M', 'Passer du globe à la carte plate'], ['Échap', 'Fermer le panneau']],
+    count: 'Compter mon utilisation du site', countNote: 'Compte seulement l’ouverture, l’exemple, l’importation, la lecture et l’enregistrement du bilan. Jamais vos lieux, dates ou fichiers. Sans cookies, avec GoatCounter.',
     data: 'Données', wipe: 'Supprimer toutes mes données de cet appareil', wiped: 'Données supprimées',
   },
   install: {

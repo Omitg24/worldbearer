@@ -1291,6 +1291,26 @@ test('el ejemplo se reproduce solo, no guarda nada y se quita con un clic', asyn
   expect(await stored(page)).toBe(0);
 });
 
+test('el contador envía solo el nombre de lo que se hace, y se puede quitar', async ({ page }) => {
+  const sent: string[] = [];
+  await page.route('https://usage.invalid/**', r => { const u = r.request(); expect(u.headers().referer).toBeUndefined(); sent.push(u.url().replace(/rnd=\d+$/, 'rnd=')); return r.fulfill({ status: 200, body: '' }); });
+  const url = (use: string) => `https://usage.invalid/count?p=${use}&e=true&rnd=`;
+  await page.reload();
+  await expect.poll(() => sent).toEqual([url('open')]);
+  await page.click('#b-demo'); // el ejemplo se reproduce solo: eso no es usar Cronos
+  await expect(page.locator('#pl-play')).toHaveAttribute('aria-label', 'Pausar');
+  await page.click('#b-demo-off');
+  await importTimeline(page);
+  await expect.poll(() => sent).toEqual(['open', 'demo', 'import'].map(url));
+  await page.click('[data-panel=settings]');
+  await page.locator('#p-count').uncheck();
+  await page.reload();
+  await expect(page.locator('#hud-stats')).toHaveText('1 mes de cronología');
+  await page.click('[data-panel=settings]');
+  await expect(page.locator('#p-count')).not.toBeChecked();
+  expect(sent).toHaveLength(3);
+});
+
 test('al importar lo tuyo desde el ejemplo, el ejemplo desaparece', async ({ page }) => {
   await page.click('[data-panel=cronos]');
   await page.click('#panel [data-demo]');

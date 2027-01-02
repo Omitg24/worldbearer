@@ -30,7 +30,7 @@ export default {
     sure: 'Tem certeza? Pressione de novo', recapOf: y => `Resumo de ${y}`,
     addTrip: 'Adicionar viagem', addHome: 'Adicionar casa', importTimeline: 'Importar linha do tempo',
   },
-  hud: { months: n => `${n} de linha do tempo`, intro: 'O Worldbearer coloca suas viagens e sua linha do tempo do Google Maps em um globo, e as reproduz. Grátis, sem conta e sem que nada saia do seu aparelho.' },
+  hud: { months: n => `${n} de linha do tempo`, intro: 'O Worldbearer coloca suas viagens e sua linha do tempo do Google Maps em um globo, e as reproduz. Grátis, sem conta e sem que saiam do seu aparelho.' },
   demo: { see: 'Ver um exemplo', failed: 'Não foi possível carregar o exemplo. Verifique a conexão' },
   trips: {
     places: 'Lugares', homes: 'Casas', show: 'O que ver', noMatch: 'Nada corresponde à busca.',
@@ -123,6 +123,7 @@ export default {
     keyboard: 'Teclado',
     keys: [['V C N A', 'Viagens, Cronos, Adicionar, Ajustes'], ['R B', 'Resumo, Buscar'], ['F', 'Contemplar o globo em tela cheia'], ['Espaço', 'Reproduzir ou pausar'], ['T', 'Mudar de tema'],
       ['U', 'Ver onde estou'], ['G', 'Ver o globo inteiro'], ['M', 'Alternar entre globo e mapa plano'], ['Esc', 'Fechar o painel']],
+    count: 'Contar que uso o site', countNote: 'Conta apenas abrir, ver o exemplo, importar, reproduzir ou salvar o resumo. Nunca seus lugares, datas ou arquivos. Sem cookies, com GoatCounter.',
     data: 'Dados', wipe: 'Excluir todos os meus dados deste aparelho', wiped: 'Dados excluídos',
   },
   install: {
