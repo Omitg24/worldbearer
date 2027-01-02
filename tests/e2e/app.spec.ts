@@ -988,6 +988,8 @@ test('encuentra viajes en la cronología, se añaden y colorean su país', async
   await expect(page.locator('.trip small')).toHaveText('Italiamayo, 5 días');
   await expect(page.locator('#found')).toBeHidden(); // no se ofrece dos veces
   expect(await glow(page, 'IT')).toBe(1);
+  const close = () => page.evaluate(async () => ((await (window as any).map.getSource('world-near').getData()).features ?? []).map((f: any) => f.properties.id));
+  await expect.poll(close).toContain('IT'); // y de cerca llega su frontera con detalle
 
   await page.click('[data-tl="0"]'); // las fechas son las del viaje, no el mes entero
   await expect(page.locator('#cr-sum')).toContainText('3 días con recorridos');
@@ -999,6 +1001,7 @@ test('encuentra viajes en la cronología, se añaden y colorean su país', async
   expect(await shown()).toBe('none');
   await useTheme(page, 'clean'); // un estilo nuevo vuelve a pintarlo
   await expect.poll(() => glow(page, 'IT')).toBe(1);
+  await expect.poll(close).toContain('IT');
 });
 
 test('un viaje descartado no vuelve a salir', async ({ page }) => {
