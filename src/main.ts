@@ -68,9 +68,9 @@ shell.register({
   edit: editPanel(map, shell, refresh),
   cronos: cronosPanel(map, shell),
   year: yearPanel(shell),
-  find: findPanel(map),
+  find: findPanel(map, shell),
   import: importPanel(importer),
-  theme: themePanel(look),
+  theme: themePanel(look, shell),
   language: languagePanel(),
   settings: settingsPanel(map, shell, look, wipe),
 });

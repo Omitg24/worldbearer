@@ -105,6 +105,8 @@ body:has(#player:not([hidden])) #mapc{bottom:118px}
 :is(#rail,#mapc) button:disabled{opacity:.35;cursor:default}
 :is(#rail,#mapc) :is(button,a):hover:not(:disabled){color:var(--fg);background:var(--raise)}
 :is(#rail,#mapc) button:is([aria-pressed="true"],[aria-expanded="true"]){color:var(--hot);background:var(--raise)}
+/* al tocar con el dedo, `hover` se queda puesto en el último botón: parecería que sigue abierto */
+@media (hover:none){:is(#rail,#mapc) :is(button,a):not([aria-pressed="true"]):hover:not(:disabled){color:var(--dim);background:none}}
 #dock [data-panel=cronos][aria-pressed="true"]{color:var(--time)}
 :is(#rail,#mapc) :is(button,a):focus-visible{outline-offset:-3px}
 
@@ -303,8 +305,14 @@ body.contrast #backdrop canvas.on{opacity:.45}
   #panel{left:0;right:0;top:auto;bottom:64px;width:auto;height:55%;border-left:0;border-top:1px solid var(--line)}
   @starting-style{#panel{translate:0 100%}}
   #panel>header{padding-top:10px}
-  #player{left:8px;right:8px;bottom:112px;flex-wrap:wrap}.pl-mid{flex-basis:100%;order:-1}#pl-close{margin-left:auto}#pl-speed{flex:0 1 118px;min-width:60px}
+  /* con menos de 16 px, iOS amplía la página entera al tocar un campo */
+  :is(#panel,#player) :is(input,select),#edit :is(input,select){font-size:16px}
+  /* los meses, a la medida de un dedo */
+  .cal .yr{min-height:36px}.cal .mo{height:36px}
+  #player{left:8px;right:8px;bottom:112px;flex-wrap:wrap}.pl-mid{flex-basis:100%;order:-1}#pl-close{margin-left:auto}#pl-speed{flex:1 1 60px;min-width:60px;max-width:118px}
   #toast{right:20px;bottom:172px}body:has(#player:not([hidden])) #toast{bottom:304px}
   #map .maplibregl-ctrl-bottom-left{bottom:calc(64px*var(--ts))}
 }
+/* un móvil tumbado: la columna entera cabe sin lo que no es imprescindible, y si no, se desliza */
+@media (min-width:761px) and (max-height:480px){#dock{overflow-y:auto;scrollbar-width:none}#dock #b-support{display:none}#b-zen{margin-top:auto}}
 html.calm{*,::before,::after{animation:none!important;transition:none!important}}

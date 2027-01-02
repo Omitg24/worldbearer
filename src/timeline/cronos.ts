@@ -7,7 +7,7 @@ import { homes } from '../trips/model';
 import { $ } from '../ui/dom';
 import { LOCALE, T } from '../ui/i18n';
 import { ICONS } from '../ui/icons';
-import { segments } from './data';
+import { segments, visitsAround } from './data';
 import { streetsOn } from './streets';
 import { createStreetsBox, type StreetsBox } from './streets-box';
 import { clearCaption, setCaption, startCaptions } from './caption';
@@ -42,11 +42,12 @@ export async function showPeriod(map: MLMap, from: number, to: number, label: st
   const load = ++S.load;
   streets.cancel();
   const [{ segs: raw, visits }, H] = await Promise.all([segments(from, to, streetsOn()), homes()]);
+  const around = visits.some(v => v.kind === 1) ? [] : await visitsAround(from, to);
   if (load !== S.load) return raw.length; // mientras tanto se ha pedido otro
   const segs = arcs(raw);
   pause();
   Object.assign(S, { from, to, segs, raw, label, key: segs.length ? key : '', pb: 0, cur: null, mode: null,
-    pace: paceOf(raw, visits, t => homePointAt(H, t)) });
+    pace: paceOf(raw, visits, t => homePointAt(H, t), around) });
   warp(); startCaptions(raw, S.pace);
   setTimelineData(map, segs, visits);
   setTimelineCut(map, null); setHead(map, null, 0);
@@ -99,12 +100,13 @@ function fit(map: MLMap, segs: Segment[]) {
 }
 
 const ROUTINE = 10.5;
-const ZOOM = { walk: 15, car: 11.5, train: 9.5, flight: 5.5, other: 12 } as const;
-/** Un vuelo se mira desde donde quepa entero: cuanto más largo, más arriba */
+const ZOOM = { walk: 15, other: 14 } as const;
+/** Un traslado se mira desde donde quepa entero, entre estos dos límites: cuanto más largo, más arriba */
+const RIDE = { car: [6, 12.5], train: [5, 12.5], flight: [2.2, 7] } as const;
 function zoomOf(s: Segment) {
-  if (s.mode !== 'flight') return ZOOM[s.mode];
-  const [a, b] = s.coords[0], [c, d] = s.coords.at(-1)!, deg = Math.max(0.5, Math.hypot((c - a) * Math.cos((b + d) / 2 * Math.PI / 180), d - b));
-  return Math.max(2.2, Math.min(7, Math.log2(360 / deg)));
+  if (s.mode === 'walk' || s.mode === 'other') return ZOOM[s.mode];
+  const [a, b] = s.coords[0], [c, d] = s.coords.at(-1)!, deg = Math.hypot((c - a) * Math.cos((b + d) / 2 * Math.PI / 180), d - b), [far, close] = RIDE[s.mode];
+  return Math.max(far, Math.min(close, Math.log2(360 / Math.max(1e-3, deg))));
 }
 
 function pause() { cancelAnimationFrame(S.raf); S.raf = 0; }

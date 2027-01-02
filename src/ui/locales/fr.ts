@@ -6,7 +6,7 @@ export default {
     sections: 'Sections', findTip: 'Chercher un lieu', zenTip: 'Le globe seul, en plein écran', close: 'Fermer', back: 'Retour',
     controls: 'Commandes de la carte', out: 'Dézoomer', in: 'Zoomer', me: 'Où suis-je', meOff: 'Retirer ma position', home: 'Voir le globe entier', flat: 'Carte plate',
     player: 'Lecteur de Cronos', play: 'Lire', pause: 'Mettre en pause', seek: 'Position', speed: 'Vitesse',
-    speedTip: 'Automatique : les jours à la maison filent et les voyages prennent leur temps',
+    speedTip: 'Automatique : les jours à la maison filent ; en voyage, les trajets passent vite et les balades prennent leur temps',
     auto: 'Automatique', autoSlow: 'Auto, lent', autoMid: 'Auto', autoFast: 'Auto, rapide', constant: 'Constante',
     streets: 'Suivre les rues', follow: 'Suivre le trajet', remove: 'Retirer de la carte', drop: 'Déposez ici vos trajets ou vos voyages',
   },

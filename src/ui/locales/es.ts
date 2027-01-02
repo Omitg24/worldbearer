@@ -9,7 +9,7 @@ export default {
     sections: 'Secciones', findTip: 'Buscar un lugar', zenTip: 'Solo el globo, a pantalla completa', close: 'Cerrar', back: 'Volver',
     controls: 'Controles del mapa', out: 'Alejar', in: 'Acercar', me: 'Dónde estoy', meOff: 'Quitar mi posición', home: 'Ver el globo entero', flat: 'Mapa plano',
     player: 'Reproductor de Cronos', play: 'Reproducir', pause: 'Pausar', seek: 'Posición', speed: 'Velocidad',
-    speedTip: 'Automático: los días en casa pasan volando y los viajes, con calma',
+    speedTip: 'Automático: los días en casa pasan volando; en los viajes, los traslados van rápido y los paseos, con calma',
     auto: 'Automático', autoSlow: 'Auto, lento', autoMid: 'Auto', autoFast: 'Auto, rápido', constant: 'Constante',
     streets: 'Por las calles', follow: 'Seguir el recorrido', remove: 'Quitar del mapa', drop: 'Suelta aquí tu cronología o tus viajes',
   },

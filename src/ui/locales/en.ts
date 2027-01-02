@@ -6,7 +6,7 @@ export default {
     sections: 'Sections', findTip: 'Find a place', zenTip: 'Just the globe, full screen', close: 'Close', back: 'Back',
     controls: 'Map controls', out: 'Zoom out', in: 'Zoom in', me: 'Where am I', meOff: 'Remove my location', home: 'See the whole globe', flat: 'Flat map',
     player: 'Cronos player', play: 'Play', pause: 'Pause', seek: 'Position', speed: 'Speed',
-    speedTip: 'Automatic: days at home fly by and trips take their time',
+    speedTip: 'Automatic: days at home fly by; on trips, rides are quick and walks take their time',
     auto: 'Automatic', autoSlow: 'Auto, slow', autoMid: 'Auto', autoFast: 'Auto, fast', constant: 'Constant',
     streets: 'Follow the streets', follow: 'Follow the route', remove: 'Remove from the map', drop: 'Drop your timeline or your trips here',
   },

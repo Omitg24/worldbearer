@@ -46,7 +46,7 @@ export function cronosPanel(map: MLMap, shell: Shell): Panel {
   const refresh = () => { if (shell.showing('cronos')) void shell.show('cronos'); };
   document.addEventListener('cronos-changed', refresh);
   const show = async (from: number, to: number, label: string, key: string) => {
-    if (!(await showPeriod(map, from / 6e4, to / 6e4 - 1, label, key))) toast(T.cronos.none);
+    if (await showPeriod(map, from / 6e4, to / 6e4 - 1, label, key)) shell.reveal('cronos'); else toast(T.cronos.none);
     refresh();
   };
   return {

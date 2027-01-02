@@ -52,6 +52,22 @@ export async function monthsToRebuild(from: number, to: number): Promise<string[
   return out;
 }
 
+/**
+ * Las visitas de alrededor de un periodo, para saber dónde vivías entonces. Se va mes a mes hacia fuera y se para en
+ * cuanto aparece una marcada como casa; en cada lado, como mucho cuatro meses.
+ */
+export async function visitsAround(from: number, to: number): Promise<Visit[]> {
+  const out: Visit[] = [], at = (t: number, months: number) => { const d = new Date(t * 60000); d.setUTCMonth(d.getUTCMonth() + months, 1); return d.toISOString().slice(0, 7); };
+  for (let i = 0; i <= 4; i++) {
+    for (const k of new Set([at(from, -i), at(to, i)])) {
+      const d = await month(k); if (!d) continue;
+      for (let j = 0; j < d.v.length; j += 5) if (d.v[j + 1] < from || d.v[j] > to) out.push({ t0: d.v[j], t1: d.v[j + 1], lat: d.v[j + 2] / 1e5, lng: d.v[j + 3] / 1e5, kind: d.v[j + 4] });
+    }
+    if (out.some(v => v.kind === 1)) break;
+  }
+  return out;
+}
+
 /** Tramos y visitas entre dos instantes (minutos UTC). Con `streets`, sobre las calles lo que ya esté reconstruido. */
 export async function segments(from: number, to: number, streets = false): Promise<{ segs: Segment[]; visits: Visit[] }> {
   const docs = (await Promise.all(monthsOf(from, to).map(month))).filter(x => x !== undefined), out = buildSegments(docs, from, to);

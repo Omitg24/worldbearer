@@ -1,5 +1,6 @@
 import type { Map as MLMap } from 'maplibre-gl';
 import { reframe } from '../map/camera';
+import { narrow } from '../map/framing';
 import { $ } from '../ui/dom';
 
 /**
@@ -32,6 +33,11 @@ export interface Panel {
 export interface Shell {
   show(id: PanelId | null, arg?: string): Promise<void>;
   showing(id: PanelId): boolean;
+  /**
+   * Lo que se ha pedido en la sección `from` pasa en el mapa: en el móvil, donde el panel lo tapa, se cierra para que se
+   * vea. Si mientras cargaba se ha ido a otra, no se toca.
+   */
+  reveal(from: PanelId): void;
 }
 
 export function createShell(map: MLMap) {
@@ -59,6 +65,7 @@ export function createShell(map: MLMap) {
     $('#panel-body').innerHTML = html;
     panel.shown?.();
   }
+  const reveal = (from: PanelId) => { if (narrow() && open === from) void show(null); };
   const toggle = (id: PanelId) => show(open === id ? null : id);
 
   const body = $('#panel-body');
@@ -75,7 +82,7 @@ export function createShell(map: MLMap) {
   actions.set('open', id => show(id as PanelId));
 
   return {
-    show, showing, toggle,
+    show, showing, toggle, reveal,
     register(all: Record<PanelId, Panel>) {
       for (const [id, p] of Object.entries(all) as [PanelId, Panel][]) {
         panels.set(id, p); add(actions, p.actions);
