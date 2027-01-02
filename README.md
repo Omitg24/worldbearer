@@ -105,7 +105,7 @@ There is no server and no account. Your timeline is read, stored and drawn on yo
 | What | Where | What they can see |
 |---|---|---|
 | Map tiles | [OpenFreeMap](https://openfreemap.org/) | The area of the map you are looking at |
-| Streets, only if you turn on "Follow the streets" | [Overpass](https://overpass-api.de/) and mirrors | Squares of about 2 km along your routes, never the routes or their dates |
+| Streets, only if you turn on "Follow the streets" | [Overpass](https://wiki.openstreetmap.org/wiki/Overpass_API) public servers ([private.coffee](https://overpass.private.coffee/), [VK Maps](https://maps.vk.com/osm/tools/overpass/)) | Squares of about 2 km along your routes, never the routes or their dates |
 
 ## Development
 
