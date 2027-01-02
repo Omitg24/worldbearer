@@ -15,6 +15,7 @@ Worldbearer es MIT, pero estos materiales tienen su propia licencia:
 | `public/stone/` (el mundo de piedra, tema Titán) | [Natural Earth](https://www.naturalearthdata.com/): tierra, lagos y relieve sombreado 1:50m | Dominio público |
 | `public/ocean.json` (el mar de base, bajo las teselas que aún no han llegado) | [Natural Earth](https://www.naturalearthdata.com/): océano 1:50m, simplificado con `scripts/ocean.py` | Dominio público |
 | `public/paises.json` (países y provincias españolas) | [Natural Earth](https://www.naturalearthdata.com/): países 1:50m y provincias 1:10m, simplificados con `scripts/countries.py` | Dominio público |
+| `public/fronteras/` (las mismas, con detalle) | © colaboradores de [OpenStreetMap](https://www.openstreetmap.org/copyright): países de [geo-maps](https://github.com/simonepri/geo-maps) y provincias de Nominatim, simplificados con `scripts/borders.py` | ODbL 1.0 |
 | Nombres en español de `public/ciudades.tsv` | [Natural Earth](https://www.naturalearthdata.com/): lugares poblados 1:10m (`scripts/names.py`) | Dominio público |
 | `public/ciudades.tsv` (buscador de lugares) | [GeoNames](https://www.geonames.org/), `cities5000`, reducido a nombre, país, coordenadas, provincia y otros nombres | [CC BY 4.0](https://creativecommons.org/licenses/by/4.0/) |
 | Mapa | [OpenFreeMap](https://openfreemap.org/), [OpenMapTiles](https://openmaptiles.org/) y [colaboradores de OpenStreetMap](https://www.openstreetmap.org/copyright) | ODbL |

@@ -72,7 +72,7 @@ Modelo igual al del prototipo (entradas que comparten `trip`). `model.ts` agrupa
 
 **Viajes encontrados** (`detect.ts`, en un worker): se mira dónde estabas a las 3 de la madrugada de cada noche. Si fue a más de 40 km de casa (la que marca Google más cercana en el tiempo, la que hayas apuntado o, sin ninguna, donde más dormiste ese año), empieza un viaje que dura hasta la vuelta. Se perdonan dos noches sin datos; más de 60 noches seguidas es una mudanza, y cinco escapadas al mismo sitio en un año, costumbre. Los ratos de tres horas o más en otra ciudad entran como excursiones. Una ida y vuelta en el día no cuenta. `propose` lo compara con lo apuntado: si coinciden el mes y algún lugar, ofrece solo lo que falta. Nada se guarda sin que lo aceptes.
 
-**Países y provincias** (`visited.ts`): contornos en `public/paises.json` e intensidad por `feature-state`. De cerca van bajo el agua del mapa, que recorta la costa; de lejos, sobre el globo de satélite o de piedra. Cronos los apaga mientras enseña un periodo.
+**Países y provincias** (`visited.ts`): la intensidad va por `feature-state`. De cerca, las fronteras de OpenStreetMap, las mismas que dibuja el mapa (`public/fronteras/`, un archivo por país, y solo se cargan los visitados; se rehacen con `scripts/borders.py`): llegan hasta las aguas territoriales y van bajo el agua del mapa, que recorta la costa. De lejos, contornos simplificados (`public/paises.json`) sobre el globo de satélite o de piedra. Cronos los apaga mientras enseña un periodo.
 
 **Resumen del año**: las cuentas en `trips/year.ts`, la sección en `panels/year.ts` y la imagen de 1080 × 1350, dibujada una vez en un lienzo 2D, en `panels/year-image.ts`. No lleva dónde vives ni recorridos. `lifeStats` cuenta todos los años juntos.
 

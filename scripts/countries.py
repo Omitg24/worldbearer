@@ -7,6 +7,7 @@ así no quedan rendijas. `id` es el país (ISO alfa-2) o, en las provincias, "ES
 """
 import json
 import sys
+from collections import Counter
 from ocean import simplify
 import numpy as np
 
@@ -20,21 +21,26 @@ def polygons(f):
     return [g['coordinates']] if g['type'] == 'Polygon' else g['coordinates']
 
 
-def simple(polys, tolerance):
-    """polys: [(id, polígono)]. Corta los contornos donde se juntan varias fronteras y simplifica cada trozo por separado."""
+def simple(polys, tolerance, outer=None, digits=None):
+    """polys: [(id, polígono)]. Corta los contornos donde se juntan varias fronteras y simplifica cada trozo por separado.
+
+    `outer`: otra tolerancia para lo que no linda con nadie. `digits`: decimales de las coordenadas."""
+    digits = digits or (2 if tolerance > 0.02 else 3)
     near = {}
     rings = [[[tuple(np.round(p, 5)) for p in r[:-1]] for r in poly] for _, poly in polys]
     for poly in rings:
         for r in poly:
             for i, p in enumerate(r):
                 near.setdefault(p, set()).update((r[i - 1], r[(i + 1) % len(r)]))
+    used = Counter(frozenset((r[i - 1], p)) for poly in rings for r in poly for i, p in enumerate(r)) if outer else {}
     done, out = {}, {}
 
     def arc(a):
         flip = a[0] > a[-1] or (a[0] == a[-1] and a[1] > a[-2])
         k = tuple(a[::-1] if flip else a)
         if k not in done:
-            done[k] = [tuple(p) for p in simplify(np.array(k), tolerance).tolist()]
+            alone = outer and used[frozenset(k[:2])] == 1
+            done[k] = [tuple(p) for p in simplify(np.array(k), outer if alone else tolerance).tolist()]
         return done[k][::-1] if flip else done[k]
 
     for (id_, _), poly in zip(polys, rings):
@@ -44,7 +50,7 @@ def simple(polys, tolerance):
             line = []
             for a, b in zip(nodes, nodes[1:] + [nodes[0] + len(r)]):
                 line += arc([r[i % len(r)] for i in range(a, b + 1)])[:-1]
-            line = [list(map(lambda v: round(v, 2 if tolerance > 0.02 else 3), p)) for p in line]
+            line = [list(map(lambda v: round(v, digits), p)) for p in line]
             if len(line) > 2:
                 new.append(line + [line[0]])
             elif not new:
