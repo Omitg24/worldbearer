@@ -88,11 +88,14 @@ export function tripsPanel(map: MLMap, shell: Shell): Panel {
       tab: to => shell.show('trips', to),
       edit: i => { editTrip(tripList[+i]); return shell.show('edit'); },
       editHome: i => { editHome(homeList[+i]); return shell.show('edit'); },
-      go: i => { if (!goTrip(map, tripList[+i])) toast(T.trips.noCoords); },
-      home: i => { const p = homePoint(homeList[+i]); if (p) goTo(map, p); else toast(T.trips.noPoint); },
+      go: i => { if (goTrip(map, tripList[+i])) shell.reveal('trips'); else toast(T.trips.noCoords); },
+      home: i => { const p = homePoint(homeList[+i]); if (p) { goTo(map, p); shell.reveal('trips'); } else toast(T.trips.noPoint); },
       async tl(i) {
         const t = tripList[+i];
-        if (await showPeriod(map, ...spanOf(t), t.places.join(', '))) return shell.show('cronos');
+        if (await showPeriod(map, ...spanOf(t), t.places.join(', '))) {
+          shell.reveal('trips'); // en el móvil se ve ya; con sitio, al lado sale el resumen
+          return shell.showing('trips') ? shell.show('cronos') : undefined;
+        }
         toast(T.trips.noDates);
       },
     },

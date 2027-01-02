@@ -241,7 +241,7 @@ test('en móvil el panel sube desde abajo y todo cabe a lo ancho', async ({ page
   await page.setViewportSize({ width: 390, height: 844 });
   await importTimeline(page);
   await page.click('[data-month="2025-05"]');
-  await page.click('#panel-close');
+  await expect(page.locator('#panel')).toBeHidden(); // se cierra solo
   await expect(page.locator('#player')).toBeVisible();
   for (const id of ['#player', '#rail', '#hud', '#mapc']) {
     const b = (await page.locator(id).boundingBox())!;
@@ -252,6 +252,46 @@ test('en móvil el panel sube desde abajo y todo cabe a lo ancho', async ({ page
   await expect(page.locator('#hud-stats')).toBeHidden();
   const boxes = await Promise.all(['#hud', '#caption', '#mapc', '#player', '#rail'].map(async s => (await page.locator(s).boundingBox())!));
   for (let i = 1; i < boxes.length; i++) expect(boxes[i].y).toBeGreaterThanOrEqual(boxes[i - 1].y + boxes[i - 1].height);
+});
+
+test('en el móvil, lo que pasa en el mapa se ve: el panel que lo pidió se cierra solo', async ({ page }) => {
+  await page.setViewportSize({ width: 390, height: 844 });
+  const panel = page.locator('#panel');
+  await importTimeline(page, holiday());
+  await page.click('[data-month="2025-05"]');
+  await expect(panel).toBeHidden(); await expect(page.locator('#player')).toBeVisible();
+  await page.click('[data-panel=trips]');
+  await page.click('[data-open=found]');
+  await page.click('[data-accept="0"]');
+  await page.click('[data-panel=trips]'); await expect(page.locator('[data-tl="0"]')).toBeVisible();
+  await page.click('[data-tl="0"]');
+  await expect(panel).toBeHidden(); await expect(page.locator('#player')).toBeVisible();
+  await page.click('[data-panel=trips]');
+  await page.click('[data-go="0"]');
+  await expect(panel).toBeHidden();
+  await page.click('[data-panel=find]');
+  await page.fill('#find', 'roma'); await page.locator('#find-res button').first().click();
+  await expect(panel).toBeHidden();
+  await page.click('[data-panel=theme]'); await page.click('#themes [data-theme=clean]');
+  await expect(panel).toBeHidden(); await expect(page.locator('body')).toHaveAttribute('data-theme', 'clean');
+});
+
+test('con sitio para los dos, elegir un mes no cierra Cronos', async ({ page }) => {
+  await importTimeline(page);
+  await page.click('[data-month="2025-05"]');
+  await expect(page.locator('#player')).toBeVisible();
+  await expect(page.locator('#cr-sum h3')).toBeVisible();
+});
+
+test('en un móvil estrecho el reproductor no tapa el zoom, y tumbado se llega a Ajustes', async ({ page }) => {
+  const box = async (s: string) => (await page.locator(s).boundingBox())!;
+  await page.setViewportSize({ width: 320, height: 568 });
+  await importTimeline(page);
+  await page.click('[data-month="2025-05"]');
+  await expect(page.locator('#player')).toBeVisible();
+  const m = await box('#mapc'); expect(m.y + m.height).toBeLessThanOrEqual((await box('#player')).y);
+  await page.setViewportSize({ width: 844, height: 390 });
+  const b = await box('#dock [data-panel=settings]'); expect(b.y + b.height).toBeLessThanOrEqual(390);
 });
 
 // radio del globo respecto al que le toca (wholeFrame en camera.ts): 1 es ajustado
@@ -406,7 +446,7 @@ test('al salir de Titán se suelta la gráfica de la figura', async ({ page }) =
   await expect(page.locator('#scenery-front>canvas')).toHaveClass('on');
   await page.emulateMedia({ reducedMotion: 'reduce' });
   const old = await page.evaluateHandle(() => document.querySelector<HTMLCanvasElement>('#scenery-front>canvas')!);
-  for (const t of ['clean', 'titan']) { await page.click('[data-panel=theme]'); await page.click(`#themes [data-theme=${t}]`); await page.click('#panel-close'); }
+  for (const t of ['clean', 'titan']) await pickTheme(page, t);
   expect(await old.evaluate(c => c.getContext('webgl2')!.isContextLost())).toBe(true);
   await expect(page.locator('#scenery-front>canvas')).toHaveClass('on'); // y al volver, sale otra vez
 });
@@ -576,7 +616,7 @@ test('Atlas se ve hasta la cintura, o el globo bien grande en el móvil, en cual
   await page.click('#themes [data-theme=hologram]');
   await expect(page.locator('#scenery-front>canvas')).toHaveCount(0);
   await landed(page);
-  await page.click('#themes [data-theme=titan]');
+  await pickTheme(page, 'titan');
   await landed(page);
   await isFramed(page);
 });
@@ -612,7 +652,7 @@ test('todos los temas ponen el globo en el mismo sitio y del mismo tamaño', GPU
   const seen: string[] = [];
   await page.click('#b-theme');
   for (const t of ['hologram', 'titan', 'clean']) {
-    await page.click(`#themes [data-theme=${t}]`);
+    await pickTheme(page, t);
     await landed(page);
     await settled(page);
     seen.push(await page.evaluate(() => (document.querySelector<HTMLElement>('.stage')!.style.transform.match(/[\d.]+/g)!).map(x => Math.round(+x * 20) / 20).join()));
@@ -626,7 +666,8 @@ const landed = async (page: Page) => {
   await expect(page.locator('#sky')).toHaveCount(0);
   expect(await page.evaluate(() => { const c = (window as any).map.getCanvas().style; return [c.transform, c.opacity, c.mask].join(''); })).toBe('');
 };
-const pickTheme = (page: Page, t: string) => page.click(`#themes [data-theme=${t}]`);
+/** Al elegir un tema el panel se cierra: si hace falta, se vuelve a abrir */
+const pickTheme = async (page: Page, t: string) => { if (!(await page.locator('#themes').isVisible())) await page.click('#b-theme'); await page.click(`#themes [data-theme=${t}]`); };
 const globeScale = (page: Page) => page.evaluate(() => Number(/scale\(([\d.]+)/.exec((window as any).map.getCanvas().style.transform)?.[1] ?? 1));
 
 test('cambiar de tema es un viaje: el globo se aleja, se llega al nuevo, aguanta clics seguidos y luego sigue girando', GPU, async ({ page }) => {
@@ -641,9 +682,7 @@ test('cambiar de tema es un viaje: el globo se aleja, se llega al nuevo, aguanta
   await landed(page);
   await expect(body).toHaveAttribute('data-theme', 'clean');
   await pickTheme(page, 'titan');
-  await expect(page.locator('#themes [aria-pressed=true]')).toContainText('Titán');
-  await page.keyboard.press('Escape'); // cerrar el panel no lo corta
-  await expect(page.locator('#themes')).toBeHidden();
+  await expect(page.locator('#panel')).toBeHidden(); // se cierra solo, sin cortar el viaje
   await expect(root).toHaveClass(/voyaging/);
   await landed(page);
   await expect(body).toHaveAttribute('data-theme', 'titan');
@@ -681,6 +720,15 @@ test('cambiar de tema mirando algo de cerca vuelve al mismo sitio', async ({ pag
   await expect.poll(() => page.evaluate(() => (window as any).map.getZoom()), { intervals: [100] }).toBeLessThan(4);
   await landed(page);
   await expect.poll(() => page.evaluate(() => { const m = (window as any).map, c = m.getCenter(); return [c.lng, c.lat, m.getZoom(), m.getPitch()].map((x: number) => +x.toFixed(2)); })).toEqual([2, 48, 9, 30]);
+});
+
+test('cambiar de tema con el panel tapando medio mapa deja lo que se miraba en el centro del hueco libre', async ({ page }) => {
+  await page.setViewportSize({ width: 390, height: 844 });
+  await page.evaluate(() => (window as any).map.jumpTo({ center: [2, 48], zoom: 9 }));
+  await pickTheme(page, 'clean');
+  await expect(page.locator('html')).toHaveClass(/voyaging/);
+  await landed(page);
+  await expect.poll(() => page.evaluate(() => { const m = (window as any).map; return [m.isMoving(), m.getPadding().bottom]; })).toEqual([false, 130]); // el del panel cerrado
 });
 
 test('sin la figura de Atlas también se llega a Titán', async ({ page }) => {
@@ -827,7 +875,7 @@ test('el paisaje se pinta una vez, se rehace si cambia la ventana, y apuntar a u
   await pickTheme(page, 'aurora');
   await landed(page);
   const once = await baked();
-  await page.click('#panel-close'); // el globo se mueve de sitio, y el paisaje con él
+  await page.click('#b-theme'); // el globo se mueve de sitio, y el paisaje con él
   await page.waitForTimeout(500);
   expect(await baked()).toBe(once);
   await page.setViewportSize({ width: 1000, height: 640 });
@@ -1129,7 +1177,7 @@ test('con el texto muy grande todo cabe también en el móvil', async ({ page })
   await page.waitForFunction(() => (window as any).map.getLayer('tl-line'));
   await importTimeline(page);
   await page.click('[data-month="2025-05"]');
-  await page.click('#panel-close');
+  await expect(page.locator('#player')).toBeVisible();
   const fits = (s: string) => expect.poll(async () => { const b = (await page.locator(s).boundingBox())!; return [s, b.x >= 0, b.x + b.width <= 390.5, b.y + b.height <= 844.5]; }).toEqual([s, true, true, true]);
   for (const s of ['#rail', '#dock button:last-child', '#player', '#pl-close', '#mapc']) await fits(s);
   await page.click('#b-theme');

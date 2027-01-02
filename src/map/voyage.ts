@@ -45,8 +45,9 @@ export function voyage(map: MLMap, to: ThemeId, change: () => void) {
   let pose: Pose = { k: 1 }, changed = false, raf = 0, last = 0;
   let step: ((dt: number) => void) | null = null;
   // si se miraba algo de cerca, se sube, se viaja y se vuelve
-  const c = map.getCenter(), back = atMinZoom(map) && !map.getPitch() && !map.getBearing() ? null
-    : { center: c, zoom: map.getZoom(), pitch: map.getPitch(), bearing: map.getBearing(), padding: framePadding(atMinZoom(map)) };
+  const c = map.getCenter(), whole = atMinZoom(map), back = whole && !map.getPitch() && !map.getBearing() ? null
+    : { center: c, zoom: map.getZoom(), pitch: map.getPitch(), bearing: map.getBearing() };
+  const spot = () => ({ ...back, padding: framePadding(whole) }); // el hueco, al volver: por el camino se puede haber cerrado el panel
 
   const swap = () => { if (changed) return; changed = true; if (back?.pitch) map.jumpTo({ pitch: 0 }); change(); };
   const stop = () => {
@@ -54,7 +55,7 @@ export function voyage(map: MLMap, to: ThemeId, change: () => void) {
     setPose(null); leaveHall(); sky?.free();
     canvas.style.mask = ''; root.classList.remove('voyaging');
   };
-  const me: Trip = trip = { finish() { map.stop(); swap(); stop(); if (back) map.jumpTo(back); } };
+  const me: Trip = trip = { finish() { map.stop(); swap(); stop(); if (back) map.jumpTo(spot()); } };
   const mine = () => { if (trip !== me) throw STOP; };
 
   const frame = (now: number) => {
@@ -141,7 +142,7 @@ export function voyage(map: MLMap, to: ThemeId, change: () => void) {
     const ready = await Promise.race([hall, Promise.resolve(false)]); mine();
     await (to === 'hologram' ? toHologram() : ready ? toTitan() : toStars());
     stop();
-    if (back) map.easeTo({ ...back, duration: 1600 });
+    if (back) map.easeTo({ ...spot(), duration: 1600 });
   };
   root.classList.add('voyaging');
   raf = requestAnimationFrame(frame);

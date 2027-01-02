@@ -35,7 +35,8 @@ export function foundPanel(map: MLMap, shell: Shell, saved: () => Promise<void>)
     actions: {
       async found(i) {
         const p = found[+i];
-        if (!(await showPeriod(map, p.t0, p.t1, p.places.filter(x => x.nights).map(x => x.name).join(', ')))) toast(T.found.noDates);
+        if (!(await showPeriod(map, p.t0, p.t1, p.places.filter(x => x.nights).map(x => x.name).join(', ')))) return toast(T.found.noDates);
+        shell.reveal('found');
       },
       async accept(which) {
         const L = which === 'all' ? found : [found[+which]];
