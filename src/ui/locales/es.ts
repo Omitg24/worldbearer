@@ -127,6 +127,7 @@ export default {
     keyboard: 'Teclado',
     keys: [['V C N A', 'Viajes, Cronos, Añadir, Ajustes'], ['R B', 'Resumen, Buscar'], ['F', 'Contemplar el globo a pantalla completa'], ['Espacio', 'Reproducir o pausar'], ['T', 'Cambiar de tema'],
       ['U', 'Ver dónde estoy'], ['G', 'Ver el globo entero'], ['M', 'Cambiar entre globo y mapa plano'], ['Esc', 'Cerrar el panel']],
+    count: 'Contar que uso la web', countNote: 'Solo cuenta si se abre, se ve el ejemplo, se importa, se reproduce o se guarda el resumen. Nunca tus lugares, fechas ni archivos. Sin cookies, con GoatCounter.',
     data: 'Datos', wipe: 'Borrar todos mis datos de este equipo', wiped: 'Datos borrados',
   },
   install: {

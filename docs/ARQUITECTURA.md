@@ -107,6 +107,9 @@ Tauri 2 abre `dist/` en una ventana nativa. La CSP de `tauri.conf.json` solo dej
 - **Publicar**: `.github/workflows/pages.yml` sube `dist/` a GitHub Pages cuando CI aprueba `main`, solo si el repo es público. Las rutas son relativas: la web funciona en una subcarpeta o en cualquier otro alojamiento de archivos estáticos.
 - **Instalar**: `public/manifest.webmanifest` y el botón de Ajustes (`ui/install.ts`). El navegador solo lo ofrece en https o en localhost.
 - **Sin conexión**: `vite.config.ts` genera `dist/sw.js` desde la plantilla `scripts/sw.js`, con la lista de archivos y una versión según su contenido. Guarda la app y el tema Titán al instalarse, y los demás temas al usarlos. El mapa de calles necesita red. Una versión nueva entra al cerrar las ventanas abiertas. No se activa en desarrollo ni en Tauri.
+- **Contador de uso** (`src/ui/usage.ts`): para saber si la app interesa. Cinco eventos (`open`, `demo`, `import`, `play`, `recap`), cada uno una vez por visita, a GoatCounter. Se llama a su dirección `/count` directamente, sin cargar código ajeno y sin decir de dónde se viene. Se quita en Ajustes, y empieza quitado si el navegador pide no seguir (DNT o GPC). Lo hecho dentro del ejemplo no cuenta.
+  - Solo se activa si al compilar existe `VITE_USAGE_URL`, que `pages.yml` saca de la variable `USAGE_URL` del repo (`https://CÓDIGO.goatcounter.com/count`). Desarrollo, escritorio y copias del repo no miden. Borrar la variable y volver a publicar lo apaga del todo.
+  - En GoatCounter, *Settings > Data collection*: dejar solo las sesiones y quitar ubicación, idioma, pantalla y navegador.
 
 ## Automatización (`.github/`)
 - `ci.yml`: en cada cambio de código, `npm run check` (datos personales, tipos y lógica), compilación y pruebas de interfaz. Si fallan, deja las trazas para descargarlas.

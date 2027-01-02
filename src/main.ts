@@ -34,6 +34,7 @@ import { $, toast } from './ui/dom';
 import { langChanged, T, translatePage } from './ui/i18n';
 import { ICONS } from './ui/icons';
 import { applyPrefs, prefs, reducedMotion } from './ui/prefs';
+import { count } from './ui/usage';
 
 /** El arranque: crea cada pieza y le da a cada una lo que necesita de las demás. Aquí no se decide nada más */
 translatePage();
@@ -94,4 +95,5 @@ bindBack([
   { open: () => !player.hidden, close: () => { if (db.inMemory()) void demo.leave(); else closePlayer(map); } },
 ], [panel, player]);
 void refresh();
+count('open');
 if (langChanged()) void shell.show('language'); // se vuelve a donde se estaba

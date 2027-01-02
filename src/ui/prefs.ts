@@ -7,6 +7,7 @@ export interface Prefs {
   theme: ThemeId; rotate: boolean; visited: boolean;
   text: number;                         // escala de la interfaz y de los nombres del mapa
   calm?: boolean; contrast?: boolean;   // sin definir: lo que diga el sistema
+  count?: boolean;                      // contador de uso de la web (usage.ts); sin definir: lo que pida el navegador
   safe: boolean;                        // colores de transporte que se distinguen con daltonismo
 }
 
@@ -18,7 +19,7 @@ function load(): Prefs {
     theme: Object.hasOwn(THEMES, p?.theme) ? p.theme : DEFAULT_THEME,
     rotate: p?.rotate !== false, visited: p?.visited !== false,
     text: TEXT_SIZES.includes(p?.text) ? p.text : 1,
-    calm: maybe(p?.calm), contrast: maybe(p?.contrast), safe: p?.safe === true,
+    calm: maybe(p?.calm), contrast: maybe(p?.contrast), count: maybe(p?.count), safe: p?.safe === true,
   };
 }
 export const prefs = load();

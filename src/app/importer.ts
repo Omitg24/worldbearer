@@ -6,6 +6,7 @@ import { importLegacy } from '../trips/model';
 import { $, toast } from '../ui/dom';
 import { errorText, T } from '../ui/i18n';
 import { plural } from '../ui/text';
+import { count } from '../ui/usage';
 import type { Demo } from './demo';
 import type { Shell } from './shell';
 
@@ -29,7 +30,7 @@ export function createImporter(shell: Shell, demo: Demo, saved: () => Promise<vo
     const free = await demo.block();
     try {
       const { months } = await importTimeline(f, progress);
-      keepData(); forgetFound();
+      keepData(); forgetFound(); count('import');
       toast(T.import.done(plural(Object.keys(months).length, 'month'))); void saved();
       void shell.show('cronos');
       void foundTrips().then(({ list }) => { if (list.length && !shell.showing('found')) toast(T.import.offer(plural(list.length, 'found'))); }, () => {});

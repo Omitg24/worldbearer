@@ -10,6 +10,7 @@ import { cityAt, loadPlaces } from '../trips/places';
 import { $, toast } from '../ui/dom';
 import { T } from '../ui/i18n';
 import { reducedMotion } from '../ui/prefs';
+import { count } from '../ui/usage';
 import type { Shell } from './shell';
 
 /**
@@ -59,6 +60,7 @@ export function createDemo(map: MLMap, shell: Shell, refresh: () => Promise<void
       }));
       const months = Object.fromEntries(docs.map(d => [d.m, [d.v.length / 5, d.a.length / 8, d.p.length / 3]]));
       await use({ months: docs.map(d => [d.m, d]), trips: entries, meta: [['timeline', { acts: [], months, from: 'demo', imported: '' }]] });
+      count('demo');
       await shell.show(null);
       const load = await showPeriod(map, ...spanOf(TRIPS[0]), entries[0][1].name);
       // primero se ve el viaje entero y luego empieza. Sin animaciones, que lo ponga en marcha quien lo ve

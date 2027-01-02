@@ -7,6 +7,7 @@ import { homes } from '../trips/model';
 import { $ } from '../ui/dom';
 import { LOCALE, T } from '../ui/i18n';
 import { ICONS } from '../ui/icons';
+import { count } from '../ui/usage';
 import { segments, visitsAround } from './data';
 import { streetsOn } from './streets';
 import { createStreetsBox, type StreetsBox } from './streets-box';
@@ -183,7 +184,7 @@ export function initPlayer(map: MLMap) {
     if (S.raf) { pause(); ui(); return; }
     if (S.pb >= S.T) S.pb = 0;
     S.last = performance.now(); S.raf = requestAnimationFrame(t => frame(map, t));
-    ui();
+    ui(); count('play');
   };
   $('#pl-seek').oninput = e => { S.pb = +(e.target as HTMLInputElement).value / 1000 * S.T; draw(map, 0.4); };
   const speed = $<HTMLSelectElement>('#pl-speed'), saved = localStorage.getItem(SPEED_KEY);
