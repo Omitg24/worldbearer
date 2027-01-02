@@ -125,4 +125,43 @@ describe('Overpass', () => {
     await fetchCells(['50_100', '50_101|m']);
     expect(fetch).toHaveBeenCalledTimes(2);
   });
+
+  const way = { type: 'way', id: 7, tags: { highway: 'residential' }, nodes: [1, 2], geometry: [{ lat: 1.005, lon: 2.005 }, { lat: 1.006, lon: 2.006 }] };
+  const host = (c: unknown[]) => new URL(c[0] as string).host;
+  /** Adelanta el reloj hasta que acaba; devuelve los segundos que ha esperado */
+  async function finish(p: Promise<unknown>) {
+    let over = false, s = 0; void p.then(() => over = true, () => over = true);
+    while (!over && s < 600) { await new Promise(r => setImmediate(r)); await vi.advanceTimersByTimeAsync(1000); s++; }
+    return s;
+  }
+  it('si un servidor no va, pasa al otro sin esperar y se queda con él', async () => {
+    vi.useFakeTimers({ toFake: ['setTimeout', 'clearTimeout'] });
+    let dead = '';
+    const fetch = vi.fn(async (u: string) => { dead ||= new URL(u).host; if (new URL(u).host === dead) throw new TypeError('Failed to fetch'); return Response.json({ elements: [way] }); });
+    vi.stubGlobal('fetch', fetch);
+    expect(await finish(fetchCells(['50_100', '60_100', '70_100']))).toBeLessThan(10);
+    expect(fetch.mock.calls.map(c => host(c) === dead)).toEqual([true, false, false, false]); // al muerto, una vez
+  });
+  it('un servidor que no contesta no deja la descarga colgada', async () => {
+    vi.useFakeTimers({ toFake: ['setTimeout', 'clearTimeout'] });
+    const fetch = vi.fn((_: string, o: RequestInit) => fetch.mock.calls.length > 1 ? Promise.resolve(Response.json({ elements: [way] }))
+      : new Promise<Response>((_ok, ko) => o.signal?.addEventListener('abort', () => ko(new Error('abort')))));
+    vi.stubGlobal('fetch', fetch);
+    expect(await finish(fetchCells(['50_100']))).toBeLessThan(60);
+    expect(await waysIn(['50_100'])).toHaveLength(1);
+  });
+  it('no da por vacía una zona hasta que lo dicen dos veces', async () => {
+    vi.useFakeTimers({ toFake: ['setTimeout', 'clearTimeout'] });
+    const fetch = vi.fn().mockResolvedValueOnce(Response.json({ elements: [] })).mockResolvedValueOnce(Response.json({ elements: [way] })).mockImplementation(async () => Response.json({ elements: [] }));
+    vi.stubGlobal('fetch', fetch);
+    await finish(fetchCells(['50_100'])); expect(await waysIn(['50_100'])).toHaveLength(1);
+    await finish(fetchCells(['80_100'])); expect(await db.get('osm', '80_100')).toEqual([]); expect(fetch).toHaveBeenCalledTimes(4);
+  });
+  it('si están todos ocupados insiste un rato, y al final lo dice', async () => {
+    vi.useFakeTimers({ toFake: ['setTimeout', 'clearTimeout'] });
+    const fetch = vi.fn(async () => new Response('', { status: 504 })); vi.stubGlobal('fetch', fetch);
+    const p = fetchCells(['50_100']), s = await finish(p);
+    await expect(p).rejects.toThrow('504'); expect(s).toBeGreaterThan(30); expect(s).toBeLessThan(180);
+    expect([...await db.keysOf('osm')]).toEqual([]);
+  });
 });

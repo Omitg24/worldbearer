@@ -16,10 +16,11 @@ import * as db from '../store/db';
  * las peticiones de una en una, con reintentos espaciados y repartiendo entre servidores.
  */
 export const CELL = 0.02;
+// Los públicos, de todo el mundo y sin clave: https://wiki.openstreetmap.org/wiki/Overpass_API. El principal (overpass-api.de)
+// pide que no lo usen apps como esta, y corta la conexión
 const ENDPOINTS = [
-  'https://overpass-api.de/api/interpreter',
   'https://overpass.private.coffee/api/interpreter',
-  'https://maps.mail.ru/osm/tools/overpass/api/interpreter',
+  'https://maps.vk.com/osm/tools/overpass/api/interpreter',
 ];
 
 export const WALK = 1, CAR = 2, RAIL = 4, FORWARD = 8, BACKWARD = 16; // los dos últimos: sentido único para coches
@@ -52,17 +53,39 @@ export function batches(keys: string[]): string[][] {
   return [...blocks.values()];
 }
 
+const pause = (s: number) => new Promise(r => setTimeout(r, s * 1000));
+/** Segundos que se espera a que un servidor empiece a contestar, y a que acabe */
+const ANSWER = 45, WHOLE = 180;
+async function post(url: string, q: string): Promise<any[]> {
+  const stop = new AbortController(); let timer = setTimeout(() => stop.abort(), ANSWER * 1000);
+  try {
+    const r = await fetch(url, { method: 'POST', body: 'data=' + encodeURIComponent(q), headers: { 'Content-Type': 'application/x-www-form-urlencoded' }, signal: stop.signal });
+    if (!r.ok) throw new Error('Overpass ocupado: ' + r.status);
+    clearTimeout(timer); timer = setTimeout(() => stop.abort(), WHOLE * 1000); // ya contesta: una ciudad entera son muchos megas
+    const j = await r.json();
+    // si se le acaba el tiempo o la memoria responde 200 con datos a medias y un aviso: no se guarda
+    if (/error/i.test(j.remark ?? '')) throw new Error('Overpass: ' + j.remark);
+    return j.elements;
+  } finally { clearTimeout(timer); }
+}
+
+/** El último servidor que ha contestado: se empieza por él, para no tropezar en cada petición con uno caído */
+let good = 0;
+/** Son servidores gratuitos y a ratos rechazan peticiones: se pregunta a todos y, si ninguno puede, se espera cada vez más */
+const WAITS = [3, 6, 12, 20, 30];
 async function ask(q: string): Promise<any[]> {
-  const tries = ENDPOINTS.length * 2; let last: unknown;
-  for (let attempt = 0; attempt < tries; attempt++) {
-    try {
-      const r = await fetch(ENDPOINTS[attempt % ENDPOINTS.length], { method: 'POST', body: 'data=' + encodeURIComponent(q), headers: { 'Content-Type': 'application/x-www-form-urlencoded' } });
-      if (!r.ok) throw new Error('Overpass ocupado: ' + r.status);
-      const j = await r.json();
-      // si se le acaba el tiempo o la memoria responde 200 con datos a medias y un aviso: no se guarda
-      if (/error/i.test(j.remark ?? '')) throw new Error('Overpass: ' + j.remark);
-      return j.elements;
-    } catch (err) { last = err; if (attempt < tries - 1) await new Promise(r => setTimeout(r, 1500 * (attempt + 1))); }
+  const first = good; let last: unknown, empty = false;
+  for (let round = 0; round <= WAITS.length; round++) {
+    if (round) await pause(WAITS[round - 1]);
+    for (let i = 0; i < ENDPOINTS.length; i++) {
+      const at = (first + i) % ENDPOINTS.length;
+      try {
+        const L = await post(ENDPOINTS[at], q);
+        // «aquí no hay nada» se guardaría para siempre, y a veces es un fallo: tienen que decirlo dos veces
+        if (!L.length && !empty) { empty = true; continue; }
+        good = at; return L;
+      } catch (err) { last = err; }
+    }
   }
   throw last;
 }
@@ -76,7 +99,7 @@ export async function fetchCells(keys: string[], progress: (done: number, of: nu
     const boxes = [...found.keys()].map(k => { const [y, x] = k.split('_').map(Number); return [y, x, y + 1, x + 1].map(v => (v * CELL).toFixed(2)).join(','); });
     const roads = main ? `["highway"~"^(${MAIN})(_link)?$"]` : '["highway"]';
     const seen = new Set<number>();
-    for (const el of await ask(`[out:json][timeout:90];(${boxes.map(b => `way${roads}(${b});way["railway"~"^(${RAILS})$"](${b});`).join('')});out geom qt;`)) {
+    for (const el of await ask(`[out:json][timeout:60];(${boxes.map(b => `way${roads}(${b});way["railway"~"^(${RAILS})$"](${b});`).join('')});out geom qt;`)) {
       if (el.type !== 'way' || !el.geometry || !el.nodes || seen.has(el.id)) continue;
       seen.add(el.id);
       const flags = flagsOf(el.tags ?? {}); if (!(flags & (WALK | CAR | RAIL))) continue;
