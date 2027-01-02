@@ -43,7 +43,7 @@ Las pruebas de interfaz arrancan solas el servidor y no usan la red (teselas sim
 - `src/map/morph.ts`: animación globo ⇄ mapamundi; `voyage.ts`: el viaje al cambiar de tema, con `sky.ts` (estrellas y proyector) y `hall.ts` (la sala de Titán); `gl.ts`: lo común de los WebGL propios. `src/store/autoload.ts`: en desarrollo, carga sola `private/`.
 - `src/osm/`: `overpass.ts` (calles por celdas con caché), `match.ts` (coloca los recorridos sobre las calles) y `streets.worker.ts` (lo ejecuta por meses). El interruptor «Por las calles» y el permiso, en `src/timeline/streets.ts`.
 - `src/store/db.ts`: IndexedDB y copia de seguridad.
-- `scripts/sw.js`: plantilla del service worker (sin conexión), que `vite.config.ts` completa al compilar. `scripts/privacy.mjs`: busca datos personales. `scripts/demo.mjs`: genera `public/demo.json`. `.github/`: `ci.yml` (pruebas), `privacy.yml`, `pages.yml` (web), `release.yml` (instaladores, al subir una etiqueta `v*`) y `dependabot.yml`.
+- `scripts/sw.js`: plantilla del service worker (sin conexión), que `vite.config.ts` completa al compilar. `scripts/privacy.mjs`: busca datos personales. `scripts/demo.mjs`: genera `public/demo.json`. `.github/`: `ci.yml` (pruebas), `privacy.yml`, `pages.yml` (web) y `release.yml` (instaladores, al subir una etiqueta `v*`).
 - `legacy/artifact/index.html`: el prototipo completo. **Referencia para portar funciones**: está todo ahí (mira `docs/LEGADO.md` para el mapa del archivo).
 - `legacy/pipeline/`: scripts de Python del prototipo (compactar cronología, descargar calles, reconstruir recorridos).
 

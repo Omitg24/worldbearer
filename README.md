@@ -105,7 +105,7 @@ There is no account, and your data never reaches any server. Your timeline is re
 | What | Where | What they can see |
 |---|---|---|
 | Map tiles | [OpenFreeMap](https://openfreemap.org/) | The area of the map you are looking at |
-| Streets, only if you turn on "Follow the streets" | [Overpass](https://overpass-api.de/) and mirrors | Squares of about 2 km along your routes, never the routes or their dates |
+| Streets, only if you turn on "Follow the streets" | [Overpass](https://wiki.openstreetmap.org/wiki/Overpass_API) public servers ([private.coffee](https://overpass.private.coffee/), [VK Maps](https://maps.vk.com/osm/tools/overpass/)) | Squares of about 2 km along your routes, never the routes or their dates |
 | Usage count, only on the website | [GoatCounter](https://www.goatcounter.com/help/privacy) | One of five words: `open`, `demo`, `import`, `play` or `recap`. Never places, dates or file names |
 
 The usage count tells me whether anyone finds this useful. It uses no cookies or identifiers. Like any website, GoatCounter receives your IP address and browser; it keeps them in memory for up to 8 hours, to avoid counting a visit twice, and does not store the IP. Turn it off in **Settings > Data**; it starts off if your browser sends Do Not Track or Global Privacy Control. The desktop app does not count anything.

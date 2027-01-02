@@ -115,7 +115,7 @@ Tauri 2 abre `dist/` en una ventana nativa. La CSP de `tauri.conf.json` solo dej
 - `ci.yml`: en cada cambio de código, `npm run check` (datos personales, tipos y lógica), compilación y pruebas de interfaz. Si fallan, deja las trazas para descargarlas.
 - `privacy.yml`: en todos los cambios, `scripts/privacy.mjs` falla si algo parece una cronología, un archivo de viajes, una clave o lleva un correo personal. Avisa cuando ya se ha subido, así que conviene pasarlo antes: `npm run privacy`.
 - `pages.yml` y `release.yml`: la web y los instaladores (arriba).
-- `dependabot.yml`: una vez al mes propone las dependencias al día.
+- Las dependencias se ponen al día a mano, antes de sacar versión: `npm outdated` y `npm audit`.
 
 ## Pruebas (`tests/`)
 - `unit/` (Vitest): parser, tramos, reproducción, viajes, copia de seguridad, Overpass, recorridos sobre las calles y las capas del código. IndexedDB simulada con `fake-indexeddb`.

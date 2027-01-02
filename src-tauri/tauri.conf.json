@@ -14,7 +14,7 @@
       { "title": "Worldbearer", "width": 1400, "height": 900, "minWidth": 900, "minHeight": 600 }
     ],
     "security": {
-      "csp": "default-src 'self'; img-src 'self' data: blob: https:; connect-src 'self' ipc: http://ipc.localhost https://tiles.openfreemap.org https://*.openfreemap.org https://overpass-api.de https://overpass.private.coffee https://maps.mail.ru; worker-src 'self' blob:; style-src 'self' 'unsafe-inline'; font-src 'self' data:"
+      "csp": "default-src 'self'; img-src 'self' data: blob: https:; connect-src 'self' ipc: http://ipc.localhost https://tiles.openfreemap.org https://*.openfreemap.org https://overpass.private.coffee https://maps.vk.com; worker-src 'self' blob:; style-src 'self' 'unsafe-inline'; font-src 'self' data:"
     }
   },
   "bundle": {

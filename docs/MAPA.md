@@ -17,7 +17,8 @@ Las teselas sirven para **dibujar**: están simplificadas y cortadas en cuadrado
 - celdas de 0,02° (~2 km); solo las que tocan algún recorrido (más una de margen);
 - consulta: `way["highway"]` y `way["railway"~"rail|subway|light_rail|tram"]` con `out geom`;
 - caché en IndexedDB (`osm`), así que cada celda se pide una vez en la vida;
-- cola de una petición a la vez, reintentos con espera creciente y varios servidores (`overpass-api.de`, `overpass.private.coffee`, `maps.mail.ru`). Respetar su [política de uso](https://dev.overpass-api.de/overpass-doc/en/preface/commons.html).
+- cola de una petición a la vez y dos servidores de la [lista pública](https://wiki.openstreetmap.org/wiki/Overpass_API) (`overpass.private.coffee` y `maps.vk.com`). Se empieza por el último que contestó; si ninguno puede, se espera cada vez más (algo más de un minuto en total) antes de avisar. Una zona sin ninguna vía se pregunta dos veces antes de guardarla;
+- el servidor principal, `overpass-api.de`, no se usa: es solo para la comunidad de OpenStreetMap, [pide que no dependan de él otras apps](https://dev.overpass-api.de/overpass-doc/en/preface/commons.html) y en enero de 2027 cortaba la conexión. Si la app crece, tocará un servidor con clave o propio. Al cambiar la lista, cambia también la CSP de `src-tauri/tauri.conf.json` y el `README.md`.
 
 Así se cumple lo de "voy a Zúrich y ale": importas la cronología nueva, el worker ve que hay recorridos en celdas sin caché y las pide.
 
